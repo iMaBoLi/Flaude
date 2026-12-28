@@ -27,7 +27,7 @@ One page, saved separately for each chat.
 - A standing instruction sent to every new agent.
 
 ### Usage savings
-Opened from the header, used in all chats.
+Opened from the side rail, used in all chats.
 - Presets: Max saver, Balanced, Full power.
 - History sent to a new agent session, fresh sessions, and a cost limit per request.
 - Longest answer in words.
@@ -40,6 +40,7 @@ Opened from the header, used in all chats.
 The answer and work options are instructions to the agent, so it follows them as well as it can.
 
 ### Appearance
+- Console-style layout: side rail on desktop, bottom dock on phones.
 - Light and dark theme, accent colors, message color, text size and animations.
 
 ## Run locally

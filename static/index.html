@@ -5,34 +5,41 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Flaude</title>
 <link rel="icon" type="image/svg+xml" href="/static/logo.svg">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=Vazirmatn:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Vazirmatn:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-<form id="signin" class="card" hidden>
-  <img src="/static/logo.svg" alt="" width="60" height="60" class="signlogo">
-  <h1 class="wordmark">Flaude</h1>
-  <div class="authtabs" role="tablist"><button type="button" data-auth="signin" class="on">Sign in</button><button type="button" data-auth="signup">Sign up</button></div>
-  <input id="username" placeholder="Username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="64" required>
-  <input id="password" type="password" placeholder="Password" autocomplete="current-password" required>
-  <input id="password2" type="password" placeholder="Repeat the password" autocomplete="new-password" hidden>
-  <small id="autherror" class="bad" role="alert" hidden></small>
-  <button id="authgo" class="primary">Sign in</button>
+<form id="signin" hidden>
+  <div class="signart" aria-hidden="true">
+    <div class="signbrand"><img src="/static/logo.svg" alt="" width="44" height="44"><b class="wordmark">Flaude</b></div>
+    <p class="headline">Your Railway<br>agent, on<br><em>one console.</em></p>
+    <ul class="signlist"><li>Watch every step live</li><li>Ask about deployments, logs and code</li><li>Your chats, your accounts, your theme</li></ul>
+  </div>
+  <div class="signbox">
+    <h1>Welcome</h1>
+    <div class="authtabs" role="tablist"><button type="button" data-auth="signin" class="on">Sign in</button><button type="button" data-auth="signup">Sign up</button></div>
+    <input id="username" placeholder="Username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="64" required>
+    <input id="password" type="password" placeholder="Password" autocomplete="current-password" required>
+    <input id="password2" type="password" placeholder="Repeat the password" autocomplete="new-password" hidden>
+    <small id="autherror" class="bad" role="alert" hidden></small>
+    <button id="authgo" class="primary">Sign in</button>
+  </div>
 </form>
 
 <div id="app" hidden>
-  <header id="sitebar">
-    <button type="button" class="ghost icon listbtn" title="Chats" aria-label="Chats"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h16"/></svg></button>
-    <a class="brand" href="#chat"><img src="/static/logo.svg" alt="" width="34" height="34"><b class="wordmark">Flaude</b></a>
+  <nav id="rail" aria-label="Main">
+    <a class="brand" href="#chat" title="Flaude"><img src="/static/logo.svg" alt="Flaude" width="40" height="40"></a>
+    <button id="new" type="button" class="rail-new" title="New chat" aria-label="New chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button type="button" class="railbtn listbtn" title="Show or hide the chat list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5"/></svg><span>Chats</span></button>
+    <a href="#accounts" data-page="accounts" class="railbtn" title="Railway accounts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a3.5 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7M22 19v-1a4 4 0 0 0-3-3.800M16 3.200a3.500 3.500 0 0 1 0 6.600"/></svg><span>Accounts</span></a>
+    <button id="savingsbutton" type="button" class="railbtn" title="Usage savings for all chats"><span class="accicon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 4 14h7l-1 7 9-11h-7z"/></svg></span><span class="acctext">Savings</span></button>
+    <button id="palettebutton" type="button" class="railbtn" title="Quick commands (Ctrl+K)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14M20 20l-4-4"/></svg><span>Ctrl K</span></button>
     <span class="grow"></span>
-    <div id="quick">
-      
-      <a href="#accounts" data-page="accounts" class="accbtn" title="Railway accounts"><span class="accicon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a2 2 0 0 1 2 2v9a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V5a2 2 0 0 1 2-2M4 11h16M8 14h.010M16 14h.010M8 17l-2 4M16 17l2 4"/></svg></span><span class="acctext">Railway accounts</span></a>
-      <button id="userbutton" type="button" class="userbutton" aria-haspopup="menu" aria-expanded="false" title="Your account"><span class="avatar" id="userletter"></span><span class="userinfo"><b id="username-label" dir="auto"></b><small id="userstats" class="muted"></small></span></button>
-    </div>
-  </header>
+    <button id="theme" type="button" class="railbtn" title="Appearance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.500 0 2-1 1.500-2.200-.6-1.400.2-2.800 1.800-2.800H18a3 3 0 0 0 3-3c0-5.500-4-10-9-10M7.500 11h.01M10 7.500h.01M15 7.500h.01"/></svg><span>Style</span></button>
+    <button id="userbutton" type="button" class="userbutton" aria-haspopup="menu" aria-expanded="false" title="Your account"><span class="avatar" id="userletter"></span><span class="userinfo"><b id="username-label" dir="auto"></b><small id="userstats"></small></span></button>
+  </nav>
   <aside id="side">
-    <div class="sidehead"><input id="find" type="search" placeholder="Search chats…" dir="auto"><button id="new" type="button" class="primary icon" title="New chat" aria-label="New chat"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
+    <div class="sidehead"><h2>Chats</h2><input id="find" type="search" placeholder="Search chats…" dir="auto"></div>
     <div id="chats"></div>
   </aside>
 
@@ -57,7 +64,6 @@
             <input id="fileinput" type="file" multiple hidden>
             <button id="attach" type="button" class="round" title="Attach images and text files" aria-label="Attach"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
             <button id="savertoggle" type="button" class="chipbtn" title="Settings of this chat"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4"/></svg><span>Model</span></button>
-            <button id="savingsbutton" type="button" class="chipbtn" title="Usage savings for all chats"><span class="accicon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 4 14h7l-1 7 9-11h-7z"/></svg></span><span class="acctext"></span></button>
             <small id="hint" class="muted grow">Enter to send, Shift+Enter for a new line</small>
             <button id="stop" type="button" class="round stop" title="Stop" aria-label="Stop"><svg viewBox="0 0 24 24"><path d="M7 7h10v10H7z"/></svg></button>
             <button id="send" type="button" class="round send" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M12 19V6M6 11l6-6 6 6"/></svg></button>
@@ -161,7 +167,6 @@
 <div id="usermenu" hidden>
   <div class="userhead"><span class="avatar" id="userletter2"></span><div class="grow"><b id="username2" dir="auto"></b><small id="usersince" class="muted"></small></div></div>
   <div class="usercounts"><a href="#accounts"><b id="count-accounts">0</b><small>Accounts</small></a><a href="#chat"><b id="count-chats">0</b><small>Chats</small></a></div>
-  <button id="theme" type="button">🎨 Appearance</button>
   <button id="notify" type="button">🔔 Notifications</button>
   <button id="exportall" type="button">📦 Export all chats</button>
   <button id="passwordtoggle" type="button">🔑 Change password</button>

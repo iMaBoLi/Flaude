@@ -1,6 +1,6 @@
 /* Appearance, saved for the user: light or dark, accent colors, message color, text size, motion. */
-const ACCENTS = {flaude: ['#ff7a59', '#a66bff'], nebula: ['#8b5cf6', '#22d3ee'], ocean: ['#3b82f6', '#06b6d4'], emerald: ['#10b981', '#22d3ee'],
-  rose: ['#e11d48', '#a855f7'], gold: ['#d97706', '#f59e0b']};
+const ACCENTS = {flaude: ['#c8ff4d', '#3dffc5'], nebula: ['#b69cff', '#5ce1ff'], ocean: ['#5aa8ff', '#57f2e0'], emerald: ['#3ee48f', '#d6ff5c'],
+  rose: ['#ff6b9a', '#ffb45c'], gold: ['#ffc53d', '#ff7a45']};
 let look;
 const root = document.documentElement;
 function loadLook() {
@@ -16,6 +16,7 @@ function applyLook() {
   const [a, b] = look.accent === 'custom' ? look.custom : ACCENTS[look.accent] || ACCENTS.flaude;
   root.style.setProperty('--a1', a);
   root.style.setProperty('--a2', b);
+  root.style.setProperty('--on', textOn(a));
   root.style.setProperty('--fsize', look.size + 'px');
   root.dataset.motion = look.motion ? 'on' : 'off';
   if (look.mine) {

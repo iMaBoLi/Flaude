@@ -53,10 +53,7 @@
     if ((e.ctrlKey || e.metaKey) && e.code === 'KeyK') { e.preventDefault(); palette.hidden ? show() : hide(); }
     if (e.key === 'Escape') hide();
   });
-  const opener = btn('', show, 'chipbtn');
-  opener.title = 'Quick commands (Ctrl+K)';
-  opener.innerHTML = '<span class="accicon">⌘</span><span class="acctext">Ctrl K</span>';
-  $('quick').prepend(opener);
+  $('palettebutton').onclick = show;
 
   /* Quick prompts above the box; your own are saved with your account. */
   const DEFAULT_PROMPTS = ['Why did my last deployment fail?', 'Show the latest error logs', 'List my services and their status', 'How much am I spending?'];

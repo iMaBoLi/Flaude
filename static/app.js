@@ -136,6 +136,20 @@ function message(m) {
   return el('div', 'msg ' + role, ...(role === 'agent' ? [el('div', 'agentbox', ...[head, bubble, work, meta].filter(Boolean))] : [head, bubble, work, meta].filter(Boolean)));
 }
 
+/* The first screen of a new chat. */
+const STARTERS = [['Deployments', 'Why did my last deployment fail?'], ['Logs', 'Show the latest error logs'],
+  ['Services', 'List my services and their status'], ['Costs', 'How much am I spending?']];
+function emptyState() {
+  const ready = state.accounts.length;
+  const tiles = STARTERS.map(([label, text], i) => btn('', () => { $('text').value = text; grow(); $('text').focus(); }, 'starter'));
+  tiles.forEach((tile, i) => tile.append(el('small', '', STARTERS[i][0]), el('b', '', STARTERS[i][1]), el('span', 'go', '↗')));
+  return el('div', 'empty', Object.assign(el('img', 'emptylogo'), {src: '/static/logo.svg', alt: ''}),
+    el('h2', '', 'What should Flaude do?'),
+    el('p', '', ready ? 'Ask about your deployments, logs or code. Persian and English both work.'
+      : 'Start by adding a Railway account on the Accounts page.'),
+    ready ? el('div', 'starters', ...tiles) : Object.assign(el('a', 'cta', 'Add an account →'), {href: '#accounts'}));
+}
+
 const todoList = todos => el('ul', 'todos', ...todos.map(t =>
   el('li', t.status, el('span', 'mark', TODO_MARK[t.status] || '⚪'), auto('span', '', t.text))));
 const timelineOf = events => el('ol', 'timeline', ...events.map(e => el('li', e.kind,
@@ -240,9 +254,7 @@ function draw() {
     });
     shown = {chat, count: messages.length};
     if (messages.length) $('log').replaceChildren(...nodes);
-    else $('log').replaceChildren(el('div', 'empty', Object.assign(el('img', 'emptylogo'), {src: '/static/logo.svg', alt: ''}), el('h2', '', 'What should Flaude do?'),
-      el('p', '', state.accounts.length ? 'Ask about your deployments, logs or code. Persian and English both work.'
-        : 'Start by adding a Railway account on the Accounts page.')));
+    else $('log').replaceChildren(emptyState());
     $('log').scrollTop = $('log').scrollHeight;
   }
   drawTyping(!!(current && current.live));
@@ -445,7 +457,7 @@ function drawSettings() {
     + (['minimal', 'none', 'prompt'].includes(prefs.handoff) ? 1 : 0);
   $('levelbar').style.width = on / (SAVERS.length + 4) * 100 + '%';
   $('leveltext').textContent = on + ' of ' + (SAVERS.length + 4) + ' saving options on';
-  $('savingsbutton').lastElementChild.textContent = 'Savings: ' + ({saver: 'Max', balanced: 'Balanced', full: 'Off'}[preset] || 'Custom');
+  $('savingsbutton').title = 'Usage savings for all chats: ' + ({saver: 'Max saver', balanced: 'Balanced', full: 'Full power'}[preset] || 'Custom');
 }
 /* The switches that lower usage. The first one is already in the page. */
 const SAVER_GROUPS = {
@@ -743,7 +755,7 @@ $('add').onsubmit = async e => {
   $('addgo').textContent = 'Add';
 };
 $('refreshusage').onclick = () => loadAccounts(true);
-$('new').onclick = () => { openChat(null); $('text').focus(); };
+$('new').onclick = () => { location.hash = '#chat'; openChat(null); $('text').focus(); };
 /* The sidebar opens and closes: an overlay on phones, a column that can be folded on wide screens. */
 const phone = matchMedia('(max-width:760px)');
 function toggleList() {
