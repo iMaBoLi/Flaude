@@ -16,6 +16,7 @@ Flaude: chat with the Railway Agent in the browser, with your own Railway accoun
 - Every chat keeps its own unsent message, saved in the browser until you send or erase it.
 - Enter sends (on phones it adds a new line). Persian text is shown right to left.
 - Cost of every request, live while it runs and per chat.
+- The Chats button opens the chat list from any page.
 
 ### Railway accounts
 - Add an account by pasting its account token in the form on the accounts page.
@@ -31,6 +32,8 @@ One page, saved separately for each chat.
 Opened from the side rail, used in all chats.
 - Presets: Max saver, Balanced, Full power.
 - History sent to a new agent session, fresh sessions, and a cost limit per request.
+- Low reasoning effort, unless a chat has its own level.
+- A fresh agent session after an idle hour.
 - Longest answer in words.
 - Answers: short, changed lines only, no repeating, no progress text, English.
 - Work: fewer tools, smallest change, ask first, stop after two failures, no checks, no deploy watching,
@@ -39,6 +42,8 @@ Opened from the side rail, used in all chats.
 - Attachments: shrink images, trim long text files.
 
 The answer and work options are instructions to the agent, so it follows them as well as it can.
+They are sent once per agent session and again only when they change. In a running session, quotes
+longer than 600 characters are shortened.
 
 ### Appearance
 - Console-style layout: side rail on desktop, bottom dock on phones.
