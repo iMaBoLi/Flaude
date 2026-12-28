@@ -14,6 +14,7 @@ def create_app():
     app = web.Application(middlewares=[api.guard])
     app["db"] = Store()
     users.prepare(app["db"])
+    users.encrypt_saved(app["db"])
     app["signin_lock"] = asyncio.Lock()
     app.add_routes(api.routes)
     app.router.add_static("/static/", api.STATIC)

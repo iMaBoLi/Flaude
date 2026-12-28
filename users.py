@@ -1,16 +1,60 @@
 """Site users: sign up, sign in, sessions, and a private view of the store for each user."""
 import asyncio
+import base64
 import hashlib
 import hmac
+import os
 import re
 import secrets
 import time
+
+from cryptography.fernet import Fernet, InvalidToken
 
 SESSION_SECONDS = 30 * 86400
 NAME_RULE = re.compile(r"[A-Za-z0-9_.@+-]{3,64}")
 MIN_PASSWORD = 8
 # Counter shared by everyone, so chat ids (and the running requests keyed by them) never collide.
 SHARED = ("RAILWAY_LAST_ID",)
+
+
+ACCOUNTS = "RAILWAY_ACCOUNTS"
+LOCKED = "enc:"  # an encrypted Railway token starts with this
+
+
+def _cipher():
+    secret = os.getenv("TOKEN_KEY")
+    return Fernet(base64.urlsafe_b64encode(hashlib.sha256(secret.encode()).digest())) if secret else None
+
+
+def _lock(token):
+    cipher = _cipher()
+    if not cipher or token.startswith(LOCKED):  # an unreadable token is kept as it is
+        return token
+    return LOCKED + cipher.encrypt(token.encode()).decode()
+
+
+def _unlock(token):
+    cipher = _cipher()
+    if cipher and token.startswith(LOCKED):
+        try:
+            return cipher.decrypt(token[len(LOCKED):].encode()).decode()
+        except InvalidToken:
+            pass  # a wrong key: nothing is lost, the right one reads it again
+    return token
+
+
+def _tokens(rows, change):
+    return {name: {**row, "token": change(row["token"])} for name, row in rows.items()}
+
+
+def encrypt_saved(db):
+    """Encrypt what was saved before TOKEN_KEY was set."""
+    if _cipher():
+        for user in db.get("USERS", {}).values():
+            store = UserStore(db, user["id"])
+            rows = store.get(ACCOUNTS)
+            if rows:
+                store.set(ACCOUNTS, rows)
 
 
 class UserStore:
@@ -23,9 +67,12 @@ class UserStore:
         return key if key in SHARED else f"u{self.uid}:{key}"
 
     def get(self, key, default=None):
-        return self.base.get(self._key(key), default)
+        value = self.base.get(self._key(key), default)
+        return _tokens(value, _unlock) if key == ACCOUNTS and value else value
 
     def set(self, key, value):
+        if key == ACCOUNTS and value:
+            value = _tokens(value, _lock)
         self.base.set(self._key(key), value)
 
 
