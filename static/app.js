@@ -546,7 +546,7 @@ const SAVER_GROUPS = {
     ['ask_first', 'Ask before unclear work', 'Avoids doing the wrong thing'], ['stop_early', 'Stop after two failures'],
     ['no_checks', 'Skip builds, tests and screenshots', 'Changes are not verified'],
     ['no_watch', 'Do not watch deployments'], ['no_subagents', 'No extra agents']],
-  'Reading': [['focused', 'Read only what is needed', 'No re-reading of files'], ['short_output', 'Short logs and output'],
+  'Reading': [['idle_fresh', 'Fresh session after an idle hour', 'Old history is not read again in full'], ['focused', 'Read only what is needed', 'No re-reading of files'], ['short_output', 'Short logs and output'],
     ['no_web', 'No web or docs search'], ['no_history', 'No git history']],
   'Attachments': [['small_images', 'Shrink attached images', 'Applies to images added from now on'],
     ['trim_files', 'Trim long text files', 'Keeps the start and end, 10,000 characters']]};

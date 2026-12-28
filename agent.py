@@ -46,7 +46,8 @@ WORD_CHOICES = (0, 50, 150, 400)  # longest answer in words; 0 has no limit
 FRESH_CHOICES = (0, 3, 6, 10)  # messages per agent session; 0 keeps one session
 CAP_CHOICES = (0, 10, 25, 50, 100, 300)  # cents per request; 0 has no cap
 DEFAULTS = {"model": "", "effort": "", "handoff": "balanced", "note": "", "small_images": False,
-            "fresh": 0, "cap": 0, "words": 0, "trim_files": False, "low_effort": False, **dict.fromkeys(SAVERS, False)}
+            "fresh": 0, "cap": 0, "words": 0, "trim_files": False, "low_effort": False, "idle_fresh": False, **dict.fromkeys(SAVERS, False)}
+IDLE_SECONDS = 3600
 COST_ROWS = 300  # measured requests kept for the Accounts page
 HANDOFF_ENTRY_CHARS = 2000
 NOTE_CHARS = 2 * HANDOFF_ENTRY_CHARS  # the text the user saved for every new agent
@@ -215,7 +216,7 @@ def add_log(db, cid, role, text, meta=None):
 # ---------------------------------------------------------------- cost settings
 
 # The options that lower usage are the user's, for every chat. The rest belongs to one chat.
-SHARED = (*SAVERS, "small_images", "trim_files", "low_effort", "words", "fresh", "cap", "handoff")
+SHARED = (*SAVERS, "small_images", "trim_files", "low_effort", "idle_fresh", "words", "fresh", "cap", "handoff")
 
 
 def settings(db, cid=None):
@@ -235,7 +236,7 @@ def save_settings(db, data, cid=None):
                 found[key] = data[key][:100]
         if data.get("handoff") in HANDOFF_LEVELS:
             found["handoff"] = data["handoff"]
-        for key in (*SAVERS, "small_images", "trim_files", "low_effort"):
+        for key in (*SAVERS, "small_images", "trim_files", "low_effort", "idle_fresh"):
             if isinstance(data.get(key), bool):
                 found[key] = data[key]
         for key, choices in (("fresh", FRESH_CHOICES), ("cap", CAP_CHOICES), ("words", WORD_CHOICES)):
@@ -585,6 +586,10 @@ async def _dispatch(account, db, cid, prompt, quoted, images=()):
             and chat.get("turns", 0) >= prefs["fresh"]):
         add_log(db, cid, "system", "Starting a fresh agent session to keep usage low.")
         set_chat(db, cid, session_id=None)
+    if (prefs["idle_fresh"] and chat["session_id"] and not chat.get("asked")
+            and time.time() - chat.get("sent", time.time()) > IDLE_SECONDS):
+        add_log(db, cid, "system", "The chat was idle: starting a fresh agent session to keep usage low.")
+        set_chat(db, cid, session_id=None)
     wanted = [text for key, text in SAVERS.items() if prefs.get(key)]
     if prefs["words"]:
         wanted.append(f"answer in at most {prefs['words']} words, code not counted")
@@ -639,7 +644,7 @@ async def _dispatch(account, db, cid, prompt, quoted, images=()):
             if open_run and open_run["account"] == name and open_run["start"] is not None:
                 start = open_run["start"]  # the agent had asked a question; count that part too
             set_chat(db, cid, agent_id=handle["cloudAgentId"], session_id=handle["sessionId"],
-                     task_id=handle["taskId"], pending=[], model=running, rules=rules,
+                     task_id=handle["taskId"], pending=[], model=running, rules=rules, sent=int(time.time()),
                      turns=chat.get("turns", 0) + 1 if chat["session_id"] else 1, run={
                          "task_id": handle["taskId"], "account": name, "start": start, "shared": shared,
                          "started": int(time.time()), "effort": choice.get("reasoningEffort", ""),
