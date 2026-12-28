@@ -21,18 +21,21 @@ Chat with the Railway Agent in the browser, with your own Railway accounts.
 - Remaining credits and agent usage per account.
 - Accounts are used in the order they were added. At a limit, the next one continues the unfinished work.
 
-### Model and usage panel
-Saved separately for each chat.
-- Presets: Max saver, Balanced, Full power.
+### Chat settings
+One page, saved separately for each chat.
 - Model, reasoning effort and account.
+- A standing instruction sent to every new agent.
+
+### Usage savings
+Opened from the header, used in all chats.
+- Presets: Max saver, Balanced, Full power.
+- History sent to a new agent session, fresh sessions, and a cost limit per request.
 - Longest answer in words.
 - Answers: short, changed lines only, no repeating, no progress text, English.
 - Work: fewer tools, smallest change, ask first, stop after two failures, no checks, no deploy watching,
   no extra agents.
 - Reading: only what is needed, short logs, no web search, no git history.
 - Attachments: shrink images, trim long text files.
-- History sent to a new agent session, fresh sessions, and a cost limit per request.
-- A standing instruction sent to every new agent.
 
 The answer and work options are instructions to the agent, so it follows them as well as it can.
 
