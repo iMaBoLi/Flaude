@@ -45,7 +45,7 @@ function btn(text, click, cls) {
   node.onclick = click;
   return node;
 }
-const sure = text => confirm(text || 'Are you sure?');
+const sure = text => dialog(text || 'Are you sure?');
 const query = params => new URLSearchParams(params).toString();
 
 /* ---------------- chat ---------------- */
@@ -98,13 +98,13 @@ function chatItems(id) {
     info().has_task && !info().busy ? ['🔄 Check result', async () => { if (await call('last', {chat: id})) openChat(id); }] : null,
     ['➡️ Continue in a new chat', async () => { const data = await call('continue', {chat: id}); if (data) openChat(data.chat); }],
     ['✏️ Rename', async () => {
-      const title = prompt('New title', info().title);
+      const title = await dialog('New title', info().title);
       if (title && await call('rename', {chat: id, title})) { drawFind(); refresh(); }
     }],
     ['📄 Export HTML', () => location.href = '/api/export?chat=' + id],
     ['📝 Export Markdown', () => location.href = '/api/export?format=md&chat=' + id],
     ['🗑️ Delete chat', async () => {
-      if (!sure('Delete this chat?') || !await call('delete-chat', {chat: id})) return;
+      if (!await sure('Delete this chat?') || !await call('delete-chat', {chat: id})) return;
       if (id === chat) openChat(null); else await refresh();
       drawFind();
     }, 'danger']].filter(Boolean);
@@ -546,7 +546,7 @@ function accountCard(a, index, count) {
     return node;
   };
   const edit = async (key, title) => {
-    const value = prompt(title, a[key]);
+    const value = await dialog(title, a[key]);
     if (value !== null) changeAccount(a.name, {[key]: value});
   };
   const credits = a.workspaces.map(credit).filter(v => typeof v === 'number');
@@ -568,7 +568,7 @@ function accountCard(a, index, count) {
       btn('✏️ Name', () => edit('label', 'Display name')), btn('📝 Note', () => edit('note', 'Note')),
       btn('📋 Email', () => navigator.clipboard.writeText(a.email || '').then(() => note('Copied.'))),
       limitedNow(a) ? btn('↻ Try again', () => changeAccount(a.name, {unblock: true})) : null,
-      btn('🗑️ Remove', () => sure('Remove account ' + a.name + '?') && changeAccount(a.name, {delete: true}), 'danger')));
+      btn('🗑️ Remove', async () => await sure('Remove account ' + a.name + '?') && changeAccount(a.name, {delete: true}), 'danger')));
 }
 
 function drawAccounts() {

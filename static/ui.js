@@ -64,3 +64,27 @@
   document.addEventListener('scroll', e => { if (open && !open.list.contains(e.target)) close(); }, true);
   window.addEventListener('resize', close);
 })();
+
+/* Themed confirm and prompt. Resolves to true/false, or the text/null when a value is given. */
+function dialog(title, value) {
+  return new Promise(resolve => {
+    const box = document.createElement('dialog');
+    box.className = 'ask';
+    box.innerHTML = '<form method="dialog"><b></b><input dir="auto"><div class="row"><button value="">Cancel</button><button value="ok" class="primary">OK</button></div></form>';
+    const form = box.firstChild, input = form.querySelector('input'), ok = form.querySelector('.primary');
+    form.querySelector('b').textContent = title;
+    const asking = value !== undefined;
+    input.hidden = !asking;
+    input.value = value || '';
+    // Enter in the box must accept, not press Cancel, the first button.
+    input.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); ok.click(); } };
+    box.onclose = () => {
+      const yes = box.returnValue === 'ok';
+      box.remove();
+      resolve(asking ? (yes ? input.value : null) : yes);
+    };
+    document.body.append(box);
+    box.showModal();
+    if (asking) input.select();
+  });
+}

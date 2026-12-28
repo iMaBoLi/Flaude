@@ -258,3 +258,13 @@ input[type=color]{width:44px;height:34px;padding:2px}input[type=range]{padding:0
 .nextbadge{align-self:flex-start;font-size:11.5px;font-weight:700;padding:1px 10px;border-radius:999px;background:var(--grad);color:#fff}
 .accnote{font-size:12.5px;padding:8px 12px;border-inline-start:3px solid var(--a2);border-radius:10px;background:var(--card2);white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:760px){.accbar{grid-template-columns:1fr 1fr}.accbar input{grid-column:1/-1}}
+
+/* one style everywhere: dialogs, file and search fields */
+dialog.ask{width:min(420px,92vw);padding:22px;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--pop);animation:rise .2s ease}
+dialog.ask::backdrop{background:#07050dad;backdrop-filter:blur(8px)}
+dialog.ask form{display:flex;flex-direction:column;gap:14px}dialog.ask .row{justify-content:flex-end}
+input[type=search]::-webkit-search-cancel-button{filter:grayscale(1);cursor:pointer}
+input:-webkit-autofill{-webkit-text-fill-color:var(--text);box-shadow:0 0 0 40px var(--card2) inset}
+#files button,.activity summary,.progress summary{border-radius:999px}
+input[type=color]{border-radius:50%;width:36px;height:36px;overflow:hidden}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-webkit-color-swatch{border:0;border-radius:50%}
