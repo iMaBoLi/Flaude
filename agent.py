@@ -46,7 +46,7 @@ WORD_CHOICES = (0, 50, 150, 400)  # longest answer in words; 0 has no limit
 FRESH_CHOICES = (0, 3, 6, 10)  # messages per agent session; 0 keeps one session
 CAP_CHOICES = (0, 10, 25, 50, 100, 300)  # cents per request; 0 has no cap
 DEFAULTS = {"model": "", "effort": "", "handoff": "balanced", "note": "", "small_images": False,
-            "fresh": 0, "cap": 0, "words": 0, "trim_files": False, **dict.fromkeys(SAVERS, False)}
+            "fresh": 0, "cap": 0, "words": 0, "trim_files": False, "low_effort": False, **dict.fromkeys(SAVERS, False)}
 COST_ROWS = 300  # measured requests kept for the Accounts page
 HANDOFF_ENTRY_CHARS = 2000
 NOTE_CHARS = 2 * HANDOFF_ENTRY_CHARS  # the text the user saved for every new agent
@@ -215,7 +215,7 @@ def add_log(db, cid, role, text, meta=None):
 # ---------------------------------------------------------------- cost settings
 
 # The options that lower usage are the user's, for every chat. The rest belongs to one chat.
-SHARED = (*SAVERS, "small_images", "trim_files", "words", "fresh", "cap", "handoff")
+SHARED = (*SAVERS, "small_images", "trim_files", "low_effort", "words", "fresh", "cap", "handoff")
 
 
 def settings(db, cid=None):
@@ -235,7 +235,7 @@ def save_settings(db, data, cid=None):
                 found[key] = data[key][:100]
         if data.get("handoff") in HANDOFF_LEVELS:
             found["handoff"] = data["handoff"]
-        for key in (*SAVERS, "small_images", "trim_files"):
+        for key in (*SAVERS, "small_images", "trim_files", "low_effort"):
             if isinstance(data.get(key), bool):
                 found[key] = data[key]
         for key, choices in (("fresh", FRESH_CHOICES), ("cap", CAP_CHOICES), ("words", WORD_CHOICES)):
@@ -255,7 +255,7 @@ def save_settings(db, data, cid=None):
 async def _choose_model(db, cid, account, prefs):
     """The model and effort fields of a dispatch. A new model needs a new agent session."""
     chat = chat_of(db, cid)
-    if not (prefs["model"] or prefs["effort"] or (chat["session_id"] and chat.get("model"))):
+    if not (prefs["model"] or prefs["effort"] or prefs["low_effort"] or (chat["session_id"] and chat.get("model"))):
         return {}
     try:
         offer = await models(account["token"], chat["project_id"], chat["env_id"])
@@ -274,8 +274,13 @@ async def _choose_model(db, cid, account, prefs):
         chat = chat_of(db, cid)
     fields = {"model": model} if model and not chat["session_id"] else {}
     running = chat.get("model") if chat["session_id"] else model or offer["defaultModel"]
-    if prefs["effort"] and prefs["effort"] in (by_id.get(running) or {}).get("reasoningEfforts", []):
+    efforts = (by_id.get(running) or {}).get("reasoningEfforts", [])
+    if prefs["effort"] in efforts:  # a level chosen for the chat wins
         fields["reasoningEffort"] = prefs["effort"]
+    elif prefs["low_effort"]:
+        low = next((e for e in efforts if e.lower() == "low"), None)
+        if low:
+            fields["reasoningEffort"] = low
     return fields
 
 

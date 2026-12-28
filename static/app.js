@@ -542,7 +542,7 @@ const SAVER_GROUPS = {
   'Answers': [['concise', 'Short, focused answers'], ['brief_code', 'Only changed lines of code', 'No long explanations'],
     ['no_repeat', 'No repeating back', 'Request, code and logs are not quoted'], ['no_narration', 'No plan or progress text'],
     ['english', 'Answer in English', 'Uses fewer tokens than Persian']],
-  'Work': [['no_tools', 'Answer without tools when possible', 'Best for questions'], ['minimal_change', 'Smallest possible change'],
+  'Work': [['low_effort', 'Low reasoning effort', 'Unless the chat has its own level'], ['no_tools', 'Answer without tools when possible', 'Best for questions'], ['minimal_change', 'Smallest possible change'],
     ['ask_first', 'Ask before unclear work', 'Avoids doing the wrong thing'], ['stop_early', 'Stop after two failures'],
     ['no_checks', 'Skip builds, tests and screenshots', 'Changes are not verified'],
     ['no_watch', 'Do not watch deployments'], ['no_subagents', 'No extra agents']],
