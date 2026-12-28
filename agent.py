@@ -625,6 +625,9 @@ async def _dispatch(account, db, cid, prompt, quoted, images=()):
                     context = context + [{"type": "message", "text": NOTE_INTRO + note[i:i + HANDOFF_ENTRY_CHARS]}
                                          for i in range(0, len(note), HANDOFF_ENTRY_CHARS)]
             if quoted:
+                # A running session has already read the quoted message: its start is enough.
+                if chat["session_id"] and len(quoted) > 600:
+                    quoted = quoted[:600] + "\n[...]\n\n"
                 context = context + [{"type": "message", "text": quoted}]
             if context:
                 data["context"] = context
