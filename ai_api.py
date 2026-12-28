@@ -1,11 +1,9 @@
-"""Routes for the free AIs: chats, providers, keys and usage."""
+"""Routes for the AI providers of the Claude Code gateway: keys, models and pauses."""
 import time
 
 from aiohttp import web
 
 import ai
-import chats
-import render
 from api import body, db_of, done, fail, routes
 from railway import why
 
@@ -18,23 +16,20 @@ def _provider(db, pid):
 async def ais(request):
     db = db_of(request)
     state, now, rows = db.get("AI_STATE", {}), time.time(), []
-    usage = db.get("AI_USAGE", {})
     today = ai.today()
+    fresh_usage = db.get("AI_USAGE", {}).get(today, {})
     for p in ai.providers(db):
         cfg, used = ai.config(db, p["id"]), state.get(p["id"], {})
         keys = [{"id": k["id"], "tail": k["key"][-4:], "label": k.get("label", ""),
                  "requests": k.get("requests", 0), "tokens": k.get("tokens", 0),
                  "blocked_until": k["blocked_until"], "error": k["error"]} for k in ai.keys(db, p["id"])]
-        slots = [used] if p["keyless"] else keys
-        fresh = usage.get(today, {}).get(p["id"], {})
-        rows.append({"id": p["id"], "name": p["name"], "keyless": p["keyless"], "limit": p["limit"],
-                     "url": p["url"], "custom": p["id"].startswith("custom-"), "enabled": cfg["enabled"],
-                     "model": cfg["model"] or p["model"], "keys": keys,
-                     "ready": sum(s.get("blocked_until", 0) <= now for s in slots), "slots": len(slots),
+        fresh = fresh_usage.get(p["id"], {})
+        rows.append({"id": p["id"], "name": p["name"], "url": p["url"], "custom": p["id"].startswith("custom-"),
+                     "enabled": cfg["enabled"], "model": cfg["model"] or p["model"], "keys": keys,
+                     "ready": sum(k["blocked_until"] <= now for k in keys),
                      "requests": fresh.get("requests", 0), "tokens": fresh.get("tokens", 0),
-                     "remaining": used.get("remaining", {}) if used.get("day") == today else {},
-                     "blocked_until": used.get("blocked_until", 0), "error": used.get("error", "")})
-    return web.json_response({"providers": rows, "usage": usage, "today": today})
+                     "remaining": used.get("remaining", {}) if used.get("day") == today else {}})
+    return web.json_response({"providers": rows})
 
 
 @routes.post("/api/ai")
@@ -73,60 +68,3 @@ async def ai_models(request):
         return web.json_response({"models": await ai.list_models(db, p)})
     except Exception as exc:
         return fail(f"Could not list the models: {why(exc)}")
-
-
-def _chat(db, cid):
-    return next((c for c in chats.chats(db) if c["id"] == cid), None)
-
-
-@routes.get("/api/ai-chat")
-async def ai_chat(request):
-    db = db_of(request)
-    cid = int(request.query["id"]) if request.query.get("id", "").isdigit() else 0
-    rows = [{"id": c["id"], "title": c["title"], "pid": c.get("pid", "auto"), "model": c.get("model", ""),
-             "busy": c["id"] in chats.LIVE} for c in chats.chats(db)]
-    found = next((c for c in rows if c["id"] == cid), None)
-    live = chats.LIVE.get(cid) if found else None
-    return web.json_response({
-        "chats": rows, "id": cid if found else None,
-        "messages": [{"role": r["role"], "text": r["text"], "ts": r["ts"], "meta": r.get("meta"),
-                      "html": render.markup(r["text"])} for r in chats.log_of(db, cid)] if found else [],
-        "live": live and {"seconds": int(time.time() - live["started"]), "events": live["events"]}})
-
-
-@routes.post("/api/ai-ask")
-async def ai_ask(request):
-    db, data = db_of(request), await body(request)
-    pid, text = str(data.get("pid", "")), str(data.get("text", "")).strip()[:60_000]
-    model = str(data.get("model", "")).strip()[:150] if pid != "auto" else ""
-    if pid != "auto" and not _provider(db, pid):
-        return fail("No such AI")
-    if not text:
-        return fail("Write a message")
-    chat = _chat(db, data.get("chat"))
-    if chat and chat["id"] in chats.LIVE:
-        return fail("Wait for the current answer, or stop it", 409)
-    if chat:
-        cid = chat["id"]
-        chats.choose(db, cid, pid, model)
-    else:
-        cid = chats.new_chat(db, " ".join(text.split())[:60], pid, model)
-    chats.ask(db, cid, pid, model, text)
-    return done("", chat=cid)
-
-
-@routes.post("/api/ai-stop")
-async def ai_stop(request):
-    db, cid = db_of(request), (await body(request)).get("chat")
-    if _chat(db, cid):
-        chats.stop(cid)
-    return done()
-
-
-@routes.post("/api/ai-delete")
-async def ai_delete(request):
-    db, cid = db_of(request), (await body(request)).get("chat")
-    if not _chat(db, cid):
-        return fail("No such conversation", 404)
-    chats.delete_chat(db, cid)
-    return done("Deleted.")

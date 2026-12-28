@@ -1,41 +1,27 @@
-"""Free and key-based AI providers with an OpenAI-compatible API: key pools and failover."""
-import asyncio
-import json
+"""The AI providers behind the Claude Code gateway: the user's own API keys, key pools and pauses."""
 import re
 import time
 import uuid
 
 import aiohttp
 
-from railway import why
 
+def _p(pid, name, base, model="", url=""):
+    return {"id": pid, "name": name, "base": base, "model": model, "url": url}
 
-def _p(pid, name, base, model="", keyless=False, limit="Depends on your plan there", url="", chat=None, routes=()):
-    return {"id": pid, "name": name, "base": base, "model": model, "keyless": keyless, "limit": limit,
-            "url": url, "chat": chat, "routes": routes}
-
-
-OVH = "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions"
-# OpenAI's open-weight GPT models on services that answer without a key, as (model, url), tried in this order.
-CHATGPT_FREE = (("gpt-oss-120b", OVH), ("gpt-oss-20b", OVH),
-                ("openai-fast", "https://text.pollinations.ai/openai"),
-                ("gpt-oss:20b", "https://api.llm7.io/v1/chat/completions"))
 
 PROVIDERS = [
-    _p("chatgpt-free", "ChatGPT Free (no key)", "", "gpt-oss-120b", True,
-       "OpenAI's open GPT models, no key or credit; a few requests a minute, shared by everyone on this site",
-       "https://openai.com/open-models/", routes=CHATGPT_FREE),
-    _p("openai", "OpenAI", "https://api.openai.com/v1", "", limit="Paid: the API needs credit. Without credit use ChatGPT Free (no key)",
+    _p("openai", "OpenAI", "https://api.openai.com/v1", "",
        url="https://platform.openai.com/api-keys"),
-    _p("anthropic", "Anthropic Claude", "https://api.anthropic.com/v1", "", limit="Paid",
+    _p("anthropic", "Anthropic Claude", "https://api.anthropic.com/v1", "",
        url="https://console.anthropic.com/settings/keys"),
-    _p("gemini", "Google Gemini", "https://generativelanguage.googleapis.com/v1beta/openai", "", limit="Free tier; daily quota resets at midnight Pacific time",
+    _p("gemini", "Google Gemini", "https://generativelanguage.googleapis.com/v1beta/openai", "",
        url="https://aistudio.google.com/apikey"),
-    _p("xai", "xAI Grok", "https://api.x.ai/v1", "", limit="Paid",
+    _p("xai", "xAI Grok", "https://api.x.ai/v1", "",
        url="https://console.x.ai"),
-    _p("deepseek", "DeepSeek", "https://api.deepseek.com/v1", "deepseek-chat", limit="Paid",
+    _p("deepseek", "DeepSeek", "https://api.deepseek.com/v1", "deepseek-chat",
        url="https://platform.deepseek.com/api_keys"),
-    _p("openrouter", "OpenRouter", "https://openrouter.ai/api/v1", "openrouter/free", limit="Free models: 20 requests/min, 50/day (1000/day after buying $10 of credit)",
+    _p("openrouter", "OpenRouter", "https://openrouter.ai/api/v1", "",
        url="https://openrouter.ai/keys"),
     _p("groq", "Groq", "https://api.groq.com/openai/v1", "",
        url="https://console.groq.com/keys"),
@@ -51,7 +37,7 @@ PROVIDERS = [
        url="https://z.ai"),
     _p("minimax", "MiniMax", "https://api.minimax.io/v1", "",
        url="https://platform.minimax.io"),
-    _p("perplexity", "Perplexity", "https://api.perplexity.ai", "sonar", limit="Paid",
+    _p("perplexity", "Perplexity", "https://api.perplexity.ai", "sonar",
        url="https://www.perplexity.ai/settings/api"),
     _p("cohere", "Cohere", "https://api.cohere.ai/compatibility/v1", "",
        url="https://dashboard.cohere.com/api-keys"),
@@ -89,16 +75,6 @@ PROVIDERS = [
        url="https://aimlapi.com"),
     _p("venice", "Venice", "https://api.venice.ai/api/v1", "",
        url="https://venice.ai"),
-    _p("kilo", "Kilo (no key)", "https://api.kilo.ai/api/gateway", "kilo-auto/free", True,
-       "Free models without a key; limit per IP not stated here", "https://kilo.ai"),
-    _p("llm7", "LLM7 (no key)", "https://api.llm7.io/v1", "gpt-oss:20b", True,
-       "Anonymous use; limit per IP not stated here", "https://llm7.io"),
-    _p("pollinations", "Pollinations (no key)", "https://text.pollinations.ai", "openai-fast", True,
-       "Anonymous use; limit per IP not stated here", "https://pollinations.ai",
-       chat="https://text.pollinations.ai/openai"),
-    _p("ovh", "OVHcloud (no key)", "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1", "gpt-oss-120b", True,
-       "Anonymous: 2 requests/min per IP and model",
-       "https://www.ovhcloud.com/en/public-cloud/ai-endpoints/"),
 ]
 PREFERRED = ("coder", "gpt-oss-120b", "llama-3.3-70b", "deepseek", "qwen", "gpt-4.1", "sonnet", "flash",
              "large")
@@ -110,7 +86,7 @@ class AIError(Exception):
 
 
 def providers(db):
-    custom = [_p(c["id"], c["name"], c["base"], url=c["base"], limit="Your own provider")
+    custom = [_p(c["id"], c["name"], c["base"], url=c["base"])
               for c in db.get("AI_CUSTOM", [])]
     return custom + PROVIDERS
 
@@ -158,19 +134,10 @@ def _update_state(db, slot, **fields):
     db.set("AI_STATE", rows)
 
 
-def blocked(db, provider, key):
-    """(time until which this key of the provider is paused, last error)."""
-    row = key if key else _state(db).get(provider["id"], {})
-    return row.get("blocked_until", 0), row.get("error", "")
-
-
 def block(db, provider, key, seconds, error):
     until = time.time() + seconds
-    if key:
-        set_keys(db, provider["id"], [{**row, "blocked_until": until, "error": error[:300]}
-                                      if row["id"] == key["id"] else row for row in keys(db, provider["id"])])
-    else:
-        _update_state(db, provider["id"], blocked_until=until, error=error[:300])
+    set_keys(db, provider["id"], [{**row, "blocked_until": until, "error": error[:300]}
+                                  if row["id"] == key["id"] else row for row in keys(db, provider["id"])])
 
 
 def unblock(db, pid):
@@ -180,27 +147,22 @@ def unblock(db, pid):
 
 def slots(db, only=None):
     """Every (provider, key) that may be used, in the order to try them."""
-    rows = [p for p in providers(db) if only in (None, p["id"])]
-    rows.sort(key=lambda p: p["keyless"])  # with keys, then keyless
-    for provider in rows:
-        if not config(db, provider["id"])["enabled"]:
-            continue
-        for key in ([None] if provider["keyless"] else keys(db, provider["id"])):
-            yield provider, key
+    for provider in providers(db):
+        if only in (None, provider["id"]) and config(db, provider["id"])["enabled"]:
+            for key in keys(db, provider["id"]):
+                yield provider, key
 
 
-def _session(key, seconds, provider=None):
+def _session(key, seconds, provider):
     headers = {"User-Agent": "WebRailway"}
     if key:
         headers["Authorization"] = f"Bearer {key['key']}"
-    if key and provider and provider["id"] == "anthropic":
-        headers.update({"x-api-key": key["key"], "anthropic-version": "2023-06-01"})
+        if provider["id"] == "anthropic":
+            headers.update({"x-api-key": key["key"], "anthropic-version": "2023-06-01"})
     return aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=seconds), headers=headers)
 
 
 async def list_models(db, provider):
-    if provider["routes"]:
-        return [model for model, _ in provider["routes"]]
     key = next(iter(keys(db, provider["id"])), None)
     url = provider["base"] + "/models"
     async with _session(key, 30, provider) as session:
@@ -218,7 +180,7 @@ async def model_of(db, provider):
         return chosen
     names = await list_models(db, provider)
     if not names:
-        raise AIError("No model found; set one on the AIs page")
+        raise AIError("No model found; set one on the Claude Code page")
     found = next((name for want in PREFERRED for name in names if want in name.lower()), names[0])
     set_config(db, provider["id"], model=found)
     return found
@@ -243,82 +205,9 @@ def _count(db, provider, key, usage, headers):
     row["requests"] += 1
     row["tokens"] += tokens
     db.set("AI_USAGE", {d: history[d] for d in sorted(history)[-14:]})
-    if key:
-        set_keys(db, pid, [{**k, "requests": k.get("requests", 0) + 1, "tokens": k.get("tokens", 0) + tokens,
-                            "blocked_until": 0, "error": ""} if k["id"] == key["id"] else k
-                           for k in keys(db, pid)])
+    set_keys(db, pid, [{**k, "requests": k.get("requests", 0) + 1, "tokens": k.get("tokens", 0) + tokens,
+                        "blocked_until": 0, "error": ""} if k["id"] == key["id"] else k
+                       for k in keys(db, pid)])
     left = {name.lower().removeprefix("x-ratelimit-remaining").strip("-") or "requests": value
             for name, value in headers.items() if name.lower().startswith("x-ratelimit-remaining")}
-    _update_state(db, pid, day=day, remaining=left, blocked_until=0, error="")
-
-
-async def _ask(db, provider, key, model, messages):
-    """(answer, model that gave it). A provider with routes tries each, the chosen model first."""
-    if not provider["routes"]:
-        url = provider["chat"] or provider["base"] + "/chat/completions"
-        return await _post(db, provider, key, url, model, messages), model
-    for name, url in sorted(provider["routes"], key=lambda route: route[0] != model):
-        try:
-            return await _post(db, provider, key, url, name, messages), name
-        except AIError as exc:
-            error = exc
-    error.pause = 60  # each route has its own limit: one of them is soon free again
-    raise error
-
-
-async def _post(db, provider, key, url, model, messages):
-    try:
-        async with _session(key, 180) as session:
-            async with session.post(url, json={"model": model, "messages": messages}) as response:
-                body = await response.text()
-                status, headers = response.status, response.headers
-    except (aiohttp.ClientError, asyncio.TimeoutError) as exc:
-        error = AIError(why(exc))
-        error.pause = _pause(0, "", None)
-        raise error from exc
-    try:
-        data = json.loads(body)
-        text = data["choices"][0]["message"]["content"] if status < 400 else None
-    except (ValueError, LookupError, TypeError):
-        data, text = {}, None
-    if not text:
-        error = AIError(f"HTTP {status}: {body[:300]}")
-        error.pause = _pause(status, body, headers.get("Retry-After"))
-        raise error
-    _count(db, provider, key, data.get("usage"), headers)
-    return text
-
-
-async def complete(db, messages, only=None, note=lambda text, kind="info": None, model=""):
-    """An answer from the first key (of one provider, or of any) that works. Returns (text, provider, model).
-
-    A key that fails is paused and the next one takes over with the same messages.
-    """
-    chosen = model
-    for attempt in range(2):
-        soonest = None
-        last = ""
-        for provider, key in slots(db, only):
-            until, error = blocked(db, provider, key)
-            if until > time.time():
-                last = f"{provider['name']}: {error}"
-                soonest = min(soonest or until, until)
-                continue
-            label = provider["name"] + (f" (key …{key['key'][-4:]})" if key else "")
-            try:
-                model = chosen or await model_of(db, provider)
-                note(f"Asking {label} · {model}")
-                text, model = await _ask(db, provider, key, model, messages)
-                return text, provider, model
-            except Exception as exc:
-                pause = getattr(exc, "pause", 60)
-                block(db, provider, key, pause, why(exc))
-                last = f"{provider['name']}: {why(exc)}"
-                soonest = min(soonest or time.time() + pause, time.time() + pause)
-                note(f"{label} failed, moving on: {why(exc)[:160]}", "warn")
-        wait = (soonest or 0) - time.time()
-        if attempt or not 0 < wait <= 90:
-            break
-        note(f"Every provider is busy, waiting {int(wait) + 1}s", "warn")
-        await asyncio.sleep(wait + 1)
-    raise AIError("No working key right now. Add a key or try again later in the free AI panel. " + last[:200])
+    _update_state(db, pid, day=day, remaining=left)

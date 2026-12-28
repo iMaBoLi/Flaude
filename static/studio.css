@@ -5,16 +5,10 @@ body{font-size:var(--fsize,14px)}
 @keyframes drawer{from{transform:translateX(100%)}}
 .drawerhead{display:flex;align-items:center}
 .modelline{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted)}
-.aigrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.aitile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border-radius:16px;min-width:0}
-.aitile b{font-size:12.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.aitile.on,.choices .on{border-color:var(--accent);background:var(--soft);box-shadow:0 0 0 2px var(--glow)}
+.choices .on{border-color:var(--accent);background:var(--soft);box-shadow:0 0 0 2px var(--glow)}
 .choices{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.choices button{padding:7px 4px;font-size:12px}
 input[type=color]{width:44px;height:34px;padding:2px}input[type=range]{padding:0;accent-color:var(--accent)}
-.panellink{text-align:center;text-decoration:none;border:1px dashed var(--line);border-radius:12px;padding:8px;font-weight:600}
 .pickbtn{border-radius:999px;max-width:45vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border-color:var(--accent);background:var(--soft);font-weight:600;direction:ltr}
-.bars{display:flex;align-items:flex-end;gap:8px}.bars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px}
-.bars i{width:100%;max-width:46px;border-radius:8px 8px 3px 3px;background:linear-gradient(var(--accent),var(--accent2))}
 .keyrow{border-top:1px solid var(--line);padding-top:8px}
 .card .row>input{flex:1 1 140px;min-width:0}
 
@@ -62,10 +56,7 @@ header .pickbtn{max-width:34vw}
 .activity .timeline{max-height:260px}
 .partial{max-height:none!important}
 
-/* free AI panel */
-.panelbar{display:flex;flex-direction:column;gap:8px}
-.filters{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.filters button{flex:none;border-radius:999px;font-size:12.5px}
-.filters .on{background:var(--accent);color:var(--on);border-color:var(--accent)}
+/* AI providers */
 .provlist{display:flex;flex-direction:column;gap:8px}
 .prov{background:var(--card);border:1px solid var(--line);border-radius:16px;flex:none}
 .prov.ready{border-left:4px solid var(--accent)}
@@ -94,7 +85,6 @@ input.switch:checked{background:var(--accent)}input.switch:checked::after{left:1
 @media(max-width:760px){
 .addkey{grid-template-columns:1fr}
 .pickbtn{max-width:30vw}
-.freetab{background:linear-gradient(120deg,var(--soft),var(--card));color:var(--accent)}
 .prov .use{display:none}
 .composer .box{border-radius:28px}}
 
@@ -115,7 +105,6 @@ aside{min-width:0}
 
 /* icons */
 .tab i{font-style:normal;display:inline-block;line-height:1;font-size:17px}
-.promptrow #aimodelchip{font-size:20px}
 
 /* header: a live neon sky with speed lines behind the train */
 nav{color:#fff;border-bottom:0;box-shadow:0 4px 24px #d9267a55;
@@ -193,10 +182,4 @@ nav .userbutton{background:#12062ecc;border-color:#ffffff40;color:#fff}
 /* keys and tokens: hidden like a password without being one */
 input.secret:not(:placeholder-shown){-webkit-text-security:disc}
 
-/* Claude Code page */
-pre.code{margin:6px 0;padding:12px;border-radius:12px;background:var(--panel);border:1px solid var(--line);overflow-x:auto;font-size:12.5px;line-height:1.6;direction:ltr;text-align:left}
-#gwsetup,#gwroutes{display:flex;flex-direction:column;gap:10px}
-#gwroutes select,#gwroutes input{flex:1 1 180px;min-width:0}
 @media(max-width:900px){nav .side:first-child .tab{flex-direction:column;gap:2px;padding:5px 7px;font-size:10.5px;white-space:nowrap}}
-#gwkeys:empty{display:none}
-.fullkey{direction:ltr;text-align:left;overflow-wrap:anywhere;user-select:all;font-size:12.5px}

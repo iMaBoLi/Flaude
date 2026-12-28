@@ -81,7 +81,7 @@ def db_of(request):
 def _page():
     """index.html with a content hash on each asset, so an update is never read from an old cache."""
     page = (STATIC / "index.html").read_text(encoding="utf-8")
-    for name in ("app.js", "ai.js", "gateway.js", "themes.js", "style.css", "extra.css", "studio.css"):
+    for name in ("app.js", "gateway.js", "themes.js", "style.css", "extra.css", "studio.css", "claude.css"):
         version = hashlib.sha256((STATIC / name).read_bytes()).hexdigest()[:10]
         page = page.replace(f"/static/{name}", f"/static/{name}?v={version}")
     return page
@@ -99,7 +99,7 @@ async def health(request):
 
 # ---------------------------------------------------------------- site users
 
-PREF_KEYS = ("theme", "accent", "look", "folded", "progress", "pin", "aiPid", "aiModel")
+PREF_KEYS = ("theme", "accent", "look", "folded", "progress", "pin")
 
 
 def _secure(request):
@@ -153,8 +153,7 @@ async def me(request):
     db, user = db_of(request), request["user"]
     return web.json_response({
         "username": user["name"], "created": user["created"], "prefs": db.get("PREFS", {}),
-        "counts": {"accounts": len(agent.accounts(db)), "chats": len(agent.chats(db)),
-                   "ai": len(db.get("AI_CHATS", []))}})
+        "counts": {"accounts": len(agent.accounts(db)), "chats": len(agent.chats(db))}})
 
 
 @routes.post("/api/prefs")

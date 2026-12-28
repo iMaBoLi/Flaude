@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="/static/style.css">
 <link rel="stylesheet" href="/static/extra.css">
 <link rel="stylesheet" href="/static/studio.css">
+<link rel="stylesheet" href="/static/claude.css">
 </head>
 <body>
 <form id="signin" class="card" hidden>
@@ -28,7 +29,6 @@
     <div class="side">
       <a href="#chat" data-page="chat" class="tab"><i aria-hidden="true">💬</i><span>Chat</span></a>
       <a href="#accounts" data-page="accounts" class="tab"><i aria-hidden="true">👥</i><span>Accounts</span></a>
-      <a href="#ais" data-page="ais" class="tab freetab"><i aria-hidden="true">✨</i><span>Free AI</span></a>
       <a href="#claude" data-page="claude" class="tab"><i aria-hidden="true">🧩</i><span>Claude Code</span></a>
     </div>
     <div class="brand"><img src="/static/logo.svg" alt="" width="34" height="34"><b>WebRailway</b></div>
@@ -72,72 +72,61 @@
     </div>
   </section>
 
-  <section id="page-ais" class="page chat" hidden>
-    <aside id="aiside">
-      <button id="ainew" class="primary">➕ New chat</button>
-      <div id="aichats" class="list grow"></div>
-      <a href="#panel" class="panellink">⚙️ Manage AIs &amp; usage</a>
-    </aside>
-    <div class="thread">
-      <header>
-        <button id="aimenu" class="ghost listbtn" type="button" title="Chats">☰</button>
-        <div class="grow heading"><b id="ainame" dir="auto"></b><small id="aisub" class="muted"></small></div>
-        <button type="button" class="ghost findbtn" data-find="ailog" title="Search in this chat">🔍</button>
-        <button id="aipick" type="button" class="pickbtn"></button>
+  <section id="page-claude" class="page scroll" hidden>
+    <div class="wrap cc">
+      <header class="cchero">
+        <div class="ccdots" aria-hidden="true"><i></i><i></i><i></i><span>~/your-project</span></div>
+        <h1><span aria-hidden="true">❯</span> Claude Code<b class="cccursor" aria-hidden="true"></b></h1>
+        <p>This site as the API provider of Claude Code, answered with your own AI keys.</p>
+        <div id="ccstatus" class="ccstatus"></div>
       </header>
-      <div class="findbar" data-log="ailog" hidden><input type="search" placeholder="Search in this chat" dir="auto"><small></small><button type="button" data-step="-1">⬆️</button><button type="button" data-step="1">⬇️</button><button type="button" data-step="0">❌</button></div>
-      <div id="ailog"></div>
-      <div id="aicompose" class="composer">
-        <div class="box">
-          <div class="promptrow">
-            <button id="aimodelchip" type="button" class="round" title="Choose AI and model" aria-label="Choose AI">✨</button>
-            <textarea id="aitext" rows="1" dir="auto" placeholder="Ask anything"></textarea>
-            <button id="aistop" type="button" class="round stop" title="Stop" aria-label="Stop" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10H7z"/></svg></button>
-            <button id="aisend" type="button" class="round send" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6M6 11l6-6 6 6"/></svg></button>
-          </div>
+      <div id="cctabs" class="cctabs" role="tablist">
+        <button type="button" data-cc="usage">📊 Usage</button>
+        <button type="button" data-cc="connect">🔌 Connect</button>
+        <button type="button" data-cc="providers">🗝️ Providers</button>
+        <button type="button" data-cc="models">🧠 Routing</button>
+        <button type="button" data-cc="requests">🕘 Requests</button>
+        <button type="button" data-cc="guide">📘 Guide</button>
+      </div>
+
+      <div class="ccpane" data-pane="usage">
+        <div class="row"><div id="ccrange" class="ccseg grow"></div><button id="gwrefresh" type="button">🔄 Refresh</button></div>
+        <div id="cctotals" class="summary"></div>
+        <div class="card"><h2>Tokens per day</h2><div id="ccchart"></div></div>
+        <div class="ccduo">
+          <div class="card"><h2>By model</h2><div id="ccmodels" class="ccranks"></div></div>
+          <div class="card"><h2>By Claude Code key</h2><div id="ccbykey" class="ccranks"></div></div>
+        </div>
+        <div class="card"><h2>Railway accounts · agent usage</h2><small class="muted">Used by the Chat page. Claude Code requests do not spend it.</small><div id="ccrailway" class="ccrail"></div></div>
+      </div>
+
+      <div class="ccpane" data-pane="connect">
+        <div class="card">
+          <h2><em>1</em> Create a key</h2>
+          <form id="gwcreate" class="row"><input id="gwname" placeholder="Name, for example: My laptop" maxlength="60" dir="auto"><button class="primary">➕ New key</button></form>
+          <small class="muted">A key uses only your own AI keys on this site. It cannot sign in here or reach your Railway accounts.</small>
+          <div id="gwkeys" class="keys"></div>
+        </div>
+        <div class="card">
+          <h2><em>2</em> Set up Claude Code</h2>
+          <div id="gwsetup"></div>
         </div>
       </div>
-    </div>
-    <div id="modeldrawer" class="drawer" hidden>
-      <div class="drawerhead"><b class="grow">Choose AI and model</b><button type="button" class="ghost" data-close>❌</button></div>
-      <input id="aifind" type="search" placeholder="Search AIs">
-      <label class="modelline">Model<input id="aimodel" list="aimodels" dir="ltr" placeholder="automatic"><datalist id="aimodels"></datalist></label>
-      <div id="ailist" class="aigrid"></div>
-      <a href="#panel" class="panellink">⚙️ Add keys / manage</a>
-    </div>
-  </section>
 
-  <section id="page-panel" class="page scroll" hidden>
-    <div class="wrap">
-      <div class="row"><h1 class="grow">Free AI panel</h1><a href="#ais" class="tab">← Chats</a></div>
-      <div id="aitotals" class="summary"></div>
-      <div id="aiusage" class="card"></div>
-      <div class="panelbar"><input id="panelfind" type="search" placeholder="Search AIs"><div id="panelfilter" class="filters"></div></div>
-      <div id="aicards" class="provlist"></div>
-    </div>
-  </section>
+      <div class="ccpane" data-pane="providers">
+        <input id="ccfind" type="search" placeholder="Search providers">
+        <div id="aicards" class="provlist"></div>
+      </div>
 
-  <section id="page-claude" class="page scroll" hidden>
-    <div class="wrap">
-      <div><h1>Claude Code</h1><p>Use this site as the provider of Claude Code, with your keys from the <a href="#panel">Free AI panel</a> and the no-key AIs.</p></div>
-      <div class="card">
-        <h2>1. Create a key</h2>
-        <form id="gwcreate" class="row"><input id="gwname" placeholder="Name, for example: My laptop" maxlength="60" dir="auto"><button class="primary">➕ New key</button></form>
-        <small class="muted">A key uses only your own AI keys on this site. It cannot sign in here or reach your Railway accounts. Your keys stay listed here.</small>
-        <div id="gwkeys" class="keys"></div>
+      <div class="ccpane" data-pane="models">
+        <div class="card"><h2>Which AI answers</h2><div id="gwroutes"></div></div>
       </div>
-      <div class="card">
-        <h2>2. Add it to Claude Code</h2>
-        <div id="gwsetup"></div>
+
+      <div class="ccpane" data-pane="requests">
+        <div class="card"><h2>Last 100 requests</h2><div id="gwlog" class="keys"></div></div>
       </div>
-      <div class="card">
-        <h2>3. Which AI answers</h2>
-        <div id="gwroutes"></div>
-      </div>
-      <div class="card">
-        <h2 class="row"><span class="grow">Recent requests</span><button id="gwrefresh" type="button">🔄 Refresh</button></h2>
-        <div id="gwlog" class="keys"></div>
-      </div>
+
+      <div class="ccpane" data-pane="guide"><div id="ccguide" class="ccguide"></div></div>
     </div>
   </section>
 
@@ -187,7 +176,7 @@
 <div id="chatmenu" role="menu" hidden></div>
 <div id="usermenu" hidden>
   <div class="userhead"><span class="avatar" id="userletter2"></span><div class="grow"><b id="username2" dir="auto"></b><small id="usersince" class="muted"></small></div></div>
-  <div class="usercounts"><a href="#accounts"><b id="count-accounts">0</b><small>Accounts</small></a><a href="#chat"><b id="count-chats">0</b><small>Chats</small></a><a href="#ais"><b id="count-ai">0</b><small>AI chats</small></a></div>
+  <div class="usercounts"><a href="#accounts"><b id="count-accounts">0</b><small>Accounts</small></a><a href="#chat"><b id="count-chats">0</b><small>Chats</small></a></div>
   <a href="#accounts">👥 Railway accounts</a>
   <button id="theme" type="button">🎨 Theme and settings</button>
   <button id="notify" type="button">🔔 Notifications</button>
@@ -200,7 +189,6 @@
 
 <div id="note" hidden dir="auto"></div>
 <script src="/static/app.js"></script>
-<script src="/static/ai.js"></script>
 <script src="/static/gateway.js"></script>
 <script src="/static/themes.js"></script>
 </body>

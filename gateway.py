@@ -1,6 +1,6 @@
 """Claude Code gateway: an Anthropic-compatible /v1 API over the signed-in user's AI keys.
 
-A gateway key belongs to one site user and reaches only that user's keys and the no-key services.
+A gateway key belongs to one site user and reaches only that user's AI keys.
 It gives no access to the site itself or to any Railway account.
 """
 import asyncio
@@ -24,6 +24,8 @@ log = logging.getLogger("webrailway")
 MAX_BODY = 32 * 1024 * 1024
 MAX_KEYS = 20
 PING_SECONDS = 15
+LOG_ROWS = 100
+STAT_DAYS = 30
 CONTEXT = re.compile(r"context.{0,20}(length|window)|maximum context|prompt is too long|too many tokens|"
                      r"reduce the length|request too large", re.I)
 BILLING = re.compile(r"credit balance|insufficient|quota|billing", re.I)
@@ -71,6 +73,7 @@ def authorize(request):
     if time.time() - row.get("used", 0) > 60:
         rows[digest]["used"] = int(time.time())
         base.set("GATEWAY_KEYS", rows)
+    request["gateway_key"] = row["id"]
     return users.UserStore(base, row["uid"])
 
 
@@ -107,7 +110,7 @@ def candidates(db, requested):
         if pid is None and requested.startswith("claude"):
             rows.sort(key=lambda row: row[0]["id"] != "anthropic")  # real Claude first
         for provider, key in rows:
-            slot = (provider["id"], key and key["id"])
+            slot = (provider["id"], key["id"])
             if slot not in seen:
                 seen.add(slot)
                 yield provider, key, model
@@ -157,7 +160,7 @@ def _stream_error(chunk):
 async def _try(provider, key, model, url, data, client_headers):
     """(upstream, None) or (None, (status, message, retry_after))."""
     native = provider["id"] == "anthropic"
-    headers = {"Authorization": f"Bearer {key['key']}"} if key else {}
+    headers = {"Authorization": f"Bearer {key['key']}"}
     if native:
         headers = {"x-api-key": key["key"], "anthropic-version": "2023-06-01"}
         if client_headers.get("anthropic-beta"):
@@ -205,7 +208,7 @@ async def connect(db, data, client_headers, count=False):
         pid, native = provider["id"], provider["id"] == "anthropic"
         if count and not native:
             continue  # anyone else would answer it as a real request
-        until, error = ai.blocked(db, provider, key)
+        until, error = key.get("blocked_until", 0), key.get("error", "")
         if until > time.time():
             soonest = min(soonest or until, until)
             errors.append(f"{provider['name']}: {error}")
@@ -214,11 +217,9 @@ async def connect(db, data, client_headers, count=False):
             if native:
                 model = chosen or (requested if requested.startswith("claude") else await ai.model_of(db, provider))
                 options = [(model, provider["base"] + "/messages" + ("/count_tokens" if count else ""))]
-            elif provider["routes"]:
-                options = sorted(provider["routes"], key=lambda r: r[0] != (chosen or ai.config(db, pid)["model"]))
             else:
                 model = chosen or await ai.model_of(db, provider)
-                options = [(model, provider["chat"] or provider["base"] + "/chat/completions")]
+                options = [(model, provider["base"] + "/chat/completions")]
         except Exception as exc:
             errors.append(f"{provider['name']}: {why(exc)}")
             continue
@@ -235,7 +236,6 @@ async def connect(db, data, client_headers, count=False):
             bad += not seconds
             pause = max(pause, seconds)
         if pause:
-            pause = 60 if provider["routes"] else pause
             ai.block(db, provider, key, pause, errors[-1])
             soonest = min(soonest or time.time() + pause, time.time() + pause)
     detail = " | ".join(errors[-3:])[:900]
@@ -249,20 +249,33 @@ async def connect(db, data, client_headers, count=False):
     if errors:
         raise Refused(502, "api_error", detail)
     raise Refused(400, "invalid_request_error",
-                  "No provider can be used. Add a key or enable an AI on the Free AI panel. "
-                  "A named provider needs its own key.")
+                  "No provider can be used. Add an AI key under Providers on the Claude Code page.")
 
 
 # ---------------------------------------------------------------- answering
 
-def _record(db, upstream, requested, usage, headers):
-    total = int(usage.get("input_tokens", 0)) + int(usage.get("output_tokens", 0))
-    ai._count(db, upstream.provider, upstream.key, {"total_tokens": total}, headers)
+def _record(db, request, requested, started, upstream=None, usage=None, error=""):
+    """One finished request: the recent list, the daily totals and the provider's own counters."""
+    usage = usage or {}
+    used = [int(usage.get(k) or 0) for k in ("input_tokens", "output_tokens", "cache_read_input_tokens",
+                                             "cache_creation_input_tokens")]
+    provider = upstream.provider["name"] if upstream else ""
+    model = upstream.model if upstream else requested[:80]
+    seconds = round(time.time() - started, 1)
+    if upstream and not error:
+        ai._count(db, upstream.provider, upstream.key, {"total_tokens": sum(used)}, upstream.response.headers)
     rows = db.get("GATEWAY_LOG", [])
-    rows.append({"ts": int(time.time()), "asked": requested[:80], "provider": upstream.provider["name"],
-                 "model": upstream.model, "input": usage.get("input_tokens", 0),
-                 "output": usage.get("output_tokens", 0)})
-    db.set("GATEWAY_LOG", rows[-30:])
+    rows.append({"ts": int(time.time()), "asked": requested[:80], "provider": provider, "model": model,
+                 "input": used[0], "output": used[1], "cache": used[2] + used[3], "seconds": seconds,
+                 "error": error[:300]})
+    db.set("GATEWAY_LOG", rows[-LOG_ROWS:])
+    stats = db.get("GATEWAY_STATS", {})
+    day = stats.setdefault(ai.today(), {"models": {}, "keys": {}})
+    # [requests, errors, input, output, cache, seconds]
+    add = [1, int(bool(error)), used[0], used[1], used[2] + used[3], seconds]
+    for group, name in (("models", f"{provider or 'No provider'} · {model}"), ("keys", request["gateway_key"])):
+        day[group][name] = [a + b for a, b in zip(day[group].get(name, [0] * len(add)), add)]
+    db.set("GATEWAY_STATS", {d: stats[d] for d in sorted(stats)[-STAT_DAYS:]})
 
 
 async def _chunks(upstream):
@@ -311,7 +324,7 @@ async def _relay(upstream, response, usage):
             except ValueError:
                 continue
             found = data.get("usage") or (data.get("message") or {}).get("usage") or {}
-            usage.update({k: v for k, v in found.items() if k in ("input_tokens", "output_tokens") and v})
+            usage.update({k: v for k, v in found.items() if k.endswith("_tokens") and isinstance(v, int) and v})
 
 
 async def _translate(upstream, response, answer):
@@ -348,8 +361,12 @@ async def _translate(upstream, response, answer):
 
 
 async def reply(request, db, data):
-    requested = str(data.get("model", ""))
-    upstream = await connect(db, data, request.headers)
+    requested, started = str(data.get("model", "")), time.time()
+    try:
+        upstream = await connect(db, data, request.headers)
+    except Refused as exc:
+        _record(db, request, requested, started, error=str(exc))
+        raise
     try:
         native = upstream.provider["id"] == "anthropic"
         answer = translate.Answer(requested, translate.estimate(data))
@@ -362,8 +379,10 @@ async def reply(request, db, data):
                         raise ValueError("empty answer")
                     result = answer.message()
             except (ValueError, TypeError, AttributeError, aiohttp.ClientError, asyncio.TimeoutError) as exc:
-                raise Refused(502, "api_error", f"{upstream.provider['name']} gave no usable answer: {why(exc)}")
-            _record(db, upstream, requested, result.get("usage") or {}, upstream.response.headers)
+                message = f"{upstream.provider['name']} gave no usable answer: {why(exc)}"
+                _record(db, request, requested, started, upstream, error=message)
+                raise Refused(502, "api_error", message)
+            _record(db, request, requested, started, upstream, result.get("usage"))
             return web.json_response(result)
         response = web.StreamResponse(headers={"Content-Type": "text/event-stream", "Cache-Control": "no-cache",
                                                "X-Accel-Buffering": "no"})
@@ -375,12 +394,13 @@ async def reply(request, db, data):
             else:
                 await _translate(upstream, response, answer)
                 usage = answer.tokens()
-            _record(db, upstream, requested, usage, upstream.response.headers)
+            _record(db, request, requested, started, upstream, usage)
             await response.write_eof()
         except ConnectionResetError:
             pass  # Claude Code went away (Esc)
         except (ValueError, aiohttp.ClientError, asyncio.TimeoutError) as exc:
             log.warning("gateway stream from %s failed: %s", upstream.provider["id"], why(exc))
+            _record(db, request, requested, started, upstream, usage, why(exc))
             await response.write(translate.sse("error", {"error": {"type": "overloaded_error", "message": why(exc)}}))
         return response
     finally:
@@ -442,7 +462,7 @@ async def count_tokens(request):
 
 
 def _usable(db):
-    return [p for p in ai.providers(db) if ai.config(db, p["id"])["enabled"] and (p["keyless"] or ai.keys(db, p["id"]))]
+    return [p for p in ai.providers(db) if ai.config(db, p["id"])["enabled"] and ai.keys(db, p["id"])]
 
 
 @routes.get("/v1/models")
@@ -470,7 +490,8 @@ async def page(request):
     providers = [{"id": p["id"], "name": p["name"], "model": ai.config(db, p["id"])["model"] or p["model"]}
                  for p in _usable(db)]
     return web.json_response({"url": f"{scheme}://{request.host}", "keys": mine, "settings": settings(db),
-                              "providers": providers, "log": db.get("GATEWAY_LOG", [])[::-1]})
+                              "providers": providers, "log": db.get("GATEWAY_LOG", [])[::-1],
+                              "stats": db.get("GATEWAY_STATS", {}), "today": ai.today()})
 
 
 @routes.post("/api/gateway")

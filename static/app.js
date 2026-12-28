@@ -510,9 +510,9 @@ async function loadAccounts(fresh) {
 /* ---------------- navigation and events ---------------- */
 
 function route() {
-  const page = ['#accounts', '#ais', '#panel', '#claude'].includes(location.hash) ? location.hash.slice(1) : 'chat';
+  const page = ['#accounts', '#claude'].includes(location.hash) ? location.hash.slice(1) : 'chat';
   document.querySelectorAll('.page').forEach(p => p.hidden = p.id !== 'page-' + page);
-  document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.page === page || (page === 'panel' && a.dataset.page === 'ais')));
+  document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.page === page));
   $('runopts').hidden = true;
   if ($('app').hidden) return;
   if (page === 'accounts') { loadAccounts(); }
@@ -521,7 +521,7 @@ function route() {
 /* ---------------- the signed-in user ---------------- */
 
 /* What follows the user to every browser. */
-const PREF_KEYS = ['theme', 'accent', 'look', 'folded', 'progress', 'pin', 'aiPid', 'aiModel'];
+const PREF_KEYS = ['theme', 'accent', 'look', 'folded', 'progress', 'pin'];
 const localPrefs = () => Object.fromEntries(PREF_KEYS.filter(k => localStorage[k] !== undefined).map(k => [k, localStorage[k]]));
 let prefsTimer;
 function savePrefs() {
@@ -541,14 +541,12 @@ window.addEventListener('pagehide', () => prefsTimer && fetch('/api/prefs', {met
 function applyPrefs(user) {
   const other = localStorage.owner && localStorage.owner !== user.username;
   const saved = Object.keys(user.prefs).length > 0;
-  if (other) { localStorage.removeItem('chat'); localStorage.removeItem('aiChat'); chat = null; aiChat = null; }
+  if (other) { localStorage.removeItem('chat'); chat = null; }
   if (other || saved) {
     PREF_KEYS.forEach(k => localStorage.removeItem(k));
     Object.entries(user.prefs).forEach(([k, v]) => localStorage[k] = v);
   }
   localStorage.owner = user.username;
-  aiPid = localStorage.aiPid || 'auto';
-  aiModel = localStorage.aiModel || '';
   document.querySelectorAll('.page.chat').forEach(p => p.classList.toggle('folded', !!localStorage.folded));
   loadLook();
 }
@@ -628,7 +626,7 @@ $('signin').onsubmit = async e => {
 $('signout').onclick = async () => {
   if (prefsTimer) await flushPrefs();
   if (!await call('signout', {})) return;
-  [...PREF_KEYS, 'chat', 'aiChat', 'owner'].forEach(k => localStorage.removeItem(k));
+  [...PREF_KEYS, 'chat', 'owner'].forEach(k => localStorage.removeItem(k));
   location.reload();
 };
 $('add').onsubmit = async e => {
@@ -715,6 +713,11 @@ $('stop').onclick = () => onChat('stop');
 $('unquote').onclick = () => setQuote('');
 $('exportall').onclick = () => location.href = '/api/export?all=1';
 $('notify').onclick = () => window.Notification && Notification.requestPermission();
+/* A browser that cannot draw text as dots gets a real password box, so a key never shows on screen. */
+if (!CSS.supports('-webkit-text-security', 'disc')) new MutationObserver(function hide() {
+  document.querySelectorAll('input.secret[type=text]').forEach(i => i.type = 'password');
+  return hide;
+}()).observe(document.body, {childList: true, subtree: true});
 window.onhashchange = route;
 route();
 // themes.js, the last script, calls start() once every part is loaded.

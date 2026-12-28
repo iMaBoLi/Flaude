@@ -1,19 +1,6 @@
 .side.end{position:relative}
 .swatches{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.swatches button{height:34px;padding:0;border:2px solid transparent}.swatches button.on{border-color:var(--text)}
 
-/* AI page */
-.chat[hidden]{display:none}
-#ailist{max-height:45%}
-.list button.on small.ok{color:var(--accent)}
-#aichats{flex:1}
-#ailog{flex:1;min-height:0;overflow-y:auto;padding:20px 16px}
-#aisettings{flex:1;min-height:0}
-#aimenu{display:none}
-.working{flex-direction:row;align-items:center;gap:10px}
-#github .row{flex-wrap:wrap}#github .row input,#custom .row input{flex:1 1 180px;min-width:0}
-#custom .row{flex-wrap:wrap}
-#aicompose .check{font-size:12.5px}
-
 /* steam train */
 nav{padding-bottom:42px}
 .rail{height:40px;bottom:0;background:linear-gradient(#8d979f,#8d979f) 0 calc(100% - 3px)/100% 1.6px no-repeat,repeating-linear-gradient(90deg,#6b4a32 0 6px,transparent 6px 13px) bottom/13px 3px repeat-x}
@@ -31,14 +18,14 @@ nav{padding-bottom:42px}
 /* motion everywhere */
 .page:not([hidden]){animation:pagein .4s ease both}
 @keyframes pagein{from{opacity:0;transform:translateY(12px)}}
-.grid>.card,.summary>.tile,.wrap>.card,#aicard>.card,#signin{animation:popin .5s cubic-bezier(.2,.9,.3,1.25) backwards}
+.grid>.card,.summary>.tile,.wrap>.card,#signin{animation:popin .5s cubic-bezier(.2,.9,.3,1.25) backwards}
 .grid>:nth-child(2),.summary>:nth-child(2),.wrap>:nth-child(2){animation-delay:.08s}
 .grid>:nth-child(3),.summary>:nth-child(3),.wrap>:nth-child(3){animation-delay:.16s}
 .grid>:nth-child(n+4),.summary>:nth-child(n+4),.wrap>:nth-child(n+4){animation-delay:.24s}
 @keyframes popin{from{opacity:0;transform:translateY(22px) scale(.96)}}
 aside:not(.open){animation:slidein .45s ease backwards}
 @keyframes slidein{from{opacity:0;transform:translateX(-24px)}}
-.themes:not([hidden]),#chatmenu:not([hidden]),#aisettings:not([hidden]),#saver:not([hidden]),.banner:not([hidden]){animation:popin .25s ease backwards}
+.themes:not([hidden]),#chatmenu:not([hidden]),#saver:not([hidden]),.banner:not([hidden]){animation:popin .25s ease backwards}
 .composer .box{animation:popin .5s ease backwards}
 button,.tab,.card,.tile,input,select{transition:transform .18s ease,box-shadow .2s,border-color .2s,background-color .2s}
 button:hover:not(:disabled),.tab:hover{transform:translateY(-2px)}
@@ -49,8 +36,6 @@ button:active:not(:disabled),.tab:active{transform:scale(.94)}
 @keyframes wiggle{30%{transform:rotate(-14deg) scale(1.15)}65%{transform:rotate(10deg)}}
 
 @media(max-width:760px){
-#aimenu{display:block}
-nav{padding-bottom:40px}
-#aiside{display:none}#aiside.open{display:flex}}
+nav{padding-bottom:40px}}
 @media(max-width:500px){.side.end .tab span{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.smoke{display:none}.train{transform:translateX(16px)}}

@@ -15,10 +15,8 @@ Railway Agent chat in the browser.
 - Model and reasoning effort picker, Saver / Balanced / Full presets, handoff size levels.
 - Model, effort, history level and a saved text for new agents, kept separately for each chat.
 - Cost of every request, live while it runs and per chat.
-- A separate AIs page for free and key-based providers: own chats per AI, several keys with automatic switching,
-  limits and usage in their own panel. Chats keep their history when the model changes. No GitHub access.
-- ChatGPT Free (no key): OpenAI's open-weight gpt-oss models through anonymous services, with failover between them.
-- Claude Code provider: an Anthropic-compatible API over your own AI keys (see below).
+- Claude Code page: an Anthropic-compatible API over your own AI keys, with usage statistics, key and provider
+  management, routing, a request log and a command guide (see below).
 - Color themes.
 - Approvals, stop, check result, reply quoting, rename, delete, search, export.
 
@@ -34,9 +32,10 @@ claude
 
 - Endpoints: `POST /v1/messages` (streaming, tools, images), `POST /v1/messages/count_tokens`, `GET /v1/models`.
 - Anthropic keys are passed through unchanged; other providers are translated from/to the OpenAI format.
-- A key belongs to one site user and reaches only that user's AI keys and the no-key services.
-  Keys are saved and shown in full on the page. Changing the password does not revoke them; delete them on the page.
+- A key belongs to one site user and reaches only that user's AI keys.
+  Gateway keys are saved and shown in full on the page. Changing the password does not revoke them; delete them on the page.
 - `--model provider/model` picks one AI; otherwise the choice on the page is used.
+- Usage is kept per day for 30 days; the request list keeps the last 100.
 - Thinking blocks and Anthropic server tools (web search) work only with an Anthropic key.
 
 ## Variables
