@@ -54,9 +54,7 @@ RESUME = ("Continue the unfinished request below. Another agent was stopped by a
           "through it; the history and its progress are in the context. Do not start over: check what is "
           "already done (including pushed branches, pull requests and deployments) and do only what "
           "remains.\n\nThe request:\n")
-CHECKPOINT = ("The user works across several accounts, and an agent can be stopped by a usage limit at any "
-              "moment. Their standing request: when changing code, commit and push each finished step to a "
-              "work branch (not the default branch unless asked), so another agent can continue from it.")
+
 
 WORKSPACES = "query { me { workspaces { id name } } }"
 CREATE_PROJECT = """mutation($input: ProjectCreateInput!) {
@@ -480,6 +478,9 @@ def _handoff(db, cid, resume=False):
         if rows[index]["role"] == "user":
             del rows[index]  # the request being sent is the prompt itself
             break
+    # Notices of this site and dashboard links tell the agent nothing; only saved progress does.
+    rows = [r for r in rows if not r["text"].startswith("This needs a code change")
+            and (r["role"] != "system" or r["text"].startswith("Progress on account"))]
     if not rows:
         return []
     limit = HANDOFF_LEVELS[settings(db, cid)["handoff"]]
@@ -587,8 +588,6 @@ async def _dispatch(account, db, cid, prompt, quoted, images=()):
                                          for i in range(0, len(note), HANDOFF_ENTRY_CHARS)]
             if quoted:
                 context = context + [{"type": "message", "text": quoted}]
-            if not (chat["session_id"] or only_note) and len(accounts(db)) > 1:
-                context = context + [{"type": "message", "text": CHECKPOINT}]
             if context:
                 data["context"] = context
             start, shared = await agent_cents(token), _others_running(db, cid, name)
