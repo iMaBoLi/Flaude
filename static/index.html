@@ -65,10 +65,18 @@
         <button type="button" class="ghost icon listbtn" title="Menu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h16"/></svg></button>
         <div class="grow heading"><b>Railway accounts</b><small class="muted">Used in the order you add them</small></div>
         <button id="refreshusage" type="button" class="pill">↻ Refresh</button>
-        <button id="addopen" type="button" class="primary">＋ Add account</button>
       </header>
       <div class="scroll">
         <div class="wrap">
+          <form id="add" class="card">
+            <b>Add a Railway account</b>
+            <div class="tokenfield">
+              <input id="token" type="text" class="secret" placeholder="Paste the account token" aria-label="Account token" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+              <button id="addgo" class="primary">Add</button>
+            </div>
+            <small class="muted">Create it at <a href="https://railway.com/account/tokens" target="_blank" rel="noopener">railway.com/account/tokens ↗</a> with no workspace selected.</small>
+            <small id="adderror" class="bad" role="alert" hidden></small>
+          </form>
           <div id="totals" class="summary"></div>
           <div id="accounts" class="grid"></div>
           <small class="muted">Use only accounts you are allowed to use: Railway's terms forbid extra accounts made to get around limits.</small>
@@ -76,24 +84,6 @@
       </div>
     </section>
   </main>
-
-<dialog id="adddialog" aria-labelledby="addtitle">
-  <form id="add">
-    <div class="drawerhead"><b id="addtitle" class="grow">Connect a Railway account</b><button type="button" class="ghost icon" data-close aria-label="Close">✕</button></div>
-    <ol class="steps">
-      <li><b>Open the token page</b><span><a href="https://railway.com/account/tokens" target="_blank" rel="noopener">railway.com/account/tokens ↗</a></span></li>
-      <li><b>Create an account token</b><span>Leave the workspace field empty.</span></li>
-      <li><b>Paste it here</b>
-        <div class="tokenfield">
-          <input id="token" type="text" class="secret" placeholder="Account token" aria-label="Account token" autocomplete="off" autocapitalize="none" spellcheck="false" required>
-          <button id="pastetoken" type="button" class="ghost">Paste</button>
-        </div>
-      </li>
-    </ol>
-    <small id="adderror" class="bad" role="alert" hidden></small>
-    <button id="addgo" class="primary">Verify and connect</button>
-  </form>
-</dialog>
 
 <div id="runopts" class="drawer" hidden>
   <div class="drawerhead"><div class="grow"><b>Model and usage</b><small class="muted block">Saved for this chat only</small></div><button type="button" class="ghost icon" data-close aria-label="Close">✕</button></div>

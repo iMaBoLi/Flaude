@@ -530,8 +530,7 @@ async function loadAccounts(fresh) {
         btn('🗑️ Remove', () => sure('Remove account ' + a.name + '?') && change(a.name, {delete: true}), 'danger')));
   }));
   if (!rows.length) $('accounts').replaceChildren(el('div', 'noaccounts', el('span', '', '🚉'), el('b', '', 'No accounts yet'),
-    el('p', 'muted', 'Connect your first account to start chatting.'),
-    btn('＋ Add account', openAdd, 'primary')));
+    el('p', 'muted', 'Paste an account token above to start chatting.')));
 }
 
 /* ---------------- navigation and events ---------------- */
@@ -656,17 +655,6 @@ $('signout').onclick = async () => {
   [...PREF_KEYS, 'chat', 'owner'].forEach(k => localStorage.removeItem(k));
   location.reload();
 };
-function openAdd() {
-  $('add').reset();
-  $('adderror').hidden = true;
-  $('adddialog').showModal();
-}
-$('addopen').onclick = openAdd;
-$('adddialog').querySelector('[data-close]').onclick = () => $('adddialog').close();
-$('pastetoken').onclick = async () => {
-  try { $('token').value = (await navigator.clipboard.readText()).trim(); }
-  catch (error) { note('The browser did not allow reading the clipboard.'); $('token').focus(); }
-};
 $('add').onsubmit = async e => {
   e.preventDefault();
   $('adderror').hidden = true;
@@ -674,7 +662,7 @@ $('add').onsubmit = async e => {
   $('addgo').textContent = 'Checking the token…';
   try {
     const data = await api('accounts', {token: $('token').value});
-    $('adddialog').close();
+    $('add').reset();
     note(data.note);
     await refresh();
     loadAccounts(true);
@@ -683,7 +671,7 @@ $('add').onsubmit = async e => {
     $('adderror').hidden = false;
   }
   $('addgo').disabled = false;
-  $('addgo').textContent = 'Verify and connect';
+  $('addgo').textContent = 'Add';
 };
 $('refreshusage').onclick = () => loadAccounts(true);
 $('new').onclick = () => { openChat(null); $('text').focus(); };
