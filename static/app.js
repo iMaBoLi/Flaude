@@ -87,21 +87,53 @@ function chatRow(title, detail, on, open, items) {
   const node = btn('', open, 'chatname');
   node.append(auto('span', '', title), detail ? auto('small', '', detail) : '');
   node.title = title;
-  const dots = btn('⋮', () => openMenu(dots, items()), 'dots');
+  const dots = btn('⋮', () => openMenu(dots, title, items()), 'dots');
   dots.setAttribute('aria-label', 'Chat options');
   return el('div', 'chatrow' + (on ? ' on' : ''), node, dots);
 }
-function openMenu(anchor, items) {
+/* The actions of a chat: a card beside its button, or a sheet from the bottom on phones.
+   A row is [icon, label, hint, run, class]; null draws a divider. */
+let menuAnchor;
+function menuRow([name, label, hint, run, cls]) {
+  const node = btn('', () => { closeMenu(); run(); }, 'menuitem ' + (cls || ''));
+  node.setAttribute('role', 'menuitem');
+  node.append(el('span', 'mi', icon(name)), el('span', 'mt', el('b', '', label), el('small', '', hint)));
+  return node;
+}
+function openMenu(anchor, title, items) {
   const menu = $('chatmenu');
-  menu.replaceChildren(...items.map(([label, run, cls]) => btn(label, () => { menu.hidden = true; run(); }, cls)));
+  menuAnchor = anchor;
+  menu.replaceChildren(el('div', 'menuhead', el('small', '', 'Chat'), auto('b', '', title)),
+    ...items.map(item => item ? menuRow(item) : el('hr')));
   menu.hidden = false;
   const at = anchor.getBoundingClientRect();
   menu.style.top = Math.max(8, Math.min(at.bottom + 4, innerHeight - menu.offsetHeight - 8)) + 'px';
   menu.style.left = Math.max(8, at.right - menu.offsetWidth) + 'px';
+  menu.querySelector('.menuitem').focus({preventScroll: true});
 }
-document.addEventListener('click', e => { if (!e.target.closest('#chatmenu, .dots')) $('chatmenu').hidden = true; }, true);
-document.addEventListener('keydown', e => { if (e.key === 'Escape') $('chatmenu').hidden = true; });
-window.addEventListener('resize', () => $('chatmenu').hidden = true);
+function closeMenu() { $('chatmenu').hidden = true; }
+$('chatmenu').onkeydown = e => {
+  const step = {ArrowDown: 1, ArrowUp: -1}[e.key];
+  if (!step) return;
+  e.preventDefault();
+  const items = [...$('chatmenu').querySelectorAll('.menuitem')];
+  items[(items.indexOf(document.activeElement) + step + items.length) % items.length].focus();
+};
+// On phones a menu is a sheet over a dimmed page: a tap outside only closes it.
+document.addEventListener('click', e => {
+  if (!phone.matches || ($('chatmenu').hidden && $('usermenu').hidden) || e.target.closest('#chatmenu, #usermenu')) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  closeMenu();
+  closeUserMenu();
+}, true);
+document.addEventListener('click', e => { if (!e.target.closest('#chatmenu, .dots')) closeMenu(); }, true);
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !$('chatmenu').hidden) { closeMenu(); menuAnchor?.focus(); }
+});
+// Only a change of width moves the button: a phone keyboard or address bar changes the height.
+let menuWidth = innerWidth;
+window.addEventListener('resize', () => { if (innerWidth !== menuWidth) closeMenu(); menuWidth = innerWidth; });
 
 const pins = () => JSON.parse(localStorage.pins || '[]');
 function togglePin(id) {
@@ -113,23 +145,28 @@ function togglePin(id) {
 
 function chatItems(id) {
   const info = () => state.chats.find(c => c.id === id) || {};
+  const pinned = pins().includes(id);
   return [
-    [pins().includes(id) ? '📌 Unpin' : '📌 Pin to top', () => togglePin(id)],
-    info().has_task && !info().busy ? ['🔄 Check result', async () => { if (await call('last', {chat: id})) openChat(id); }] : null,
-    ['➡️ Continue in a new chat', async () => { const data = await call('continue', {chat: id}); if (data) openChat(data.chat); }],
-    ['✏️ Rename', async () => {
+    ['pin', pinned ? 'Unpin' : 'Pin to top', pinned ? 'Back to its date' : 'Keep it first in the list', () => togglePin(id)],
+    ['rename', 'Rename', 'Give it a new title', async () => {
       const title = await dialog('New title', info().title);
       if (title && await call('rename', {chat: id, title})) { drawFind(); refresh(); }
     }],
-    ['📄 Export HTML', () => location.href = '/api/export?chat=' + id],
-    ['📝 Export Markdown', () => location.href = '/api/export?format=md&chat=' + id],
-    ['🗑️ Delete chat', async () => {
+    info().has_task && !info().busy ? ['retry', 'Check result', 'Read the last answer again',
+      async () => { if (await call('last', {chat: id})) openChat(id); }] : false,
+    ['next', 'Continue in a new chat', 'A fresh chat that remembers this one',
+      async () => { const data = await call('continue', {chat: id}); if (data) openChat(data.chat); }],
+    null,
+    ['page', 'Export as HTML', 'A page to read or share', () => location.href = '/api/export?chat=' + id],
+    ['note', 'Export as Markdown', 'Plain text with formatting', () => location.href = '/api/export?format=md&chat=' + id],
+    null,
+    ['remove', 'Delete chat', 'This cannot be undone', async () => {
       if (!await sure('Delete this chat?') || !await call('delete-chat', {chat: id})) return;
       setDraft(id, '');
       kept.delete(id);
       if (id === chat) openChat(null); else await refresh();
       drawFind();
-    }, 'danger']].filter(Boolean);
+    }, 'danger']].filter(item => item !== false);
 }
 const chatButton = (c, detail) => chatRow(c.title || 'New chat', detail, c.id === chat, () => openChat(c.id), () => chatItems(c.id));
 
@@ -475,12 +512,12 @@ function options(select, rows, value) {
 function drawSettings() {
   const models = offer?.models || [];
   const fallback = models.find(m => m.id === offer.defaultModel);
-  const rows = [['', '🧠 Default' + (fallback ? ' (' + fallback.displayName + ')' : ' model')],
+  const rows = [['', 'Default' + (fallback ? ' (' + fallback.displayName + ')' : ' model')],
     ...models.map(m => [m.id, m.displayName + ' · ' + m.provider])];
   if (prefs.model && !models.some(m => m.id === prefs.model)) rows.push([prefs.model, prefs.model]);
   options($('model'), rows, prefs.model);
   const levels = efforts();
-  options($('effort'), [['', '⚡ Default effort'], ...levels.map(e => [e, '⚡ ' + e])], levels.includes(prefs.effort) ? prefs.effort : '');
+  options($('effort'), [['', 'Default effort'], ...levels.map(e => [e, e[0].toUpperCase() + e.slice(1)])], levels.includes(prefs.effort) ? prefs.effort : '');
   $('effort').disabled = !levels.length;
   $('handoff').value = prefs.handoff;
   const box = $('usernote');
@@ -589,11 +626,16 @@ const ICONS = {
   up: 'M12 19V5M6 11l6-6 6 6', down: 'M12 5v14M6 13l6 6 6-6',
   rename: 'M4 20h4L19 9l-4-4L4 16zM13.500 6.500l4 4', note: 'M6 3h9l4 4v14H6zM9 12h7M9 16h5',
   copy: 'M9 9h11v11H9zM5 15H4V4h11v1', retry: 'M20 12a8 8 0 1 1-2.300-5.600M20 3v5h-5',
-  remove: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13'};
+  remove: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',
+  pin: 'M9 4h6l-1 6 3 3v2H7v-2l3-3zM12 15v6', next: 'M5 12h14M13 6l6 6-6 6', page: 'M6 3h9l4 4v14H6zM10 11l-2 3 2 3M14 11l2 3-2 3'};
+function icon(name) {
+  const box = document.createElement('span');
+  box.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[name]}"/></svg>`;
+  return box.firstChild;
+}
 function action(name, label, run, cls) {
   const node = btn('', run, 'actbtn ' + (cls || ''));
-  node.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[name]}"/></svg>`;
-  node.append(el('span', '', label));
+  node.append(icon(name), el('span', '', label));
   node.title = label;
   return node;
 }
@@ -894,7 +936,7 @@ $('runopts').onclick = e => { if (e.target === $('runopts')) $('runopts').hidden
 $('savingsbutton').onclick = () => { $('runopts').hidden = true; $('savings').hidden = !$('savings').hidden; };
 $('savings').querySelector('[data-close]').onclick = () => $('savings').hidden = true;
 $('savings').onclick = e => { if (e.target === $('savings')) $('savings').hidden = true; };
-$('chatmore').onclick = () => chat ? openMenu($('chatmore'), chatItems(chat)) : note('Send a message first.');
+$('chatmore').onclick = () => chat ? openMenu($('chatmore'), $('title').textContent, chatItems(chat)) : note('Send a message first.');
 document.querySelectorAll('[data-sheet]').forEach(b => b.onclick = () => {
   for (const id of ['runopts', 'savings']) $(id).hidden = id !== b.dataset.sheet;
 });

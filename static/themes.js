@@ -51,21 +51,27 @@ function drawThemes() {
   });
   const swatches = el('div', 'swatches', ...Object.entries(ACCENTS).map(([id, [a, b]]) => {
     const s = btn('', () => change({accent: id}), look.accent === id ? 'on' : '');
-    s.style.background = `linear-gradient(135deg,${a},${b})`;
-    s.title = id;
-    s.setAttribute('aria-label', id);
+    const dot = el('i');
+    dot.style.background = `linear-gradient(135deg,${a},${b})`;
+    s.append(dot, el('span', '', id));
     return s;
   }));
   const mine = input('color', look.mine || '#4f46e5');
   mine.onchange = () => change({mine: mine.value});
+  const modes = el('div', 'modes', ...['dark', 'light'].map(mode => {
+    const node = btn('', () => { root.dataset.theme = localStorage.theme = mode; change({}); },
+      root.dataset.theme === mode ? 'on' : '');
+    node.append(el('i', 'preview ' + mode), el('span', '', mode === 'dark' ? 'Dark' : 'Light'));
+    return node;
+  }));
+  const section = (title, ...rows) => el('section', 'menucard', el('h3', '', title), ...rows);
   $('themes').replaceChildren(
-    el('div', 'drawerhead', el('b', 'grow', 'Appearance'), btn('✕', () => $('themes').hidden = true, 'ghost icon')),
-    btn('🌓 Light / Dark', () => { root.dataset.theme = localStorage.theme = root.dataset.theme === 'dark' ? 'light' : 'dark'; change({}); }),
-    el('small', 'muted', 'Color'), swatches,
-    el('div', 'row', el('span', 'grow', 'My own colors'), ...colors),
-    el('div', 'row', el('span', 'grow', 'My message color'), mine, btn('Reset', () => change({mine: ''}))),
-    el('label', 'field', 'Text size', size),
-    el('label', 'toggle', 'Animations', motion));
+    el('div', 'drawerhead', el('b', 'grow sheettitle', 'Appearance'), btn('✕', () => $('themes').hidden = true, 'ghost icon')),
+    section('Mode', modes),
+    section('Color', swatches,
+      el('div', 'row', el('span', 'grow', 'My own colors'), ...colors),
+      el('div', 'row', el('span', 'grow', 'My message color'), mine, btn('Reset', () => change({mine: ''})))),
+    section('Reading', el('label', 'field', 'Text size', size), el('label', 'toggle', 'Animations', motion)));
 }
 $('theme').onclick = () => { $('themes').hidden = !$('themes').hidden; drawThemes(); };
 loadLook();

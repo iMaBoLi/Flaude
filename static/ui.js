@@ -25,7 +25,15 @@
       list.append(...[...select.options].map(option => {
         const item = document.createElement('button');
         item.type = 'button';
-        item.textContent = option.textContent;
+        const [title, ...rest] = option.textContent.split(' · ');
+        const main = document.createElement('b');
+        main.textContent = title;
+        item.append(main);
+        if (rest.length) {
+          const hint = document.createElement('small');
+          hint.textContent = rest.join(' · ');
+          item.append(hint);
+        }
         item.setAttribute('role', 'option');
         item.setAttribute('aria-selected', option.selected);
         item.onclick = () => {
