@@ -45,6 +45,11 @@ The answer and work options are instructions to the agent, so it follows them as
 They are sent once per agent session and again only when they change. In a running session, quotes
 longer than 600 characters are shortened.
 
+### Skills
+Switches under Usage savings, on by default: Superpowers, Frontend Design, UI/UX Pro Max, Agent Browser and
+Find Skills. The agent is asked to read them from GitHub at the commits pinned in `skills.py` when a task
+matches. Cost rules come first, so "skip builds and tests" also limits what the skills do.
+
 ### Appearance
 - Console-style layout: side rail on desktop, bottom dock on phones.
 - Light and dark theme, accent colors, message color, text size and animations.

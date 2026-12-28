@@ -11,6 +11,7 @@ import time
 
 import aiohttp
 
+import skills
 from railway import (RailwayError, agent_cents, cached_usage, environments, gql, models, projects,
                      usage, why)
 
@@ -46,7 +47,8 @@ WORD_CHOICES = (0, 50, 150, 400)  # longest answer in words; 0 has no limit
 FRESH_CHOICES = (0, 3, 6, 10)  # messages per agent session; 0 keeps one session
 CAP_CHOICES = (0, 10, 25, 50, 100, 300)  # cents per request; 0 has no cap
 DEFAULTS = {"model": "", "effort": "", "handoff": "balanced", "note": "", "small_images": False,
-            "fresh": 0, "cap": 0, "words": 0, "trim_files": False, "low_effort": False, "idle_fresh": False, **dict.fromkeys(SAVERS, False)}
+            "fresh": 0, "cap": 0, "words": 0, "trim_files": False, "low_effort": False, "idle_fresh": False,
+            **dict.fromkeys(skills.SKILLS, True), **dict.fromkeys(SAVERS, False)}
 IDLE_SECONDS = 3600
 COST_ROWS = 300  # measured requests kept for the Accounts page
 HANDOFF_ENTRY_CHARS = 2000
@@ -216,7 +218,8 @@ def add_log(db, cid, role, text, meta=None):
 # ---------------------------------------------------------------- cost settings
 
 # The options that lower usage are the user's, for every chat. The rest belongs to one chat.
-SHARED = (*SAVERS, "small_images", "trim_files", "low_effort", "idle_fresh", "words", "fresh", "cap", "handoff")
+SHARED = (*SAVERS, "small_images", "trim_files", "low_effort", "idle_fresh",
+          *skills.SKILLS, "words", "fresh", "cap", "handoff")
 
 
 def settings(db, cid=None):
@@ -236,7 +239,7 @@ def save_settings(db, data, cid=None):
                 found[key] = data[key][:100]
         if data.get("handoff") in HANDOFF_LEVELS:
             found["handoff"] = data["handoff"]
-        for key in (*SAVERS, "small_images", "trim_files", "low_effort", "idle_fresh"):
+        for key in (*SAVERS, "small_images", "trim_files", "low_effort", "idle_fresh", *skills.SKILLS):
             if isinstance(data.get(key), bool):
                 found[key] = data[key]
         for key, choices in (("fresh", FRESH_CHOICES), ("cap", CAP_CHOICES), ("words", WORD_CHOICES)):
@@ -594,6 +597,7 @@ async def _dispatch(account, db, cid, prompt, quoted, images=()):
     if prefs["words"]:
         wanted.append(f"answer in at most {prefs['words']} words, code not counted")
     rules = "; ".join(wanted)
+    guide = skills.instruction(prefs)
     for retry in (True, False):
         choice = await _choose_model(db, cid, account, prefs)
         chat = chat_of(db, cid)
@@ -606,6 +610,12 @@ async def _dispatch(account, db, cid, prompt, quoted, images=()):
                     suffix = ""
                 elif not rules:
                     suffix = "\n\n(The earlier cost rules no longer apply.)"
+            # The skills go the same way: once per session, and again when the choice changes.
+            if not chat["session_id"] or chat.get("guide", "") != guide:
+                if guide:
+                    suffix += "\n\n" + guide
+                elif chat["session_id"] and chat.get("guide"):
+                    suffix += "\n\n(Stop using the earlier listed skills.)"
             data = {"projectId": chat["project_id"], "environmentId": chat["env_id"],
                     "prompt": prompt + suffix, "interactive": True,
                     **choice}
@@ -647,7 +657,7 @@ async def _dispatch(account, db, cid, prompt, quoted, images=()):
             if open_run and open_run["account"] == name and open_run["start"] is not None:
                 start = open_run["start"]  # the agent had asked a question; count that part too
             set_chat(db, cid, agent_id=handle["cloudAgentId"], session_id=handle["sessionId"],
-                     task_id=handle["taskId"], pending=[], model=running, rules=rules, sent=int(time.time()),
+                     task_id=handle["taskId"], pending=[], model=running, rules=rules, guide=guide, sent=int(time.time()),
                      turns=chat.get("turns", 0) + 1 if chat["session_id"] else 1, run={
                          "task_id": handle["taskId"], "account": name, "start": start, "shared": shared,
                          "started": int(time.time()), "effort": choice.get("reasoningEffort", ""),

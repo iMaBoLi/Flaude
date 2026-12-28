@@ -522,7 +522,7 @@ function drawSettings() {
   $('handoff').value = prefs.handoff;
   const box = $('usernote');
   noteState();
-  for (const [key] of SAVERS) $(key).checked = !!prefs[key];
+  for (const [key] of [...SAVERS, ...SKILLS]) $(key).checked = !!prefs[key];
   $('fresh').value = prefs.fresh || 0;
   $('cap').value = prefs.cap || 0;
   $('words').value = prefs.words || 0;
@@ -559,6 +559,17 @@ for (const [title, rows] of Object.entries(SAVER_GROUPS)) {
     return el('label', 'toggle', el('span', '', label, hint ? el('small', '', hint) : null), input);
   }));
 }
+/* Skills the agent reads from GitHub. They are not saving options, so they are not counted as one. */
+const SKILLS = [['skill_superpowers', 'Superpowers', 'Plan, debug and test before finishing'],
+  ['skill_frontend', 'Frontend Design', 'Interface design by Anthropic'],
+  ['skill_uiux', 'UI/UX Pro Max', 'Colors, fonts and design systems'],
+  ['skill_browser', 'Agent Browser', 'Try websites in a browser'], ['skill_find', 'Find Skills', 'Look for more skills']];
+$('savers').append(el('div', 'group-title', 'Skills (more skills, more usage)'), ...SKILLS.map(([key, label, hint]) => {
+  const input = el('input', 'switch');
+  input.type = 'checkbox';
+  input.id = key;
+  return el('label', 'toggle', el('span', '', label, el('small', '', hint)), input);
+}));
 /* The text that goes to every new agent. */
 function noteState() {
   const box = $('usernote'), dirty = box.value.trim() !== (box.dataset.saved || '');
@@ -939,7 +950,7 @@ $('effort').onchange = () => setPrefs({effort: $('effort').value});
 $('handoff').onchange = () => setPrefs({handoff: $('handoff').value});
 $('usernote').oninput = noteState;
 $('savenote').onclick = saveNote;
-for (const [key] of SAVERS) $(key).onchange = () => setPrefs({[key]: $(key).checked});
+for (const [key] of [...SAVERS, ...SKILLS]) $(key).onchange = () => setPrefs({[key]: $(key).checked});
 for (const key of ['fresh', 'cap', 'words']) $(key).onchange = () => setPrefs({[key]: Number($(key).value)});
 document.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => usePreset(b.dataset.preset));
 $('savertoggle').onclick = () => $('runopts').hidden = !$('runopts').hidden;
