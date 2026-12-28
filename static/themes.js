@@ -1,10 +1,10 @@
 /* Appearance, saved for the user: light or dark, accent colors, message color, text size, motion. */
-const ACCENTS = {nebula: ['#8b5cf6', '#22d3ee'], ocean: ['#3b82f6', '#06b6d4'], emerald: ['#10b981', '#22d3ee'],
-  sunset: ['#f97316', '#ec4899'], rose: ['#e11d48', '#a855f7'], gold: ['#d97706', '#f59e0b']};
+const ACCENTS = {flaude: ['#ff7a59', '#a66bff'], nebula: ['#8b5cf6', '#22d3ee'], ocean: ['#3b82f6', '#06b6d4'], emerald: ['#10b981', '#22d3ee'],
+  rose: ['#e11d48', '#a855f7'], gold: ['#d97706', '#f59e0b']};
 let look;
 const root = document.documentElement;
 function loadLook() {
-  look = Object.assign({accent: 'nebula', custom: ['#7c3aed', '#06b6d4'], mine: '', size: 14, motion: true},
+  look = Object.assign({accent: 'flaude', custom: ['#7c3aed', '#06b6d4'], mine: '', size: 14, motion: true},
     JSON.parse(localStorage.look || '{}'));
   root.dataset.theme = localStorage.theme === 'light' ? 'light' : 'dark';
   applyLook();
@@ -13,7 +13,7 @@ function loadLook() {
 const textOn = hex => [1, 3, 5].reduce((n, i, k) => n + parseInt(hex.substr(i, 2), 16) * [.299, .587, .114][k], 0) > 150 ? '#111' : '#fff';
 function applyLook() {
   localStorage.look = JSON.stringify(look);
-  const [a, b] = look.accent === 'custom' ? look.custom : ACCENTS[look.accent] || ACCENTS.nebula;
+  const [a, b] = look.accent === 'custom' ? look.custom : ACCENTS[look.accent] || ACCENTS.flaude;
   root.style.setProperty('--a1', a);
   root.style.setProperty('--a2', b);
   root.style.setProperty('--fsize', look.size + 'px');
