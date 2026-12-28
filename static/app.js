@@ -83,9 +83,18 @@ document.addEventListener('click', e => { if (!e.target.closest('#chatmenu, .dot
 document.addEventListener('keydown', e => { if (e.key === 'Escape') $('chatmenu').hidden = true; });
 window.addEventListener('resize', () => $('chatmenu').hidden = true);
 
+const pins = () => JSON.parse(localStorage.pins || '[]');
+function togglePin(id) {
+  const ids = pins();
+  localStorage.pins = JSON.stringify(ids.includes(id) ? ids.filter(i => i !== id) : [...ids, id].slice(-50));
+  savePrefs();
+  drawFind();
+}
+
 function chatItems(id) {
   const info = () => state.chats.find(c => c.id === id) || {};
   return [
+    [pins().includes(id) ? '📌 Unpin' : '📌 Pin to top', () => togglePin(id)],
     info().has_task && !info().busy ? ['🔄 Check result', async () => { if (await call('last', {chat: id})) openChat(id); }] : null,
     ['➡️ Continue in a new chat', async () => { const data = await call('continue', {chat: id}); if (data) openChat(data.chat); }],
     ['✏️ Rename', async () => {
@@ -153,10 +162,12 @@ function drawChats() {
   const age = c => c.created >= midnight ? 'Today' : c.created >= midnight - 86400 ? 'Yesterday'
     : c.created >= midnight - 6 * 86400 ? 'This week' : 'Older';
   let group = '';
-  $('chats').replaceChildren(...[...state.chats].reverse().flatMap(c => {
+  const pinned = pins(), rank = c => pinned.includes(c.id) ? 0 : 1;
+  const name = c => rank(c) ? age(c) : '📌 Pinned';
+  $('chats').replaceChildren(...[...state.chats].reverse().sort((a, b) => rank(a) - rank(b)).flatMap(c => {
     const row = chatButton(c, (c.busy ? 'Working… ' : '') + (c.account || ''));
     if (c.busy) row.querySelector('small')?.prepend(el('span', 'busydot'));
-    const title = age(c) === group ? null : el('div', 'group-title', group = age(c));
+    const title = name(c) === group ? null : el('div', 'group-title', group = name(c));
     return title ? [title, row] : [row];
   }));
 }
@@ -560,7 +571,7 @@ function route() {
 /* ---------------- the signed-in user ---------------- */
 
 /* What follows the user to every browser. */
-const PREF_KEYS = ['theme', 'accent', 'look', 'folded', 'progress', 'pin'];
+const PREF_KEYS = ['theme', 'accent', 'look', 'folded', 'progress', 'pin', 'pins', 'prompts'];
 const localPrefs = () => Object.fromEntries(PREF_KEYS.filter(k => localStorage[k] !== undefined).map(k => [k, localStorage[k]]));
 let prefsTimer;
 function savePrefs() {
@@ -588,6 +599,7 @@ function applyPrefs(user) {
   localStorage.owner = user.username;
   $('app').classList.toggle('folded', !!localStorage.folded);
   loadLook();
+  window.drawPrompts?.();
 }
 
 let signingUp = false;

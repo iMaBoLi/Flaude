@@ -231,3 +231,18 @@ input[type=color]{width:44px;height:34px;padding:2px}input[type=range]{padding:0
 .options button{flex:none;border:0;background:none;text-align:left;font-weight:500;border-radius:12px;padding:7px 12px}
 .options button:hover,.options button:focus-visible{background:var(--soft)!important;outline:0}
 .options button[aria-selected=true]{background:var(--grad)!important;color:#fff}
+
+/* palette, quick prompts, jump button */
+.overlay.top{place-items:start center;padding-top:12vh;z-index:25}
+.sheet.palette{width:min(560px,100%);max-height:64dvh;padding:12px;gap:8px;overflow:hidden}
+.results{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
+.palette .results{flex:1}
+.results button{flex:none;text-align:left;border:0;background:none;font-weight:500;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.results button.on{background:var(--soft)}
+.prompts{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:none}
+.prompts .chip{flex:none;font:inherit;font-size:12px;direction:ltr;padding:3px 12px;border:1px solid var(--line);border-radius:999px;background:var(--glass);color:var(--muted)}
+.prompts button.chip:hover{color:var(--text);border-color:var(--a1)}
+.prompts .mine{display:flex;gap:4px;color:var(--text);border-color:color-mix(in srgb,var(--a1) 45%,transparent);padding-right:4px}
+.prompts .mine button{border:0;background:none;padding:0 4px;font-weight:500;max-width:220px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.composer{position:relative}
+.jump{position:absolute;top:-46px;left:50%;width:38px;height:38px;margin-left:-19px;padding:0;border-radius:50%;background:var(--card);box-shadow:var(--pop)}

@@ -77,7 +77,7 @@ def db_of(request):
 def _page():
     """index.html with a content hash on each asset, so an update is never read from an old cache."""
     page = (STATIC / "index.html").read_text(encoding="utf-8")
-    for name in ("app.js", "themes.js", "style.css", "ui.js"):
+    for name in ("app.js", "themes.js", "style.css", "ui.js", "features.js"):
         version = hashlib.sha256((STATIC / name).read_bytes()).hexdigest()[:10]
         page = page.replace(f"/static/{name}", f"/static/{name}?v={version}")
     return page
@@ -95,7 +95,7 @@ async def health(request):
 
 # ---------------------------------------------------------------- site users
 
-PREF_KEYS = ("theme", "accent", "look", "folded", "progress", "pin")
+PREF_KEYS = ("theme", "accent", "look", "folded", "progress", "pin", "pins", "prompts")
 
 
 def _secure(request):
