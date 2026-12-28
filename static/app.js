@@ -764,6 +764,10 @@ $('runopts').onclick = e => { if (e.target === $('runopts')) $('runopts').hidden
 $('savingsbutton').onclick = () => { $('runopts').hidden = true; $('savings').hidden = !$('savings').hidden; };
 $('savings').querySelector('[data-close]').onclick = () => $('savings').hidden = true;
 $('savings').onclick = e => { if (e.target === $('savings')) $('savings').hidden = true; };
+$('chatmore').onclick = () => chat ? openMenu($('chatmore'), chatItems(chat)) : note('Send a message first.');
+document.querySelectorAll('[data-sheet]').forEach(b => b.onclick = () => {
+  for (const id of ['runopts', 'savings']) $(id).hidden = id !== b.dataset.sheet;
+});
 $('allow').onclick = () => onChat('decide', {allow: true});
 $('deny').onclick = () => onChat('decide', {allow: false});
 $('stop').onclick = () => onChat('stop');

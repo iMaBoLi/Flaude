@@ -26,14 +26,13 @@
     <a class="brand" href="#chat"><img src="/static/logo.svg" alt="" width="34" height="34"><b class="wordmark">Web<span>Railway</span></b></a>
     <span class="grow"></span>
     <div id="quick">
-      <button id="savingsbutton" type="button" class="accbtn" title="Usage savings for all chats"><span class="accicon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 4 14h7l-1 7 9-11h-7z"/></svg></span><span class="acctext"></span></button>
+      
       <a href="#accounts" data-page="accounts" class="accbtn" title="Railway accounts"><span class="accicon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a2 2 0 0 1 2 2v9a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V5a2 2 0 0 1 2-2M4 11h16M8 14h.010M16 14h.010M8 17l-2 4M16 17l2 4"/></svg></span><span class="acctext">Railway accounts</span></a>
       <button id="userbutton" type="button" class="userbutton" aria-haspopup="menu" aria-expanded="false" title="Your account"><span class="avatar" id="userletter"></span><span class="userinfo"><b id="username-label" dir="auto"></b><small id="userstats" class="muted"></small></span></button>
     </div>
   </header>
   <aside id="side">
-    <button id="new" type="button" class="primary">＋ New chat</button>
-    <input id="find" type="search" placeholder="Search chats…" dir="auto">
+    <div class="sidehead"><input id="find" type="search" placeholder="Search chats…" dir="auto"><button id="new" type="button" class="primary icon" title="New chat" aria-label="New chat"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
     <div id="chats"></div>
   </aside>
 
@@ -42,7 +41,8 @@
       <header class="topbar">
         <div class="grow heading"><b id="title" dir="auto"></b><small id="where" class="muted"></small></div>
         <button type="button" class="ghost icon" data-find="log" title="Search in this chat" aria-label="Search in this chat"><svg viewBox="0 0 24 24"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14M20 20l-4-4"/></svg></button>
-        <button id="savertoggle" type="button" class="pill" title="Chat settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4"/></svg><span>Chat settings</span></button>
+        <button id="chatmore" type="button" class="ghost icon dots" title="Chat actions" aria-label="Chat actions"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button>
+        
       </header>
       <div class="findbar" data-log="log" hidden><input type="search" placeholder="Search in this chat" dir="auto"><small></small><button type="button" data-step="-1">↑</button><button type="button" data-step="1">↓</button><button type="button" data-step="0">✕</button></div>
       <div id="log"></div>
@@ -56,6 +56,8 @@
           <div class="tools">
             <input id="fileinput" type="file" multiple hidden>
             <button id="attach" type="button" class="round" title="Attach images and text files" aria-label="Attach"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+            <button id="savertoggle" type="button" class="chipbtn" title="Settings of this chat"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4"/></svg><span>Model</span></button>
+            <button id="savingsbutton" type="button" class="chipbtn" title="Usage savings for all chats"><span class="accicon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 4 14h7l-1 7 9-11h-7z"/></svg></span><span class="acctext"></span></button>
             <small id="hint" class="muted grow">Enter to send, Shift+Enter for a new line</small>
             <button id="stop" type="button" class="round stop" title="Stop" aria-label="Stop"><svg viewBox="0 0 24 24"><path d="M7 7h10v10H7z"/></svg></button>
             <button id="send" type="button" class="round send" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M12 19V6M6 11l6-6 6 6"/></svg></button>
@@ -92,6 +94,7 @@
 <div id="savings" class="overlay" hidden>
   <div class="sheet" role="dialog" aria-label="Usage savings">
     <div class="drawerhead"><div class="grow"><b class="sheettitle">Usage savings</b><small class="muted block">Used in all your chats</small></div><button type="button" class="ghost icon" data-close aria-label="Close">✕</button></div>
+    <div class="segment"><button type="button" data-sheet="runopts">This chat</button><button type="button" data-sheet="savings" class="on">Usage savings</button></div>
     <div class="presets">
       <button type="button" data-preset="saver"><i>🌿</i><b>Max saver</b><small>Lowest usage</small></button>
       <button type="button" data-preset="balanced"><i>⚖️</i><b>Balanced</b><small>Default</small></button>
@@ -134,6 +137,7 @@
 <div id="runopts" class="overlay" hidden>
   <div class="sheet" role="dialog" aria-label="Chat settings">
     <div class="drawerhead"><div class="grow"><b class="sheettitle">Chat settings</b><small class="muted block">Saved for this chat only</small></div><button type="button" class="ghost icon" data-close aria-label="Close">✕</button></div>
+    <div class="segment"><button type="button" data-sheet="runopts" class="on">This chat</button><button type="button" data-sheet="savings">Usage savings</button></div>
     <div class="pane">
       <label class="field">Model<select id="model"></select></label>
       <label class="field">Reasoning effort<select id="effort"></select></label>
