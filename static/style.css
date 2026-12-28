@@ -326,3 +326,31 @@ main{grid-row:1}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* the empty screen already shows the starters */
 #page-chat:has(.starters) .prompts>button.chip:not(.add){display:none}
+
+/* ===== motion ===== */
+.ripple{position:fixed;z-index:60;border-radius:50%;background:currentColor;pointer-events:none;mix-blend-mode:difference;color:#888}
+.glow{position:fixed;left:-260px;top:-260px;width:520px;height:520px;pointer-events:none;z-index:1;transform:translate(-600px,-600px);transition:transform .25s ease-out;
+background:radial-gradient(closest-side,color-mix(in srgb,var(--a1) 9%,transparent),transparent)}
+.starter,.tile{transition:rotate .15s,transform .2s,box-shadow .2s,border-color .2s}
+.brand img{transition:transform .5s cubic-bezier(.3,1.8,.5,1)}.brand:hover img{transform:rotate(-12deg) scale(1.12)}
+.railbtn svg{transition:transform .3s cubic-bezier(.3,1.8,.5,1)}.railbtn:hover svg{transform:translateY(-3px) scale(1.15)}
+.railbtn.on{animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+.actbtn svg{transition:transform .25s}.actbtn:hover:not(:disabled) svg{transform:scale(1.25) rotate(-8deg)}
+#refreshusage:active svg{animation:spin .6s ease}
+@keyframes spin{to{transform:rotate(360deg)}}
+.account{transition:translate .2s,box-shadow .2s}.account:hover{translate:0 -3px;box-shadow:6px 6px 0 color-mix(in srgb,var(--state) 55%,transparent)}
+.addpanel{animation:breathe 4s ease-in-out infinite}
+@keyframes breathe{50%{box-shadow:10px 10px 0 color-mix(in srgb,var(--a1) 55%,transparent)}}
+.progress{position:relative;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(90deg,var(--line2),var(--a1),var(--line2)) border-box;border-color:transparent;background-size:100%,200% 100%;animation:run 2s linear infinite}
+@keyframes run{to{background-position:0 0,-200% 0}}
+.send:not(:disabled):hover svg{animation:lift .6s ease}
+.send.fly svg{animation:launch .6s ease}
+@keyframes lift{50%{transform:translateY(-4px)}}
+@keyframes launch{45%{transform:translateY(-26px);opacity:0}46%{transform:translateY(22px);opacity:0}}
+#note:not([hidden]){animation:drop .45s cubic-bezier(.2,1.5,.4,1)}
+@keyframes drop{from{opacity:0;translate:0 -40px}}
+.msg.user.enter{animation:fromright .45s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes fromright{from{opacity:0;transform:translate(60px,20px) scale(.85)}}
+.signart::after{animation:float 9s ease-in-out infinite}
+@keyframes float{50%{transform:translate(-60px,-50px) scale(1.12)}}
+.busydot{animation:pulse 1.4s infinite}
