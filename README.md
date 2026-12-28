@@ -4,7 +4,7 @@ Railway Agent chat in the browser.
 
 ## Features
 
-- Sign up and sign in: every user has their own Railway accounts, chats, AI keys, theme and settings.
+- Sign up and sign in: every user has their own Railway accounts, chats, theme and settings.
 - Add a Railway account by pasting its account token.
 - Accounts dashboard: several accounts, remaining credits and agent usage, used in the order they were added, auto switch on limits.
 - At a limit the next account continues the unfinished work instead of starting it again.
@@ -15,28 +15,8 @@ Railway Agent chat in the browser.
 - Model and reasoning effort picker, Saver / Balanced / Full presets, handoff size levels.
 - Model, effort, history level and a saved text for new agents, kept separately for each chat.
 - Cost of every request, live while it runs and per chat.
-- Claude Code page: an Anthropic-compatible API over your own AI keys, with usage statistics, key and provider
-  management, routing, a request log and a command guide (see below).
 - Color themes.
 - Approvals, stop, check result, reply quoting, rename, delete, search, export.
-
-## Claude Code
-
-Open the **Claude Code** page, create a key, then:
-
-```sh
-export ANTHROPIC_BASE_URL="https://your-site.example"
-export ANTHROPIC_AUTH_TOKEN="wr-..."
-claude
-```
-
-- Endpoints: `POST /v1/messages` (streaming, tools, images), `POST /v1/messages/count_tokens`, `GET /v1/models`.
-- Anthropic keys are passed through unchanged; other providers are translated from/to the OpenAI format.
-- A key belongs to one site user and reaches only that user's AI keys.
-  Gateway keys are saved and shown in full on the page. Changing the password does not revoke them; delete them on the page.
-- `--model provider/model` picks one AI; otherwise the choice on the page is used.
-- Usage is kept per day for 30 days; the request list keeps the last 100.
-- Thinking blocks and Anthropic server tools (web search) work only with an Anthropic key.
 
 ## Variables
 

@@ -10,7 +10,6 @@
 <link rel="stylesheet" href="/static/style.css">
 <link rel="stylesheet" href="/static/extra.css">
 <link rel="stylesheet" href="/static/studio.css">
-<link rel="stylesheet" href="/static/claude.css">
 </head>
 <body>
 <form id="signin" class="card" hidden>
@@ -29,7 +28,6 @@
     <div class="side">
       <a href="#chat" data-page="chat" class="tab"><i aria-hidden="true">💬</i><span>Chat</span></a>
       <a href="#accounts" data-page="accounts" class="tab"><i aria-hidden="true">👥</i><span>Accounts</span></a>
-      <a href="#claude" data-page="claude" class="tab"><i aria-hidden="true">🧩</i><span>Claude Code</span></a>
     </div>
     <div class="brand"><img src="/static/logo.svg" alt="" width="34" height="34"><b>WebRailway</b></div>
     <div class="side end">
@@ -69,64 +67,6 @@
         </div>
         <small id="hint" class="muted">Enter to send, Shift+Enter for a new line</small>
       </div>
-    </div>
-  </section>
-
-  <section id="page-claude" class="page scroll" hidden>
-    <div class="wrap cc">
-      <header class="cchero">
-        <div class="ccdots" aria-hidden="true"><i></i><i></i><i></i><span>~/your-project</span></div>
-        <h1><span aria-hidden="true">❯</span> Claude Code<b class="cccursor" aria-hidden="true"></b></h1>
-        <p>This site as the API provider of Claude Code, answered with your own AI keys.</p>
-        <div id="ccstatus" class="ccstatus"></div>
-      </header>
-      <div id="cctabs" class="cctabs" role="tablist">
-        <button type="button" data-cc="usage">📊 Usage</button>
-        <button type="button" data-cc="connect">🔌 Connect</button>
-        <button type="button" data-cc="providers">🗝️ Providers</button>
-        <button type="button" data-cc="models">🧠 Routing</button>
-        <button type="button" data-cc="requests">🕘 Requests</button>
-        <button type="button" data-cc="guide">📘 Guide</button>
-      </div>
-
-      <div class="ccpane" data-pane="usage">
-        <div class="row"><div id="ccrange" class="ccseg grow"></div><button id="gwrefresh" type="button">🔄 Refresh</button></div>
-        <div id="cctotals" class="summary"></div>
-        <div class="card"><h2>Tokens per day</h2><div id="ccchart"></div></div>
-        <div class="ccduo">
-          <div class="card"><h2>By model</h2><div id="ccmodels" class="ccranks"></div></div>
-          <div class="card"><h2>By Claude Code key</h2><div id="ccbykey" class="ccranks"></div></div>
-        </div>
-        <div class="card"><h2>Railway accounts · agent usage</h2><small class="muted">Used by the Chat page. Claude Code requests do not spend it.</small><div id="ccrailway" class="ccrail"></div></div>
-      </div>
-
-      <div class="ccpane" data-pane="connect">
-        <div class="card">
-          <h2><em>1</em> Create a key</h2>
-          <form id="gwcreate" class="row"><input id="gwname" placeholder="Name, for example: My laptop" maxlength="60" dir="auto"><button class="primary">➕ New key</button></form>
-          <small class="muted">A key uses only your own AI keys on this site. It cannot sign in here or reach your Railway accounts.</small>
-          <div id="gwkeys" class="keys"></div>
-        </div>
-        <div class="card">
-          <h2><em>2</em> Set up Claude Code</h2>
-          <div id="gwsetup"></div>
-        </div>
-      </div>
-
-      <div class="ccpane" data-pane="providers">
-        <input id="ccfind" type="search" placeholder="Search providers">
-        <div id="aicards" class="provlist"></div>
-      </div>
-
-      <div class="ccpane" data-pane="models">
-        <div class="card"><h2>Which AI answers</h2><div id="gwroutes"></div></div>
-      </div>
-
-      <div class="ccpane" data-pane="requests">
-        <div class="card"><h2>Last 100 requests</h2><div id="gwlog" class="keys"></div></div>
-      </div>
-
-      <div class="ccpane" data-pane="guide"><div id="ccguide" class="ccguide"></div></div>
     </div>
   </section>
 
@@ -189,7 +129,6 @@
 
 <div id="note" hidden dir="auto"></div>
 <script src="/static/app.js"></script>
-<script src="/static/gateway.js"></script>
 <script src="/static/themes.js"></script>
 </body>
 </html>

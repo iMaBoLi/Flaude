@@ -9,8 +9,8 @@ import time
 SESSION_SECONDS = 30 * 86400
 NAME_RULE = re.compile(r"[A-Za-z0-9_.@+-]{3,64}")
 MIN_PASSWORD = 8
-# Counters shared by everyone, so chat ids (and the running requests keyed by them) never collide.
-SHARED = ("RAILWAY_LAST_ID", "AI_LAST_ID")
+# Counter shared by everyone, so chat ids (and the running requests keyed by them) never collide.
+SHARED = ("RAILWAY_LAST_ID",)
 
 
 class UserStore:

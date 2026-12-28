@@ -5,9 +5,7 @@ import os
 
 from aiohttp import web
 
-import ai_api  # noqa: F401  (registers its routes on api.routes)
 import api
-import gateway  # noqa: F401  (registers the Claude Code API on api.routes)
 import users
 from store import Store
 
