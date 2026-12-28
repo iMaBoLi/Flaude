@@ -95,8 +95,6 @@ main,.page{min-width:0;min-height:0;height:100%}
 .heading b{font:800 19px var(--display);letter-spacing:-.4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;unicode-bidi:plaintext}
 .heading small{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:400 11px var(--mono)}
 .pill{display:flex;gap:8px;align-items:center;white-space:nowrap}
-.backchat{flex:none;padding:7px 12px;border:1px solid var(--line);border-radius:var(--r2);color:var(--text);text-decoration:none;font-size:13px}
-.backchat:hover{border-color:var(--accent)}
 .scroll{flex:1;min-height:0;overflow-y:auto}
 
 /* messages */
@@ -332,7 +330,7 @@ main{grid-row:1}
 #chatmenu::before,#usermenu::before{content:"";flex:none;width:44px;height:4px;margin:0 auto 6px;border-radius:4px;background:var(--line2)}
 .railbtn svg{padding:4px}
 .topbar{padding:8px 12px;gap:6px}
-#savertoggle span,#where,#hint,.backchat span,#refreshusage span{display:none}
+#savertoggle span,#where,#hint,#refreshusage span{display:none}
 .wrap{padding:16px 10px 30px}.account{grid-template-columns:44px minmax(0,1fr)}.accbody{padding:14px 12px}
 .balance b{font-size:20px}.acctop .avatar{display:none}.facts{grid-template-columns:1fr 1fr}
 .summary{gap:6px}.tile{padding:8px 10px}.tile b{font-size:19px}

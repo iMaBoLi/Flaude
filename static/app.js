@@ -863,6 +863,12 @@ $('new').onclick = () => { location.hash = '#chat'; openChat(null); $('text').fo
 /* The sidebar opens and closes: an overlay on phones, a column that can be folded on wide screens. */
 const phone = matchMedia('(max-width:760px)');
 function toggleList() {
+  if (location.hash === '#accounts') { // go to the chats, with the list open
+    history.pushState(null, '', '#chat');
+    route();
+    if (phone.matches) return $('side').classList.add('open');
+    if (!$('app').classList.contains('folded')) return;
+  }
   if (phone.matches) return $('side').classList.toggle('open');
   localStorage.folded = $('app').classList.toggle('folded') ? '1' : '';
   savePrefs();
