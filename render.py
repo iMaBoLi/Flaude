@@ -76,7 +76,7 @@ h2{margin:30px 0 12px;font-size:17px}h2 small{color:var(--muted);font-weight:400
 .line{white-space:pre-wrap;unicode-bidi:plaintext;text-align:start}.gap{height:10px}
 h3{margin:8px 0 4px;font-size:16px}
 a{color:var(--accent)}.user a{color:#0b0d08}
-code{font-family:"JetBrains Mono",Consolas,monospace;font-size:13px;background:#88998833;padding:1px 5px;border-radius:6px}
+code{font-family:"JetBrains Mono",Vazirmatn,Consolas,monospace;font-size:13px;background:#88998833;padding:1px 5px;border-radius:6px}
 pre{position:relative;background:var(--code);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:34px 14px 12px;overflow-x:auto;text-align:left}
 pre code{background:none;padding:0}
 .copy{position:absolute;top:6px;right:8px;font-size:11px;color:var(--muted);background:none;border:1px solid var(--line);border-radius:8px;cursor:pointer}
@@ -112,7 +112,8 @@ def page(name, conversations):
     nav = f'<nav>{"".join(index)}</nav>' if len(conversations) > 1 else ""
     return ('<!doctype html><html data-theme="dark"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width,initial-scale=1">'
-            f'<title>Railway Chat · {html.escape(name)}</title><style>{PAGE_STYLE}</style></head><body><main>'
+            f'<title>Flaude · {html.escape(name)}</title>'
+            '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap"><style>{PAGE_STYLE}</style></head><body><main>'
             f'<header><h1>Flaude</h1><p>Account: {html.escape(name)} · '
             f'{len(conversations)} conversations · {total} messages</p></header>'
             '<div class="bar"><input id="search" type="search" placeholder="Search messages…" dir="auto">'
