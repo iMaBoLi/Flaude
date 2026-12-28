@@ -184,14 +184,23 @@ async def create_message(request):
     try:
         await send("message_start", message=_message(model, [], None))
         await send("content_block_start", index=0, content_block={"type": "text", "text": ""})
-        waited = 0
+        async def write(piece):
+            await send("content_block_delta", index=0, delta={"type": "text_delta", "text": piece})
+
+        if cid:  # something to read at once: the agent can take minutes
+            await write("› Sent to the Railway Agent…\n")
+        waited, last = 0, None
         while cid in agent.LIVE:
+            events = agent.LIVE[cid]["events"]
+            new = events[events.index(last) + 1 if last in events else 0:]
+            if new:
+                last = new[-1]
+                await write("".join(f"› {e['text']}\n" for e in new))
             await asyncio.sleep(1)
             waited += 1
             if not waited % PING_SECONDS:
                 await send("ping")
-        text = _answer(db, cid, start) if cid else text
-        await send("content_block_delta", index=0, delta={"type": "text_delta", "text": text})
+        await write("\n" + _answer(db, cid, start) if cid else text)
         await send("content_block_stop", index=0)
         await send("message_delta", delta={"stop_reason": "end_turn", "stop_sequence": None},
                    usage={"output_tokens": 0})
