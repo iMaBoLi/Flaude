@@ -620,7 +620,13 @@ const accState = a => limitedNow(a) || a.exhausted ? 'limited' : a.running ? 'ru
 async function changeAccount(name, fields) {
   if (await call('account', {name, ...fields})) { loadAccounts(); refresh(); }
 }
-const credit = w => w.billing?.remainingUsageCreditBalance;
+/* What the agent can still spend: the plan's balance does not follow agent usage, so its limit counts too. */
+const credit = w => {
+  const balance = w.billing?.remainingUsageCreditBalance, used = w.agent;
+  if (used?.hardLimitCents == null) return balance;
+  const left = Math.max(0, used.hardLimitCents - used.totalUsedCents) / 100;
+  return typeof balance === 'number' ? Math.min(balance, left) : left;
+};
 
 const ICONS = {
   up: 'M12 19V5M6 11l6-6 6 6', down: 'M12 5v14M6 13l6 6 6-6',
