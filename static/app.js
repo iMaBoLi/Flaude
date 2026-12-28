@@ -734,16 +734,47 @@ $('pastetoken').onclick = async () => {
   catch { note('The browser did not allow pasting.'); }
 };
 
+/* ---------------- costs ---------------- */
+
+async function loadCosts() {
+  const data = await call('costs');
+  if (!data) return;
+  const tile = (label, value) => el('div', 'tile', el('span', '', label), el('b', '', value));
+  $('costtotals').replaceChildren(tile('Spent', cost(data.cents)), tile('Requests', data.requests),
+    tile('Average', data.requests > data.unknown ? cost(data.cents / (data.requests - data.unknown)) : '—'));
+  if (!data.requests) return $('costs').replaceChildren(el('div', 'noaccounts', el('b', '', 'No costs yet'),
+    el('p', 'muted', 'Each finished request is added here.')));
+  const top = Math.max(1, ...data.days.map(d => d.cents));
+  const bars = data.days.map(d => {
+    const bar = el('i');
+    bar.style.height = d.cents / top * 100 + '%';
+    const column = el('li', '', bar);
+    column.title = d.day + ': ' + cost(d.cents);
+    column.setAttribute('aria-label', column.title);
+    return column;
+  });
+  const most = Math.max(1, ...data.accounts.map(a => a.cents));
+  $('costs').replaceChildren(el('h2', '', 'By day'), el('small', 'muted', 'Highest day: ' + cost(top)),
+    el('ol', 'chart', ...bars), el('div', 'row', el('small', 'muted grow', data.days[0].day), el('small', 'muted', data.days.at(-1).day)),
+    el('h2', '', 'By account'), ...data.accounts.map(a => {
+      const fill = el('i');
+      fill.style.width = a.cents / most * 100 + '%';
+      return el('div', 'agentuse', el('div', 'row', auto('b', 'grow', a.account),
+        el('span', 'muted', a.requests + ' requests · ' + cost(a.cents))), el('div', 'meter', fill));
+    }), data.unknown ? el('small', 'muted', data.unknown + ' requests had no reported cost.') : '');
+}
+
 /* ---------------- navigation and events ---------------- */
 
 function route() {
-  const page = location.hash === '#accounts' ? 'accounts' : 'chat';
+  const page = ['#accounts', '#costs'].includes(location.hash) ? location.hash.slice(1) : 'chat';
   document.querySelectorAll('.page').forEach(p => p.hidden = p.id !== 'page-' + page);
   document.querySelectorAll('[data-page]').forEach(a => a.classList.toggle('on', a.dataset.page === page));
   $('runopts').hidden = $('savings').hidden = true;
   $('side').classList.remove('open');
   if ($('app').hidden) return;
   if (page === 'accounts') loadAccounts();
+  if (page === 'costs') loadCosts();
 }
 /* ---------------- the signed-in user ---------------- */
 
@@ -880,7 +911,7 @@ $('new').onclick = () => { location.hash = '#chat'; openChat(null); $('text').fo
 /* The sidebar opens and closes: an overlay on phones, a column that can be folded on wide screens. */
 const phone = matchMedia('(max-width:760px)');
 function toggleList() {
-  if (location.hash === '#accounts') { // go to the chats, with the list open
+  if (['#accounts', '#costs'].includes(location.hash)) { // go to the chats, with the list open
     history.pushState(null, '', '#chat');
     route();
     if (phone.matches) return $('side').classList.add('open');

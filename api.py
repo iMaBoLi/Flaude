@@ -413,6 +413,29 @@ async def change_settings(request):
     return done(settings=agent.save_settings(db, data, cid))
 
 
+@routes.get("/api/costs")
+async def costs(request):
+    """What the finished requests of the last 30 days cost, by day (UTC) and by account."""
+    today = int(time.time()) // 86400
+    days = {day: 0 for day in range(today - 29, today + 1)}
+    accounts, requests, unknown = {}, 0, 0
+    for row in db_of(request).get("RAILWAY_COSTS", []):
+        day = row.get("ts", 0) // 86400
+        if day not in days:
+            continue
+        cents = row.get("cents") or 0
+        days[day] += cents
+        requests += 1
+        unknown += row.get("cents") is None
+        found = accounts.setdefault(row["account"], {"account": row["account"], "cents": 0, "requests": 0})
+        found["cents"] += cents
+        found["requests"] += 1
+    return web.json_response({
+        "cents": sum(days.values()), "requests": requests, "unknown": unknown,
+        "days": [{"day": time.strftime("%Y-%m-%d", time.gmtime(d * 86400)), "cents": c} for d, c in days.items()],
+        "accounts": sorted(accounts.values(), key=lambda a: -a["cents"])})
+
+
 # ---------------------------------------------------------------- accounts dashboard
 
 @routes.get("/api/accounts")
