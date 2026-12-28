@@ -17,6 +17,15 @@ Flaude: chat with the Railway Agent in the browser, with your own Railway accoun
 - Enter sends (on phones it adds a new line). Persian text is shown right to left.
 - Cost of every request, live while it runs and per chat.
 - The Chats button opens the chat list from any page.
+- Send an earlier message again, or edit it into a new one. Attached files must be attached again.
+- Archive a chat to hide it from the list without deleting it.
+- Ctrl+K (Cmd+K) opens a palette of pages, actions and chats.
+
+### Costs
+Spending of the last 30 days, by UTC day and by account (from the latest saved requests).
+
+### Sign-in protection
+Five wrong passwords lock a username for 15 minutes.
 
 ### Railway accounts
 - Add an account by pasting its account token in the form on the accounts page.
@@ -52,7 +61,7 @@ matches, and to end its answer with the skills it used. While Superpowers is on,
 "no progress text" are not sent; Agent Browser also turns off the first.
 
 ### Appearance
-- Console-style layout: side rail on desktop, bottom dock on phones.
+- Signal box design: ink blue and amber, Vazirmatn served by the site. Side rail on desktop, bottom dock on phones.
 - Light and dark theme, accent colors, message color, text size and animations.
 
 ## Run locally
@@ -70,7 +79,17 @@ Then open http://localhost:8080. A `Dockerfile` is included.
 |---|---|---|
 | `DATABASE_URL` | Production | PostgreSQL URL; without it a local SQLite file is used |
 | `PORT` | No | Default 8080 |
+| `TOKEN_KEY` | Recommended | Long random secret; Railway account tokens are then encrypted in the database. Keep it: with a lost or changed key the accounts must be added again |
 
 Run one replica only.
+
+## Tests
+
+```sh
+pip install -r requirements-dev.txt
+pytest
+```
+
+The tests also need `node`.
 
 Use only accounts you are allowed to use: Railway's terms forbid extra accounts made to get around limits.

@@ -386,8 +386,8 @@ button,select,input:not([type=checkbox]):not([type=range]):not([type=color]){min
 .headline{font-size:clamp(34px,4.6vw,60px);line-height:1.2;max-width:12em}
 .signlist{font:500 16px/1.6 var(--sans)}
 .signlist li{position:relative;padding:0 0 22px;padding-inline-start:36px}
-.signlist li::before{content:"";position:absolute;inset-inline-start:0;top:4px;width:16px;height:16px;border-radius:50%;border:3px solid var(--a1);background:#0b1322}
-.signlist li:not(:last-child)::after{content:"";position:absolute;inset-inline-start:6px;top:20px;bottom:-4px;width:4px;background:var(--a1)}
+.signlist li::before{content:"";position:absolute;inset-inline-start:0;box-sizing:border-box;top:5px;width:16px;height:16px;border-radius:50%;border:3px solid var(--a1);background:#0b1322}
+.signlist li:not(:last-child)::after{content:"";position:absolute;inset-inline-start:6px;top:21px;bottom:-5px;width:4px;background:var(--a1)}
 .signlist li:last-child{padding-bottom:0}
 /* the agent's work: a line, one station per step */
 .agentbox::before{width:4px;left:14px;background:var(--a1);border-radius:4px;opacity:.55}
@@ -425,3 +425,4 @@ dialog.palette input{width:100%;margin-bottom:8px}
 .palettelist{display:flex;flex-direction:column;gap:2px;max-height:50vh;overflow-y:auto}
 .palettelist button{flex:none;text-align:start;background:none;border-color:transparent}
 .palettelist button.on{background:var(--soft);border-color:var(--accent)}
+@media(max-width:760px){.who button{padding:0 6px}}
