@@ -49,7 +49,7 @@ async def guard(request, handler):
             request["user"], request["db"] = user, users.UserStore(base, user["id"])
     try:
         response = await handler(request)
-        if not request.path.startswith("/api/"):
+        if not request.path.startswith(("/api/", "/v1/")):
             # Without this a browser mixes cached files of an older version with new ones.
             response.headers["Cache-Control"] = "no-cache"
         return response

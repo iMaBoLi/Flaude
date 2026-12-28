@@ -63,3 +63,12 @@ Then open http://localhost:8080. A `Dockerfile` is included.
 Run one replica only.
 
 Use only accounts you are allowed to use: Railway's terms forbid extra accounts made to get around limits.
+
+## Claude Desktop
+
+1. Sign in to the site, open `/api/key` and copy the key.
+2. In Claude Desktop: Help → Troubleshooting → Enable Developer Mode, then Developer → Configure third-party inference.
+3. Choose Gateway, set the base URL to the site address (HTTPS, without `/v1`), paste the key, apply and restart.
+
+Only text and images go to the Railway Agent; the client's own tools are not used.
+When the agent asks for approval, reply `allow` or `deny`.
