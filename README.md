@@ -48,7 +48,8 @@ longer than 600 characters are shortened.
 ### Skills
 Switches under Usage savings, on by default: Superpowers, Frontend Design, UI/UX Pro Max, Agent Browser and
 Find Skills. The agent is asked to read them from GitHub at the commits pinned in `skills.py` when a task
-matches. Cost rules come first, so "skip builds and tests" also limits what the skills do.
+matches, and to end its answer with the skills it used. While Superpowers is on, "skip builds and tests" and
+"no progress text" are not sent; Agent Browser also turns off the first.
 
 ### Appearance
 - Console-style layout: side rail on desktop, bottom dock on phones.

@@ -18,13 +18,26 @@ SKILLS = {
 }
 
 
+# Cost options that would stop a skill from doing its job; they are not sent while it is on.
+OVERRIDES = {"skill_superpowers": ("no_checks", "no_narration"), "skill_browser": ("no_checks",)}
+REMINDER = ("(Follow the required skills given earlier for this task, and end with the line "
+            "\"Skills used: ...\".)")
+
+
+def overridden(prefs):
+    return {name for key, names in OVERRIDES.items() if prefs.get(key) for name in names}
+
+
 def instruction(prefs):
     """The text for the skills that are on, or an empty string."""
     rows = [f"- https://github.com/{repo} at commit {commit}, {path}: {use}"
             for key, (repo, commit, path, use) in SKILLS.items() if prefs.get(key)]
     if not rows:
         return ""
-    return ("Skills to use in this work. When a task matches one, fetch that repository at exactly that "
-            "commit (outside the project, never commit it), read its SKILL.md and follow it. Fetching them "
-            "is allowed. Skip them for simple questions. Cost rules and the user's request come first.\n"
-            + "\n".join(rows))
+    return ("Required skills. For every task that changes code or a website, before the first change: "
+            "fetch each repository below that fits the task at exactly that commit (outside the project, "
+            "never commit it), read its SKILL.md in full and follow every step that applies; do not work "
+            "from memory of it. Fetching them is allowed. Before saying the work is done, check it against "
+            "those steps. End the answer with a line \"Skills used: ...\" naming the files you read, and why "
+            "any listed skill was skipped. Simple questions need no skill. The user's request comes first, "
+            "then these skills, then the cost rules.\n" + "\n".join(rows))

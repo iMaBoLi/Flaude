@@ -593,7 +593,7 @@ async def _dispatch(account, db, cid, prompt, quoted, images=()):
             and time.time() - chat.get("sent", time.time()) > IDLE_SECONDS):
         add_log(db, cid, "system", "The chat was idle: starting a fresh agent session to keep usage low.")
         set_chat(db, cid, session_id=None)
-    wanted = [text for key, text in SAVERS.items() if prefs.get(key)]
+    wanted = [text for key, text in SAVERS.items() if prefs.get(key) and key not in skills.overridden(prefs)]
     if prefs["words"]:
         wanted.append(f"answer in at most {prefs['words']} words, code not counted")
     rules = "; ".join(wanted)
@@ -616,6 +616,8 @@ async def _dispatch(account, db, cid, prompt, quoted, images=()):
                     suffix += "\n\n" + guide
                 elif chat["session_id"] and chat.get("guide"):
                     suffix += "\n\n(Stop using the earlier listed skills.)"
+            elif guide:  # a long session forgets: one short line with every message
+                suffix += "\n\n" + skills.REMINDER
             data = {"projectId": chat["project_id"], "environmentId": chat["env_id"],
                     "prompt": prompt + suffix, "interactive": True,
                     **choice}
