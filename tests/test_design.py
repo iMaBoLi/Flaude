@@ -37,4 +37,4 @@ def test_signal_amber_is_the_default_accent():
 
 def test_no_outside_fonts_and_no_emoji_icons():
     assert "fonts.googleapis" not in read("style.css") + read("index.html")
-    assert not re.findall("[💰🧠⏱📌📎❌⚪✅⏳]", read("app.js"))
+    assert not re.findall("[💰🧠⏱📌📎❌⚪✅⏳]", read("app.js").replace("startsWith('📎 ')", ""))

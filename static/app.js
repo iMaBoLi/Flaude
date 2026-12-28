@@ -148,6 +148,8 @@ function chatItems(id) {
   const pinned = pins().includes(id);
   return [
     ['pin', pinned ? 'Unpin' : 'Pin to top', pinned ? 'Back to its date' : 'Keep it first in the list', () => togglePin(id)],
+    ['box', info().archived ? 'Unarchive' : 'Archive', info().archived ? 'Back into the list' : 'Hide it from the list, keep it',
+      async () => { if (await call('archive', {chat: id, archived: !info().archived})) { await refresh(); drawFind(); } }],
     ['rename', 'Rename', 'Give it a new title', async () => {
       const title = await dialog('New title', info().title);
       if (title && await call('rename', {chat: id, title})) { drawFind(); refresh(); }
@@ -170,6 +172,19 @@ function chatItems(id) {
 }
 const chatButton = (c, detail) => chatRow(c.title || 'New chat', detail, c.id === chat, () => openChat(c.id), () => chatItems(c.id));
 
+/* A sent message without the lines that only name its files. */
+const plainRequest = text => text.split('\n').filter(line => !line.startsWith('📎 ')).join('\n').trim();
+/* Put an earlier message back in the box, and send it at once when asked. History stays as it was. */
+function reuse(text, now) {
+  if ($('text').value.trim() || files.length || quote) return note('Send or clear what is in the box first.');
+  const plain = plainRequest(text), lost = plain !== text.trim();
+  $('text').value = plain;
+  grow();
+  $('text').focus();
+  if (lost) note('Attach the files again before sending.');
+  else if (now) send();
+}
+
 function message(m) {
   const role = ['user', 'agent'].includes(m.role) ? m.role : 'system';
   const name = {user: 'You', agent: 'Flaude', system: 'System'}[role];
@@ -184,6 +199,7 @@ function message(m) {
   if (meta && m.meta.shared) meta.title = 'Other chats ran on this account at the same time, so their cost may be included.';
   head.append(btn('Reply', () => { setQuote(m.text); $('text').focus(); }, 'ghost'),
     btn('Copy', () => navigator.clipboard.writeText(m.text).then(() => note('Copied.')), 'ghost'));
+  if (role === 'user') head.append(btn('Send again', () => reuse(m.text, true), 'ghost'), btn('Edit', () => reuse(m.text), 'ghost'));
   const bubble = auto('div', 'bubble');
   bubble.innerHTML = m.html; // escaped by the server
   bubble.querySelectorAll('a').forEach(a => { a.target = '_blank'; a.rel = 'noopener'; });
@@ -229,6 +245,7 @@ async function drawFind() {
   const data = await call('search?' + query({q}));
   if (data) $('chats').replaceChildren(...data.hits.map(h => chatButton(h, h.snippet)));
 }
+let showArchived = false;
 /* Newest first, under a heading for when each chat was started. */
 function drawChats() {
   const midnight = new Date().setHours(0, 0, 0, 0) / 1000;
@@ -237,13 +254,16 @@ function drawChats() {
   let group = '';
   const pinned = pins(), rank = c => pinned.includes(c.id) ? 0 : 1;
   const name = c => rank(c) ? age(c) : 'Pinned';
-  $('chats').replaceChildren(...[...state.chats].reverse().sort((a, b) => rank(a) - rank(b)).flatMap(c => {
+  $('chats').replaceChildren(...state.chats.filter(c => !c.archived || showArchived).reverse().sort((a, b) => rank(a) - rank(b)).flatMap(c => {
     const row = chatButton(c, (c.busy ? 'Working… ' : '') + (c.account || ''));
     if (c.busy) row.querySelector('small')?.prepend(el('span', 'busydot'));
     const title = name(c) === group ? null : el('div', 'group-title', group = name(c));
     return title ? [title, row] : [row];
   }));
   if (!state.chats.length) $('chats').replaceChildren(el('p', 'nochats', 'No chats yet. Write a message to start one.'));
+  const hidden = state.chats.filter(c => c.archived).length;
+  if (hidden) $('chats').append(btn(showArchived ? 'Hide archived' : 'Show archived (' + hidden + ')',
+    () => { showArchived = !showArchived; drawChats(); }, 'ghost'));
 }
 
 const cost = cents => '$' + (cents / 100).toFixed(2);
@@ -640,6 +660,7 @@ const credit = w => {
 };
 
 const ICONS = {
+  box: 'M4 7h16v13H4zM3 4h18v3H3zM9 11h6',
   up: 'M12 19V5M6 11l6-6 6 6', down: 'M12 5v14M6 13l6 6 6-6',
   rename: 'M4 20h4L19 9l-4-4L4 16zM13.500 6.500l4 4', note: 'M6 3h9l4 4v14H6zM9 12h7M9 16h5',
   copy: 'M9 9h11v11H9zM5 15H4V4h11v1', retry: 'M20 12a8 8 0 1 1-2.300-5.600M20 3v5h-5',

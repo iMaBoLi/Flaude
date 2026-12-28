@@ -220,7 +220,8 @@ async def state(request):
                           "html": render.markup(r["text"]), "meta": r.get("meta")} for r in agent.history(db, cid)]}
     return web.json_response({
         "chats": [{"id": c["id"], "title": c["title"], "account": c["account"], "busy": c["id"] in agent.LIVE,
-                   "created": c["created"], "has_task": bool(c["task_id"])}
+                   "created": c["created"], "has_task": bool(c["task_id"]),
+                   "archived": bool(c.get("archived"))}
                   for c in agent.chats(db)],
         "accounts": [{"name": name, "limited": a.get("blocked_until", 0) > time.time()}
                      for name, a in agent.accounts(db).items()],
@@ -322,6 +323,15 @@ async def rename(request):
         return fail("Write a title")
     agent.set_chat(db, chat["id"], title=title)
     return done("Renamed.")
+
+
+@routes.post("/api/archive")
+async def archive(request):
+    db, data = db_of(request), await body(request)
+    chat = _chat_or_404(db, data.get("chat"))
+    archived = data.get("archived") is True
+    agent.set_chat(db, chat["id"], archived=archived)
+    return done("Archived." if archived else "Back in the list.")
 
 
 @routes.post("/api/delete-chat")
