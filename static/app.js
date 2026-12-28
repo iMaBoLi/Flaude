@@ -297,8 +297,9 @@ async function readImage(file) {
 
 async function readText(file) {
   if (file.size > MAX_TEXT_CHARS * 4) throw new Error('too large');
-  const text = new TextDecoder('utf-8', {fatal: true}).decode(await file.arrayBuffer());
+  let text = new TextDecoder('utf-8', {fatal: true}).decode(await file.arrayBuffer());
   if (text.includes('\0')) throw new Error('binary');
+  if (prefs?.trim_files && text.length > 10000) text = text.slice(0, 5000) + '\n[...]\n' + text.slice(-5000);
   return {name: file.name, text};
 }
 
@@ -422,32 +423,40 @@ function drawSettings() {
   for (const [key] of SAVERS) $(key).checked = !!prefs[key];
   $('fresh').value = prefs.fresh || 0;
   $('cap').value = prefs.cap || 0;
+  $('words').value = prefs.words || 0;
   $('saverhint').textContent = offer?.error || 'Changing the model in a running chat starts a new agent session.';
   const preset = prefs.handoff === 'minimal' && prefs.concise ? 'saver'
     : prefs.handoff === 'balanced' && !prefs.concise && !prefs.effort ? 'balanced'
     : prefs.handoff === 'full' && !prefs.concise ? 'full' : '';
   document.querySelectorAll('[data-preset]').forEach(b => b.classList.toggle('on', b.dataset.preset === preset));
-  const on = SAVERS.filter(([key]) => prefs[key]).length + (prefs.fresh ? 1 : 0) + (prefs.cap ? 1 : 0)
+  const on = SAVERS.filter(([key]) => prefs[key]).length + (prefs.fresh ? 1 : 0) + (prefs.cap ? 1 : 0) + (prefs.words ? 1 : 0)
     + (['minimal', 'none', 'prompt'].includes(prefs.handoff) ? 1 : 0);
-  $('levelbar').style.width = on / (SAVERS.length + 3) * 100 + '%';
-  $('leveltext').textContent = on + ' of ' + (SAVERS.length + 3) + ' saving options on';
+  $('levelbar').style.width = on / (SAVERS.length + 4) * 100 + '%';
+  $('leveltext').textContent = on + ' of ' + (SAVERS.length + 4) + ' saving options on';
   $('savertoggle').lastElementChild.textContent = {saver: 'Saver', balanced: 'Balanced', full: 'Full'}[preset] || 'Custom';
 }
 /* The switches that lower usage. The first one is already in the page. */
-const SAVERS = [['concise', 'Short, focused answers'],
-  ['brief_code', 'Only changed lines of code', 'No long explanations'],
-  ['no_tools', 'Answer without tools when possible', 'Best for questions'],
-  ['no_checks', 'Skip builds, tests and screenshots', 'Changes are not verified'],
-  ['focused', 'Read only what is needed', 'No re-reading of files'],
-  ['no_narration', 'No plan or progress text'],
-  ['no_subagents', 'No extra agents'],
-  ['small_images', 'Shrink attached images', 'Applies to images added from now on']];
-$('savers').append(...SAVERS.slice(1).map(([key, label, hint]) => {
-  const input = el('input', 'switch');
-  input.type = 'checkbox';
-  input.id = key;
-  return el('label', 'toggle', el('span', '', label, hint ? el('small', '', hint) : null), input);
-}));
+const SAVER_GROUPS = {
+  'Answers': [['concise', 'Short, focused answers'], ['brief_code', 'Only changed lines of code', 'No long explanations'],
+    ['no_repeat', 'No repeating back', 'Request, code and logs are not quoted'], ['no_narration', 'No plan or progress text'],
+    ['english', 'Answer in English', 'Uses fewer tokens than Persian']],
+  'Work': [['no_tools', 'Answer without tools when possible', 'Best for questions'], ['minimal_change', 'Smallest possible change'],
+    ['ask_first', 'Ask before unclear work', 'Avoids doing the wrong thing'], ['stop_early', 'Stop after two failures'],
+    ['no_checks', 'Skip builds, tests and screenshots', 'Changes are not verified'],
+    ['no_watch', 'Do not watch deployments'], ['no_subagents', 'No extra agents']],
+  'Reading': [['focused', 'Read only what is needed', 'No re-reading of files'], ['short_output', 'Short logs and output'],
+    ['no_web', 'No web or docs search'], ['no_history', 'No git history']],
+  'Attachments': [['small_images', 'Shrink attached images', 'Applies to images added from now on'],
+    ['trim_files', 'Trim long text files', 'Keeps the start and end, 10,000 characters']]};
+const SAVERS = Object.values(SAVER_GROUPS).flat();
+for (const [title, rows] of Object.entries(SAVER_GROUPS)) {
+  $('savers').append(el('div', 'group-title', title), ...rows.map(([key, label, hint]) => {
+    const input = el('input', 'switch');
+    input.type = 'checkbox';
+    input.id = key;
+    return el('label', 'toggle', el('span', '', label, hint ? el('small', '', hint) : null), input);
+  }));
+}
 /* The text that goes to every new agent. */
 function noteState() {
   const box = $('usernote'), dirty = box.value.trim() !== (box.dataset.saved || '');
@@ -473,9 +482,9 @@ function setPrefs(change) {
 function usePreset(name) {
   const levels = efforts().filter(e => e !== 'none');
   const all = on => Object.fromEntries(SAVERS.map(([key]) => [key, on]));
-  setPrefs({saver: {...all(true), handoff: 'minimal', fresh: 6, effort: levels[0] || ''},
-    balanced: {...all(false), handoff: 'balanced', fresh: 0, effort: ''},
-    full: {...all(false), handoff: 'full', fresh: 0, effort: levels[levels.length - 1] || ''}}[name]);
+  setPrefs({saver: {...all(true), english: false, words: 150, handoff: 'minimal', fresh: 6, effort: levels[0] || ''},
+    balanced: {...all(false), words: 0, handoff: 'balanced', fresh: 0, effort: ''},
+    full: {...all(false), words: 0, handoff: 'full', fresh: 0, effort: levels[levels.length - 1] || ''}}[name]);
 }
 
 /* ---------------- accounts ---------------- */
@@ -754,7 +763,7 @@ $('handoff').onchange = () => setPrefs({handoff: $('handoff').value});
 $('usernote').oninput = noteState;
 $('savenote').onclick = saveNote;
 for (const [key] of SAVERS) $(key).onchange = () => setPrefs({[key]: $(key).checked});
-for (const key of ['fresh', 'cap']) $(key).onchange = () => setPrefs({[key]: Number($(key).value)});
+for (const key of ['fresh', 'cap', 'words']) $(key).onchange = () => setPrefs({[key]: Number($(key).value)});
 document.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => usePreset(b.dataset.preset));
 $('savertoggle').onclick = () => $('runopts').hidden = !$('runopts').hidden;
 $('runopts').querySelector('[data-close]').onclick = () => $('runopts').hidden = true;

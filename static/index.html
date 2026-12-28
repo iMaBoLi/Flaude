@@ -107,7 +107,13 @@
       <small id="saverhint" class="muted"></small>
     </div>
     <div class="pane" data-pane="savings" hidden>
-      <div id="savers" class="savers"><label class="toggle"><span>Short, focused answers</span><input id="concise" type="checkbox" class="switch"></label></div>
+      <label class="field">Longest answer<select id="words">
+        <option value="0">No limit</option>
+        <option value="400">400 words</option>
+        <option value="150">150 words</option>
+        <option value="50">50 words</option>
+      </select></label>
+      <div id="savers" class="savers"></div>
     </div>
     <div class="pane" data-pane="limits" hidden>
       <label class="field">History sent to a new agent session<select id="handoff">

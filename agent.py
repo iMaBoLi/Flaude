@@ -32,11 +32,21 @@ SAVERS = {
     "focused": "search first and read only the lines you need; never re-read a file",
     "no_narration": "no plan, task list, progress messages or closing summary",
     "no_subagents": "do not start other agents or automations",
+    "no_repeat": "do not restate the request or repeat code, files or logs back",
+    "english": "write the answer in English",
+    "minimal_change": "make the smallest change that works, with no refactoring, extra features, comments or docs",
+    "ask_first": "if the request is unclear, ask one short question before doing any work",
+    "stop_early": "if the same step fails twice, stop and report it",
+    "short_output": "filter command output and read at most the last 50 lines of logs",
+    "no_web": "do not search the web or read documentation unless asked",
+    "no_history": "do not read the git history unless asked",
+    "no_watch": "do not wait for or watch builds and deployments",
 }
+WORD_CHOICES = (0, 50, 150, 400)  # longest answer in words; 0 has no limit
 FRESH_CHOICES = (0, 3, 6, 10)  # messages per agent session; 0 keeps one session
 CAP_CHOICES = (0, 10, 25, 50, 100, 300)  # cents per request; 0 has no cap
 DEFAULTS = {"model": "", "effort": "", "handoff": "balanced", "note": "", "small_images": False,
-            "fresh": 0, "cap": 0, **dict.fromkeys(SAVERS, False)}
+            "fresh": 0, "cap": 0, "words": 0, "trim_files": False, **dict.fromkeys(SAVERS, False)}
 COST_ROWS = 300  # measured requests kept for the Accounts page
 HANDOFF_ENTRY_CHARS = 2000
 NOTE_CHARS = 2 * HANDOFF_ENTRY_CHARS  # the text the user saved for every new agent
@@ -218,10 +228,10 @@ def save_settings(db, data, cid=None):
                 found[key] = data[key][:100]
         if data.get("handoff") in HANDOFF_LEVELS:
             found["handoff"] = data["handoff"]
-        for key in (*SAVERS, "small_images"):
+        for key in (*SAVERS, "small_images", "trim_files"):
             if isinstance(data.get(key), bool):
                 found[key] = data[key]
-        for key, choices in (("fresh", FRESH_CHOICES), ("cap", CAP_CHOICES)):
+        for key, choices in (("fresh", FRESH_CHOICES), ("cap", CAP_CHOICES), ("words", WORD_CHOICES)):
             if data.get(key) in choices:
                 found[key] = data[key]
         if isinstance(data.get("note"), str):
@@ -561,7 +571,10 @@ async def _dispatch(account, db, cid, prompt, quoted, images=()):
             and chat.get("turns", 0) >= prefs["fresh"]):
         add_log(db, cid, "system", "Starting a fresh agent session to keep usage low.")
         set_chat(db, cid, session_id=None)
-    rules = "; ".join(text for key, text in SAVERS.items() if prefs.get(key))
+    wanted = [text for key, text in SAVERS.items() if prefs.get(key)]
+    if prefs["words"]:
+        wanted.append(f"answer in at most {prefs['words']} words, code not counted")
+    rules = "; ".join(wanted)
     suffix = f"\n\n(Keep the cost low: {rules}.)" if rules else ""
     for retry in (True, False):
         choice = await _choose_model(db, cid, account, prefs)
