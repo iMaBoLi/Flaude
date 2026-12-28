@@ -55,10 +55,30 @@ function setQuote(text) {
   $('quote').textContent = text.slice(0, 140);
   $('quotebar').hidden = !text;
 }
+/* Every chat has its own box. Its text stays saved until it is sent or erased; attached files and
+   the quoted message stay with the chat while the page is open. */
+let boxChat; // the chat whose unsent message is in the box
+const kept = new Map(); // chat -> files and quote
+const draftKey = id => 'draft:' + (localStorage.owner || '') + ':' + (id || 'new');
+function setDraft(id, text) {
+  if (text) localStorage[draftKey(id)] = text;
+  else localStorage.removeItem(draftKey(id));
+}
+function showDraft() {
+  if (boxChat === chat) return;
+  if (boxChat !== undefined) kept.set(boxChat, {files, quote});
+  boxChat = chat;
+  const other = kept.get(chat) || {files: [], quote: ''};
+  files = other.files;
+  setQuote(other.quote);
+  drawFiles();
+  $('text').value = localStorage[draftKey(chat)] || '';
+  grow();
+}
 function openChat(id) {
   chat = id;
   localStorage.chat = id || '';
-  setQuote('');
+  showDraft();
   $('side').classList.remove('open');
   refresh();
 }
@@ -105,6 +125,8 @@ function chatItems(id) {
     ['📝 Export Markdown', () => location.href = '/api/export?format=md&chat=' + id],
     ['🗑️ Delete chat', async () => {
       if (!await sure('Delete this chat?') || !await call('delete-chat', {chat: id})) return;
+      setDraft(id, '');
+      kept.delete(id);
       if (id === chat) openChat(null); else await refresh();
       drawFind();
     }, 'danger']].filter(Boolean);
@@ -229,6 +251,7 @@ function drawTyping(busy) {
 function draw() {
   const current = state.current;
   if (!current) chat = null;
+  showDraft();
   if (!$('find').value.trim()) drawChats();
 
   const names = state.accounts.map(a => a.name + (a.limited ? ':limited' : '')).join();
@@ -358,6 +381,8 @@ function grow() {
   const box = $('text');
   box.style.height = 'auto';
   box.style.height = box.scrollHeight + 'px';
+  // Every change of the box ends here, typed or filled in by a button.
+  if (boxChat !== undefined) setDraft(boxChat, box.value);
 }
 
 let sending = false;
@@ -375,18 +400,34 @@ async function send() {
   $('log').scrollTop = $('log').scrollHeight;
   $('text').value = '';
   grow();
-  const data = await call('ask', {chat, text: draft.trim(), quote, account: $('account').value, files: sent, settings: prefsChat === chat ? prefs : null});
+  const quoted = quote;
+  const data = await call('ask', {chat, text: draft.trim(), quote: quoted, account: $('account').value, files: sent, settings: prefsChat === chat ? prefs : null});
   sending = false;
-  if (!data) { // give the draft back
+  if (!data) { // give the draft back, to the chat it was written in
     early.remove();
+    if (boxChat !== from) return setDraft(from, draft + (localStorage[draftKey(from)] || ''));
     $('text').value = draft + $('text').value;
     return grow();
   }
-  files = files.filter(f => !sent.includes(f));
-  drawFiles();
+  // What was sent leaves the box; anything added meanwhile stays.
+  const own = boxChat === from ? {files, quote} : kept.get(from) || {files: [], quote: ''};
+  const rest = {files: own.files.filter(f => !sent.includes(f)), quote: own.quote === quoted ? '' : own.quote};
+  if (boxChat === from) {
+    files = rest.files;
+    setQuote(rest.quote);
+    drawFiles();
+  } else kept.set(from, rest);
+  if (from === null) { // the new chat now has a number: the rest of its box moves there
+    setDraft(data.chat, localStorage[draftKey(null)]);
+    setDraft(null, '');
+    kept.delete(null);
+  }
   if (chat !== from) return; // the user opened another chat meanwhile
   launched = true;
-  if (from === null) shown = {chat: data.chat, count: 0};
+  if (from === null) {
+    shown = {chat: data.chat, count: 0};
+    boxChat = data.chat;
+  }
   openChat(data.chat);
 }
 async function onChat(path, extra) {

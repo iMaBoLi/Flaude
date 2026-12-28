@@ -1,4 +1,4 @@
-/* Flaude helpers: command palette, quick prompts, jump to latest, drafts. Pins live in app.js. */
+/* Flaude helpers: command palette, quick prompts, jump to latest. Pins live in app.js. */
 (() => {
   const make = (tag, cls, ...c) => el(tag, cls, ...c);
 
@@ -85,15 +85,4 @@
   down.hidden = true;
   document.querySelector('.composer').prepend(down);
   $('log').addEventListener('scroll', () => down.hidden = $('log').scrollHeight - $('log').scrollTop - $('log').clientHeight < 200);
-
-  /* An unsent message stays with its chat. */
-  const key = () => 'draft:' + (localStorage.owner || '') + ':' + (chat || 'new');
-  $('text').addEventListener('input', () => $('text').value ? sessionStorage[key()] = $('text').value : sessionStorage.removeItem(key()));
-  let last;
-  setInterval(() => {
-    if (last === key()) return;
-    if (last !== undefined) { $('text').value = sessionStorage[key()] || ''; grow(); }
-    last = key();
-  }, 300);
-  $('send').addEventListener('click', () => sessionStorage.removeItem(key()));
 })();

@@ -13,6 +13,7 @@ Flaude: chat with the Railway Agent in the browser, with your own Railway accoun
 - Attach images (up to 4) and text files. Quote a message to reply to it.
 - Live activity while the agent works: steps, running tools, task list, timeline.
 - Approvals, stop and check result.
+- Every chat keeps its own unsent message, saved in the browser until you send or erase it.
 - Enter sends (on phones it adds a new line). Persian text is shown right to left.
 - Cost of every request, live while it runs and per chat.
 
