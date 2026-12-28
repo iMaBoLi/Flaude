@@ -420,3 +420,8 @@ button,select,input:not([type=checkbox]):not([type=range]):not([type=color]){min
 .chart li:hover{background:var(--soft)}
 .chart i{display:block;width:100%;background:var(--a1);border-radius:3px 3px 0 0}
 @media(hover:none){.who button{opacity:1}}
+dialog.palette{width:min(560px,94vw);padding:12px;margin-top:12vh}
+dialog.palette input{width:100%;margin-bottom:8px}
+.palettelist{display:flex;flex-direction:column;gap:2px;max-height:50vh;overflow-y:auto}
+.palettelist button{flex:none;text-align:start;background:none;border-color:transparent}
+.palettelist button.on{background:var(--soft);border-color:var(--accent)}
