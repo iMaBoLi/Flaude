@@ -16,13 +16,13 @@ def _inline(line):
     return re.sub("\x00(\\d+)\x00", lambda m: f"<code>{codes[int(m[1])]}</code>", line)
 
 
-def markup(text, web=True):
-    """The agent's Markdown as Telegram HTML, or as page HTML when ``web``."""
+def markup(text):
+    """The agent's Markdown as page HTML."""
     out, code = [], None
 
     def block(lines):
         body = html.escape("\n".join(lines))
-        return f'<pre dir="ltr"><code>{body}</code></pre>' if web else f"<pre>{body}</pre>"
+        return f'<pre dir="ltr"><code>{body}</code></pre>'
 
     for line in str(text).replace("\x00", "").split("\n"):
         if line.lstrip().startswith("```"):
@@ -39,15 +39,13 @@ def markup(text, web=True):
         heading = re.match(r"^\s{0,3}#{1,6}\s+(.*)$", line)
         if heading:
             title = _inline(heading[1].replace("**", ""))
-            out.append(f'<h3 dir="auto">{title}</h3>' if web else f"<b>{title}</b>")
+            out.append(f'<h3 dir="auto">{title}</h3>')
             continue
         line = _inline(re.sub(r"^(\s*)[-*]\s+", r"\1• ", line))
-        if web:
-            line = f'<div class="line" dir="auto">{line}</div>' if line.strip() else '<div class="gap"></div>'
-        out.append(line)
+        out.append(f'<div class="line" dir="auto">{line}</div>' if line.strip() else '<div class="gap"></div>')
     if code is not None:
         out.append(block(code))
-    return ("" if web else "\n").join(out)
+    return "".join(out)
 
 
 PAGE_STYLE = """
@@ -110,7 +108,7 @@ def page(name, conversations):
             role = row["role"] if row["role"] in _WHO else "system"
             body.append(f'<div class="msg {role}"><div class="who">{_WHO[role]} · '
                         f'<time data-ts="{int(row["ts"])}"></time></div>'
-                        f'<div class="bubble">{markup(row["text"], web=True)}</div></div>')
+                        f'<div class="bubble">{markup(row["text"])}</div></div>')
     nav = f'<nav>{"".join(index)}</nav>' if len(conversations) > 1 else ""
     return ('<!doctype html><html data-theme="dark"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width,initial-scale=1">'

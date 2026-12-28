@@ -1,9 +1,7 @@
 """HTTP API: users, conversations and accounts."""
 import asyncio
 import hashlib
-import hmac
 import logging
-import os
 import re
 import time
 from pathlib import Path

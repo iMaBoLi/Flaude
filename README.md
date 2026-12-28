@@ -9,13 +9,15 @@ Railway Agent chat in the browser.
 - Accounts dashboard: several accounts, remaining credits and agent usage, used in the order they were added, auto switch on limits.
 - At a limit the next account continues the unfinished work instead of starting it again.
 - Chats run in parallel, each on its own account; history and progress are handed over when the account changes.
-- Enter sends (on phones it adds a new line), Persian text is shown right to left, English interface, light and dark theme.
+- Enter sends (on phones it adds a new line), Persian text is shown right to left, English interface.
 - Attach images (up to 4) and text files to a message.
 - Live activity while the agent works: steps, running tools, task list, timeline.
-- Model and reasoning effort picker, Saver / Balanced / Full presets, handoff size levels.
+- Model and reasoning effort picker, Max saver / Balanced / Full presets, handoff size levels.
 - Model, effort, history level and a saved text for new agents, kept separately for each chat.
 - Cost of every request, live while it runs and per chat.
-- Color themes.
+- Light and dark theme, accent colors, message color and text size.
+- Options that lower usage: shorter answers, fewer tools and checks, fresh sessions, a cost limit per request,
+  smaller images.
 - Approvals, stop, check result, reply quoting, rename, delete, search, export.
 
 ## Variables
