@@ -160,13 +160,22 @@ input.secret:not(:placeholder-shown){-webkit-text-security:disc}
 @keyframes drawer{from{transform:translateX(100%)}}
 .drawerhead{display:flex;align-items:center;gap:8px}
 .field{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted)}
-.group{display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid var(--line);border-radius:18px;background:var(--code)}
-.group textarea{width:100%;resize:vertical;min-height:80px}
-#savers{display:flex;flex-direction:column;gap:9px}
 .toggle{display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:13px;line-height:1.4}
 .toggle small{display:block;color:var(--muted)}
-.presets,.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.presets button{padding:9px 4px;font-size:12px}
-.presets .on,.choices .on{border-color:var(--accent);background:var(--soft);color:var(--accent)}
+.overlay{position:fixed;inset:0;z-index:12;display:grid;place-items:center;padding:12px;background:#04040ab3;backdrop-filter:blur(6px)}
+.sheet{width:min(640px,100%);max-height:min(720px,94dvh);overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding:20px;border:1px solid var(--line);border-radius:26px;background:var(--card);box-shadow:0 30px 80px #0008;animation:rise .25s ease}
+.sheet>*{flex:none}
+.sheettitle{font:700 19px "Space Grotesk",Inter,sans-serif}
+.presets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.presets button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 6px;border-radius:18px;background:var(--code);line-height:1.4}
+.presets i{font-style:normal;font-size:20px}.presets small{color:var(--muted);font-size:11px}
+.presets .on{border-color:var(--accent);background:var(--soft);box-shadow:0 0 0 3px color-mix(in srgb,var(--a1) 18%,transparent)}
+.level{display:flex;flex-direction:column;gap:4px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;border-radius:14px;background:var(--code)}
+.tabs button{border:0;background:none;padding:7px 4px;font-size:12.5px}.tabs .on{background:var(--grad);color:#fff}
+.pane{display:flex;flex-direction:column;gap:12px;min-height:260px}.pane textarea{width:100%;resize:vertical}
+.savers{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.savers .toggle{padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--code)}
 .swatches{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.swatches button{height:36px;padding:0;border:2px solid transparent}.swatches button.on{border-color:var(--text)}
 input[type=color]{width:44px;height:34px;padding:2px}input[type=range]{padding:0;accent-color:var(--a1)}
 #chatmenu,#usermenu{position:fixed;z-index:11;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px;display:flex;flex-direction:column;box-shadow:0 20px 50px #0006;animation:rise .2s ease}

@@ -85,29 +85,45 @@
     </section>
   </main>
 
-<div id="runopts" class="drawer" hidden>
-  <div class="drawerhead"><div class="grow"><b>Model and usage</b><small class="muted block">Saved for this chat only</small></div><button type="button" class="ghost icon" data-close aria-label="Close">✕</button></div>
-  <div class="presets"><button type="button" data-preset="saver">🌿 Max saver</button><button type="button" data-preset="balanced">⚖️ Balanced</button><button type="button" data-preset="full">🚀 Full power</button></div>
-  <label class="field">Model<select id="model"></select></label>
-  <label class="field">Reasoning effort<select id="effort"></select></label>
-  <label class="field">Account<select id="account"></select></label>
-  <div id="saver" class="group">
-    <b>Lower usage</b>
-    <label class="field">History sent to a new agent session<select id="handoff">
+<div id="runopts" class="overlay" hidden>
+  <div class="sheet" role="dialog" aria-label="Model and usage">
+    <div class="drawerhead"><div class="grow"><b class="sheettitle">Model and usage</b><small class="muted block">Saved for this chat only</small></div><button type="button" class="ghost icon" data-close aria-label="Close">✕</button></div>
+    <div class="presets">
+      <button type="button" data-preset="saver"><i>🌿</i><b>Max saver</b><small>Lowest usage</small></button>
+      <button type="button" data-preset="balanced"><i>⚖️</i><b>Balanced</b><small>Default</small></button>
+      <button type="button" data-preset="full"><i>🚀</i><b>Full power</b><small>Most context and effort</small></button>
+    </div>
+    <div class="level"><div class="meter"><i id="levelbar"></i></div><small id="leveltext" class="muted"></small></div>
+    <div class="tabs" role="tablist">
+      <button type="button" data-tab="model" class="on">Model</button>
+      <button type="button" data-tab="savings">Savings</button>
+      <button type="button" data-tab="limits">History &amp; limits</button>
+      <button type="button" data-tab="note">Instruction</button>
+    </div>
+    <div class="pane" data-pane="model">
+      <label class="field">Model<select id="model"></select></label>
+      <label class="field">Reasoning effort<select id="effort"></select></label>
+      <label class="field">Account<select id="account"></select></label>
+      <small id="saverhint" class="muted"></small>
+    </div>
+    <div class="pane" data-pane="savings" hidden>
+      <div id="savers" class="savers"><label class="toggle"><span>Short, focused answers</span><input id="concise" type="checkbox" class="switch"></label></div>
+    </div>
+    <div class="pane" data-pane="limits" hidden>
+      <label class="field">History sent to a new agent session<select id="handoff">
       <option value="full">Full (up to 16,000 characters)</option>
       <option value="balanced">Balanced (up to 6,000)</option>
       <option value="minimal">Minimal (up to 2,500)</option>
       <option value="none">Only the first request</option>
       <option value="prompt">Only my saved text</option>
     </select></label>
-    <div id="savers"><label class="toggle">Short, focused answers<input id="concise" type="checkbox" class="switch"></label></div>
-    <label class="field">Fresh agent session<select id="fresh">
+      <label class="field">Fresh agent session<select id="fresh">
       <option value="0">Never (keep one session)</option>
       <option value="3">Every 3 messages</option>
       <option value="6">Every 6 messages</option>
       <option value="10">Every 10 messages</option>
     </select></label>
-    <label class="field">Stop a request when it passes<select id="cap">
+      <label class="field">Stop a request when it passes<select id="cap">
       <option value="0">No limit</option>
       <option value="10">$0.10</option>
       <option value="25">$0.25</option>
@@ -115,13 +131,13 @@
       <option value="100">$1.00</option>
       <option value="300">$3.00</option>
     </select></label>
-    <small class="muted">The cost limit is checked about every 15 seconds, and not while another chat uses the same account.</small>
-    <small id="saverhint" class="muted"></small>
-  </div>
-  <div class="group">
-    <label for="usernote"><b>📌 Always send this to a new agent</b></label>
-    <textarea id="usernote" rows="3" maxlength="4000" dir="auto" placeholder="A short standing instruction."></textarea>
-    <div class="row"><small id="notestate" class="muted grow"></small><button id="savenote" type="button" class="primary">Save</button></div>
+      <small class="muted">The cost limit is checked about every 15 seconds, and not while another chat uses the same account.</small>
+    </div>
+    <div class="pane" data-pane="note" hidden>
+      <label class="field" for="usernote">Always send this to a new agent</label>
+      <textarea id="usernote" rows="6" maxlength="4000" dir="auto" placeholder="A short standing instruction."></textarea>
+      <div class="row"><small id="notestate" class="muted grow"></small><button id="savenote" type="button" class="primary">Save</button></div>
+    </div>
   </div>
 </div>
 <div id="themes" class="drawer" hidden></div>

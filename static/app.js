@@ -427,6 +427,10 @@ function drawSettings() {
     : prefs.handoff === 'balanced' && !prefs.concise && !prefs.effort ? 'balanced'
     : prefs.handoff === 'full' && !prefs.concise ? 'full' : '';
   document.querySelectorAll('[data-preset]').forEach(b => b.classList.toggle('on', b.dataset.preset === preset));
+  const on = SAVERS.filter(([key]) => prefs[key]).length + (prefs.fresh ? 1 : 0) + (prefs.cap ? 1 : 0)
+    + (['minimal', 'none', 'prompt'].includes(prefs.handoff) ? 1 : 0);
+  $('levelbar').style.width = on / (SAVERS.length + 3) * 100 + '%';
+  $('leveltext').textContent = on + ' of ' + (SAVERS.length + 3) + ' saving options on';
   $('savertoggle').lastElementChild.textContent = {saver: 'Saver', balanced: 'Balanced', full: 'Full'}[preset] || 'Custom';
 }
 /* The switches that lower usage. The first one is already in the page. */
@@ -754,6 +758,11 @@ for (const key of ['fresh', 'cap']) $(key).onchange = () => setPrefs({[key]: Num
 document.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => usePreset(b.dataset.preset));
 $('savertoggle').onclick = () => $('runopts').hidden = !$('runopts').hidden;
 $('runopts').querySelector('[data-close]').onclick = () => $('runopts').hidden = true;
+$('runopts').onclick = e => { if (e.target === $('runopts')) $('runopts').hidden = true; };
+document.querySelectorAll('[data-tab]').forEach(tab => tab.onclick = () => {
+  document.querySelectorAll('[data-tab]').forEach(t => t.classList.toggle('on', t === tab));
+  document.querySelectorAll('[data-pane]').forEach(p => p.hidden = p.dataset.pane !== tab.dataset.tab);
+});
 $('allow').onclick = () => onChat('decide', {allow: true});
 $('deny').onclick = () => onChat('decide', {allow: false});
 $('stop').onclick = () => onChat('stop');
