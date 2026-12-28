@@ -22,6 +22,8 @@ NAME_RULE = r"[A-Za-z][A-Za-z0-9_-]{0,31}"  # names made from the email
 IMAGE_TYPES = ("image/png", "image/jpeg", "image/gif", "image/webp")
 MAX_IMAGES, MAX_IMAGE_CHARS, MAX_TEXT_CHARS = 4, 700_000, 60_000
 routes = web.RouteTableDef()
+MAX_FAILURES, LOCK_SECONDS = 5, 15 * 60
+_FAILED = {}  # (site, username) -> times of the latest wrong passwords
 
 
 def fail(message, status=400):
@@ -130,10 +132,19 @@ async def signup(request):
 async def signin(request):
     data = await body(request)
     name, password = str(data.get("username", "")).strip(), str(data.get("password", ""))[:200]
+    key = (id(request.app), name.casefold()[:64])
     async with request.app["signin_lock"]:
+        now = time.time()
+        failed = [t for t in _FAILED.get(key, []) if now - t < LOCK_SECONDS]
+        if len(failed) >= MAX_FAILURES:
+            return fail("Too many wrong passwords. Try again in 15 minutes.", 429)
         user = await users.check(request.app["db"], name, password)
         if not user:
+            if len(_FAILED) > 10_000:  # made-up names must not fill the memory
+                _FAILED.clear()
+            _FAILED[key] = failed + [now]
             return await _denied("Wrong username or password")
+        _FAILED.pop(key, None)
     return _signed_in(request, user)
 
 
