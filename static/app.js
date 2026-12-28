@@ -538,7 +538,12 @@ async function loadAccounts(fresh) {
 function route() {
   const page = location.hash === '#accounts' ? 'accounts' : 'chat';
   document.querySelectorAll('.page').forEach(p => p.hidden = p.id !== 'page-' + page);
-  document.querySelectorAll('[data-page]').forEach(a => a.classList.toggle('on', a.dataset.page === page));
+  document.querySelectorAll('[data-page]').forEach(a => {
+    const on = a.dataset.page === page;
+    a.classList.toggle('on', on);
+    a.href = on ? '#chat' : '#' + a.dataset.page; // the same button leads back to the chat
+  });
+  $('page-' + page).querySelector('.topbar').append($('quick')); // outside the chat list, so folding it keeps them
   $('runopts').hidden = true;
   $('side').classList.remove('open');
   if ($('app').hidden) return;

@@ -26,12 +26,12 @@
     <button id="new" type="button" class="primary">＋ New chat</button>
     <input id="find" type="search" placeholder="Search chats…" dir="auto">
     <div id="chats"></div>
-    <div class="sidefoot">
-      <a href="#accounts" data-page="accounts" class="navlink"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9.500 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7M21 20v-1a4 4 0 0 0-3-3.870M16 4.130a3.500 3.500 0 0 1 0 6.750"/></svg>Railway accounts</a>
-      <button id="userbutton" type="button" class="userbutton" aria-haspopup="menu" aria-expanded="false" title="Your account"><span class="avatar" id="userletter"></span><span id="username-label" class="grow" dir="auto"></span><span aria-hidden="true">⋯</span></button>
-    </div>
   </aside>
 
+<div id="quick">
+  <a href="#accounts" data-page="accounts" class="accbtn" title="Railway accounts"><span class="accicon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a2 2 0 0 1 2 2v9a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V5a2 2 0 0 1 2-2M4 11h16M8 14h.010M16 14h.010M8 17l-2 4M16 17l2 4"/></svg></span><span class="acctext">Railway accounts</span></a>
+  <button id="userbutton" type="button" class="userbutton" aria-haspopup="menu" aria-expanded="false" title="Your account"><span class="avatar" id="userletter"></span><span id="username-label" dir="auto"></span></button>
+</div>
   <main>
     <section id="page-chat" class="page">
       <header class="topbar">
