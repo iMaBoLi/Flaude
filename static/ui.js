@@ -1,0 +1,66 @@
+/* Themed dropdowns: each <select> keeps its value and events, with a list drawn in the site's style. */
+(() => {
+  let open = null;
+  const close = () => { open?.list.remove(); open?.button.setAttribute('aria-expanded', 'false'); open = null; };
+  function enhance(select) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'select';
+    button.setAttribute('aria-haspopup', 'listbox');
+    const draw = () => {
+      button.textContent = select.selectedOptions[0]?.textContent || '';
+      button.disabled = select.disabled;
+    };
+    const proto = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+    Object.defineProperty(select, 'value', {get: () => proto.get.call(select),
+      set: v => { proto.set.call(select, v); draw(); }});
+    new MutationObserver(draw).observe(select, {childList: true, attributes: true, subtree: true});
+    button.onclick = e => {
+      e.preventDefault();
+      if (open?.button === button) return close();
+      close();
+      const list = document.createElement('div');
+      list.className = 'options';
+      list.setAttribute('role', 'listbox');
+      list.append(...[...select.options].map(option => {
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.textContent = option.textContent;
+        item.setAttribute('role', 'option');
+        item.setAttribute('aria-selected', option.selected);
+        item.onclick = () => {
+          select.value = option.value;
+          select.dispatchEvent(new Event('change'));
+          close();
+          button.focus();
+        };
+        return item;
+      }));
+      list.onkeydown = e => {
+        const step = {ArrowDown: 1, ArrowUp: -1}[e.key];
+        if (!step) return;
+        e.preventDefault();
+        const items = [...list.children];
+        items[(items.indexOf(document.activeElement) + step + items.length) % items.length].focus();
+      };
+      document.body.append(list);
+      const at = button.getBoundingClientRect(), below = innerHeight - at.bottom - 12;
+      const up = below < 220 && at.top > below;
+      list.style.left = at.left + 'px';
+      list.style.width = at.width + 'px';
+      list.style.maxHeight = Math.min(300, up ? at.top - 12 : below) + 'px';
+      list.style[up ? 'bottom' : 'top'] = (up ? innerHeight - at.top : at.bottom) + 6 + 'px';
+      button.setAttribute('aria-expanded', 'true');
+      open = {button, list};
+      (list.querySelector('[aria-selected=true]') || list.firstChild)?.focus();
+    };
+    select.hidden = true;
+    select.after(button);
+    draw();
+  }
+  document.querySelectorAll('select').forEach(enhance);
+  document.addEventListener('click', e => { if (open && !e.target.closest('.options, .select')) close(); }, true);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  document.addEventListener('scroll', e => { if (open && !open.list.contains(e.target)) close(); }, true);
+  window.addEventListener('resize', close);
+})();

@@ -222,3 +222,12 @@ input[type=color]{width:44px;height:34px;padding:2px}input[type=range]{padding:0
 .segment{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--code);border-radius:999px}
 .segment button{border:0;background:none;border-radius:999px}.segment button.on{background:var(--grad);color:#fff}
 @media(max-width:760px){.chipbtn{padding:8px}.chipbtn span:not(.accicon),.chipbtn .acctext{display:none}}
+
+/* themed dropdowns */
+.select{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;font-weight:500;color:var(--text);background:var(--card2)}
+.select::after{content:"";width:8px;height:8px;flex:none;border:solid var(--accent);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);transition:transform .2s}
+.select[aria-expanded=true]{border-color:var(--a1);box-shadow:0 0 0 4px var(--soft)}.select[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
+.options{position:fixed;z-index:40;overflow-y:auto;display:flex;flex-direction:column;gap:2px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--pop);animation:rise .18s ease}
+.options button{flex:none;border:0;background:none;text-align:left;font-weight:500;border-radius:12px;padding:7px 12px}
+.options button:hover,.options button:focus-visible{background:var(--soft)!important;outline:0}
+.options button[aria-selected=true]{background:var(--grad)!important;color:#fff}
