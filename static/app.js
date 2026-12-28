@@ -147,9 +147,18 @@ async function drawFind() {
   const data = await call('search?' + query({q}));
   if (data) $('chats').replaceChildren(...data.hits.map(h => chatButton(h, h.snippet)));
 }
+/* Newest first, under a heading for when each chat was started. */
 function drawChats() {
-  $('chats').replaceChildren(...[...state.chats].reverse().map(c =>
-    chatButton(c, (c.busy ? 'Working… ' : '') + (c.account || ''))));
+  const midnight = new Date().setHours(0, 0, 0, 0) / 1000;
+  const age = c => c.created >= midnight ? 'Today' : c.created >= midnight - 86400 ? 'Yesterday'
+    : c.created >= midnight - 6 * 86400 ? 'This week' : 'Older';
+  let group = '';
+  $('chats').replaceChildren(...[...state.chats].reverse().flatMap(c => {
+    const row = chatButton(c, (c.busy ? 'Working… ' : '') + (c.account || ''));
+    if (c.busy) row.querySelector('small')?.prepend(el('span', 'busydot'));
+    const title = age(c) === group ? null : el('div', 'group-title', group = age(c));
+    return title ? [title, row] : [row];
+  }));
 }
 
 const cost = cents => '$' + (cents / 100).toFixed(2);
@@ -226,7 +235,7 @@ function draw() {
   }
   drawTyping(!!(current && current.live));
   const spent = messages.reduce((n, m) => n + (m.meta?.cents || 0), 0);
-  $('where').textContent += spent ? ' · this chat ' + cost(spent) : '';
+  $('where').textContent = [$('where').textContent, spent ? 'this chat ' + cost(spent) : ''].filter(Boolean).join(' · ');
   syncSettings();
   const live = current && current.live;
   drawLive(live);
@@ -449,8 +458,6 @@ function usePreset(name) {
 /* ---------------- accounts ---------------- */
 
 const money = n => '$' + Number(n).toFixed(2);
-const stat = (label, value) => el('div', 'stat', el('span', 'muted', label), el('b', '', value));
-const tile = (label, value) => el('div', 'tile', el('b', '', value), el('span', '', label));
 const day = value => value ? new Date(value).toLocaleDateString() : '—';
 const moment = seconds => seconds ? new Date(seconds * 1000).toLocaleString() : '—';
 
@@ -475,12 +482,12 @@ async function loadAccounts(fresh) {
   const rows = data.accounts;
   const spaces = rows.flatMap(a => a.workspaces);
   const limitedNow = a => a.blocked_until * 1000 > Date.now();
-  const stats = (icon, label, value) => el('div', 'tile', el('i', '', icon), el('div', '', el('b', '', value), el('span', '', label)));
+  const stats = (label, value) => el('div', 'tile', el('span', '', label), el('b', '', value));
   $('totals').replaceChildren(...rows.length ? [
-    stats('👥', 'Accounts', rows.length),
-    stats('⛔', 'At limit', rows.filter(a => limitedNow(a) || a.exhausted).length),
-    stats('💳', 'Agent usage', money(spaces.reduce((n, w) => n + (w.agent?.totalUsedCents || 0), 0) / 100)),
-    stats('⏭️', 'Next for new chats', data.next || 'None')] : []);
+    stats('Accounts', rows.length),
+    stats('At limit', rows.filter(a => limitedNow(a) || a.exhausted).length),
+    stats('Agent usage', money(spaces.reduce((n, w) => n + (w.agent?.totalUsedCents || 0), 0) / 100)),
+    stats('Next for new chats', data.next || 'None')] : []);
   const fact = (value, label) => el('div', '', el('b', '', value), el('small', 'muted', label));
   $('accounts').replaceChildren(...rows.map((a, index) => {
     const limited = limitedNow(a) || a.exhausted;
@@ -504,7 +511,8 @@ async function loadAccounts(fresh) {
         btn('🗑️ Remove', () => sure('Remove account ' + a.name + '?') && change(a.name, {delete: true}), 'danger')));
   }));
   if (!rows.length) $('accounts').replaceChildren(el('div', 'noaccounts', el('span', '', '🚉'), el('b', '', 'No accounts yet'),
-    el('p', 'muted', 'Paste an account token above to start.')));
+    el('p', 'muted', 'Connect your first account to start chatting.'),
+    btn('＋ Add account', openAdd, 'primary')));
 }
 
 /* ---------------- navigation and events ---------------- */
@@ -512,10 +520,11 @@ async function loadAccounts(fresh) {
 function route() {
   const page = location.hash === '#accounts' ? 'accounts' : 'chat';
   document.querySelectorAll('.page').forEach(p => p.hidden = p.id !== 'page-' + page);
-  document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.page === page));
+  document.querySelectorAll('[data-page]').forEach(a => a.classList.toggle('on', a.dataset.page === page));
   $('runopts').hidden = true;
+  $('side').classList.remove('open');
   if ($('app').hidden) return;
-  if (page === 'accounts') { loadAccounts(); }
+  if (page === 'accounts') loadAccounts();
 }
 /* ---------------- the signed-in user ---------------- */
 
@@ -546,7 +555,7 @@ function applyPrefs(user) {
     Object.entries(user.prefs).forEach(([k, v]) => localStorage[k] = v);
   }
   localStorage.owner = user.username;
-  document.querySelectorAll('.page.chat').forEach(p => p.classList.toggle('folded', !!localStorage.folded));
+  $('app').classList.toggle('folded', !!localStorage.folded);
   loadLook();
 }
 
@@ -628,28 +637,49 @@ $('signout').onclick = async () => {
   [...PREF_KEYS, 'chat', 'owner'].forEach(k => localStorage.removeItem(k));
   location.reload();
 };
+function openAdd() {
+  $('add').reset();
+  $('adderror').hidden = true;
+  $('adddialog').showModal();
+}
+$('addopen').onclick = openAdd;
+$('adddialog').querySelector('[data-close]').onclick = () => $('adddialog').close();
+$('pastetoken').onclick = async () => {
+  try { $('token').value = (await navigator.clipboard.readText()).trim(); }
+  catch (error) { note('The browser did not allow reading the clipboard.'); $('token').focus(); }
+};
 $('add').onsubmit = async e => {
   e.preventDefault();
-  const form = e.target;
-  if (await call('accounts', {token: $('token').value})) {
-    form.reset();
+  $('adderror').hidden = true;
+  $('addgo').disabled = true;
+  $('addgo').textContent = 'Checking the token…';
+  try {
+    const data = await api('accounts', {token: $('token').value});
+    $('adddialog').close();
+    note(data.note);
     await refresh();
     loadAccounts(true);
+  } catch (error) {
+    $('adderror').textContent = error.message;
+    $('adderror').hidden = false;
   }
+  $('addgo').disabled = false;
+  $('addgo').textContent = 'Verify and connect';
 };
 $('refreshusage').onclick = () => loadAccounts(true);
 $('new').onclick = () => { openChat(null); $('text').focus(); };
-/* Chat lists open and close: an overlay on phones, a column that can be folded on wide screens. */
+/* The sidebar opens and closes: an overlay on phones, a column that can be folded on wide screens. */
 const phone = matchMedia('(max-width:760px)');
-function toggleList(aside) {
-  if (phone.matches) return aside.classList.toggle('open');
-  const closed = aside.closest('.page').classList.toggle('folded');
-  localStorage.folded = closed ? '1' : '';
+function toggleList() {
+  if (phone.matches) return $('side').classList.toggle('open');
+  localStorage.folded = $('app').classList.toggle('folded') ? '1' : '';
   savePrefs();
 }
-$('menu').onclick = () => toggleList($('side'));
+document.querySelectorAll('.listbtn').forEach(b => b.onclick = toggleList);
+/* On wide screens a button in the sidebar folds it; the page header brings it back. */
+document.querySelector('.brand').append(btn('«', e => { e.preventDefault(); e.stopPropagation(); toggleList(); }, 'ghost fold'));
 document.addEventListener('click', e => {
-  if (!e.target.closest('aside, .listbtn, #chatmenu')) document.querySelectorAll('aside.open').forEach(a => a.classList.remove('open'));
+  if (!e.target.closest('#side, .listbtn, #chatmenu, #usermenu')) $('side').classList.remove('open');
 }, true);
 
 /* Search inside the open chat. */

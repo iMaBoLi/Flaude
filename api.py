@@ -79,7 +79,7 @@ def db_of(request):
 def _page():
     """index.html with a content hash on each asset, so an update is never read from an old cache."""
     page = (STATIC / "index.html").read_text(encoding="utf-8")
-    for name in ("app.js", "themes.js", "style.css", "extra.css", "studio.css"):
+    for name in ("app.js", "themes.js", "style.css"):
         version = hashlib.sha256((STATIC / name).read_bytes()).hexdigest()[:10]
         page = page.replace(f"/static/{name}", f"/static/{name}?v={version}")
     return page
@@ -211,7 +211,7 @@ async def state(request):
                           "html": render.markup(r["text"]), "meta": r.get("meta")} for r in agent.history(db, cid)]}
     return web.json_response({
         "chats": [{"id": c["id"], "title": c["title"], "account": c["account"], "busy": c["id"] in agent.LIVE,
-                   "has_task": bool(c["task_id"])}
+                   "created": c["created"], "has_task": bool(c["task_id"])}
                   for c in agent.chats(db)],
         "accounts": [{"name": name, "limited": a.get("blocked_until", 0) > time.time()}
                      for name, a in agent.accounts(db).items()],
