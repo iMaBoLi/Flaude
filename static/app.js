@@ -184,7 +184,7 @@ function drawLive(live) {
     live.todos.length ? todoList(live.todos) : null,
     timeline,
     live.text ? auto('div', 'partial', live.text) : null);
-  panel.open = localStorage.progress !== 'closed';
+  panel.open = localStorage.progress === 'open'; // one line until opened
   head.onclick = () => { localStorage.progress = panel.open ? 'closed' : 'open'; savePrefs(); };
   box.replaceChildren(panel);
   timeline.scrollTop = stick ? timeline.scrollHeight : top;
@@ -693,6 +693,11 @@ document.querySelector('.brand').append(btn('«', e => { e.preventDefault(); e.s
 document.addEventListener('click', e => {
   if (!e.target.closest('#side, .listbtn, #chatmenu, #usermenu')) $('side').classList.remove('open');
 }, true);
+
+/* The live log and banners take room from the messages: a reader at the end stays at the end. */
+let atEnd = true;
+$('log').addEventListener('scroll', () => atEnd = $('log').scrollHeight - $('log').scrollTop - $('log').clientHeight < 80);
+new ResizeObserver(() => { if (atEnd) $('log').scrollTop = $('log').scrollHeight; }).observe($('log'));
 
 /* Search inside the open chat. */
 document.querySelectorAll('.findbar').forEach(bar => {
