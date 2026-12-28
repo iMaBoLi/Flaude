@@ -510,12 +510,13 @@ async function loadAccounts(fresh) {
 /* ---------------- navigation and events ---------------- */
 
 function route() {
-  const page = ['#accounts', '#ais', '#panel'].includes(location.hash) ? location.hash.slice(1) : 'chat';
+  const page = ['#accounts', '#ais', '#panel', '#claude'].includes(location.hash) ? location.hash.slice(1) : 'chat';
   document.querySelectorAll('.page').forEach(p => p.hidden = p.id !== 'page-' + page);
   document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.page === page || (page === 'panel' && a.dataset.page === 'ais')));
   $('runopts').hidden = true;
   if ($('app').hidden) return;
   if (page === 'accounts') { loadAccounts(); }
+  if (page === 'claude') loadGateway();
 }
 /* ---------------- the signed-in user ---------------- */
 

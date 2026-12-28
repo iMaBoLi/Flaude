@@ -29,6 +29,7 @@
       <a href="#chat" data-page="chat" class="tab"><i aria-hidden="true">💬</i><span>Chat</span></a>
       <a href="#accounts" data-page="accounts" class="tab"><i aria-hidden="true">👥</i><span>Accounts</span></a>
       <a href="#ais" data-page="ais" class="tab freetab"><i aria-hidden="true">✨</i><span>Free AI</span></a>
+      <a href="#claude" data-page="claude" class="tab"><i aria-hidden="true">🧩</i><span>Claude Code</span></a>
     </div>
     <div class="brand"><img src="/static/logo.svg" alt="" width="34" height="34"><b>WebRailway</b></div>
     <div class="side end">
@@ -116,6 +117,30 @@
     </div>
   </section>
 
+  <section id="page-claude" class="page scroll" hidden>
+    <div class="wrap">
+      <div><h1>Claude Code</h1><p>Use this site as the provider of Claude Code, with your keys from the <a href="#panel">Free AI panel</a> and the no-key AIs.</p></div>
+      <div class="card">
+        <h2>1. Create a key</h2>
+        <form id="gwcreate" class="row"><input id="gwname" placeholder="Name, for example: My laptop" maxlength="60" dir="auto"><button class="primary">➕ New key</button></form>
+        <small class="muted">A key uses only your own AI keys on this site. It cannot sign in here or reach your Railway accounts. It is shown once.</small>
+        <div id="gwkeys" class="keys"></div>
+      </div>
+      <div class="card">
+        <h2>2. Add it to Claude Code</h2>
+        <div id="gwsetup"></div>
+      </div>
+      <div class="card">
+        <h2>3. Which AI answers</h2>
+        <div id="gwroutes"></div>
+      </div>
+      <div class="card">
+        <h2 class="row"><span class="grow">Recent requests</span><button id="gwrefresh" type="button">🔄 Refresh</button></h2>
+        <div id="gwlog" class="keys"></div>
+      </div>
+    </div>
+  </section>
+
   <section id="page-accounts" class="page scroll">
     <div class="wrap">
       <div class="acchead">
@@ -176,6 +201,7 @@
 <div id="note" hidden dir="auto"></div>
 <script src="/static/app.js"></script>
 <script src="/static/ai.js"></script>
+<script src="/static/gateway.js"></script>
 <script src="/static/themes.js"></script>
 </body>
 </html>

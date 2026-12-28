@@ -39,6 +39,8 @@ PUBLIC = ("/api/signin", "/api/signup", "/api/signout")
 
 @web.middleware
 async def guard(request, handler):
+    if request.path.startswith("/v1/"):
+        return await handler(request)  # the Claude Code API checks its own keys (gateway.py)
     if request.path.startswith("/api/"):
         # A custom header cannot be sent cross-site without a CORS preflight.
         if request.method != "GET" and request.headers.get("X-Requested-With") != "railway-web":
@@ -79,7 +81,7 @@ def db_of(request):
 def _page():
     """index.html with a content hash on each asset, so an update is never read from an old cache."""
     page = (STATIC / "index.html").read_text(encoding="utf-8")
-    for name in ("app.js", "ai.js", "themes.js", "style.css", "extra.css", "studio.css"):
+    for name in ("app.js", "ai.js", "gateway.js", "themes.js", "style.css", "extra.css", "studio.css"):
         version = hashlib.sha256((STATIC / name).read_bytes()).hexdigest()[:10]
         page = page.replace(f"/static/{name}", f"/static/{name}?v={version}")
     return page
