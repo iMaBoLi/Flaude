@@ -1,24 +1,52 @@
 # WebRailway
 
-Railway Agent chat in the browser.
+Chat with the Railway Agent in the browser, with your own Railway accounts.
 
 ## Features
 
+### Users
 - Sign up and sign in: every user has their own Railway accounts, chats, theme and settings.
-- Add a Railway account by pasting its account token.
-- Accounts dashboard: several accounts, remaining credits and agent usage, used in the order they were added, auto switch on limits.
-- At a limit the next account continues the unfinished work instead of starting it again.
-- Chats run in parallel, each on its own account; history and progress are handed over when the account changes.
-- Enter sends (on phones it adds a new line), Persian text is shown right to left, English interface.
-- Attach images (up to 4) and text files to a message.
+- Change password, browser notifications, export of chats.
+
+### Chat
+- Chats grouped by date, run in parallel; rename, delete, search and export.
+- Attach images (up to 4) and text files. Quote a message to reply to it.
 - Live activity while the agent works: steps, running tools, task list, timeline.
-- Model and reasoning effort picker, Max saver / Balanced / Full presets, handoff size levels.
-- Model, effort, history level and a saved text for new agents, kept separately for each chat.
+- Approvals, stop and check result.
+- Enter sends (on phones it adds a new line). Persian text is shown right to left.
 - Cost of every request, live while it runs and per chat.
-- Light and dark theme, accent colors, message color and text size.
-- Options that lower usage: shorter answers, fewer tools and checks, fresh sessions, a cost limit per request,
-  smaller images.
-- Approvals, stop, check result, reply quoting, rename, delete, search, export.
+
+### Railway accounts
+- Add an account by pasting its account token in the form on the accounts page.
+- Remaining credits and agent usage per account.
+- Accounts are used in the order they were added. At a limit, the next one continues the unfinished work.
+
+### Model and usage panel
+Saved separately for each chat.
+- Presets: Max saver, Balanced, Full power.
+- Model, reasoning effort and account.
+- Longest answer in words.
+- Answers: short, changed lines only, no repeating, no progress text, English.
+- Work: fewer tools, smallest change, ask first, stop after two failures, no checks, no deploy watching,
+  no extra agents.
+- Reading: only what is needed, short logs, no web search, no git history.
+- Attachments: shrink images, trim long text files.
+- History sent to a new agent session, fresh sessions, and a cost limit per request.
+- A standing instruction sent to every new agent.
+
+The answer and work options are instructions to the agent, so it follows them as well as it can.
+
+### Appearance
+- Light and dark theme, accent colors, message color, text size and animations.
+
+## Run locally
+
+```sh
+pip install -r requirements.txt
+python app.py
+```
+
+Then open http://localhost:8080. A `Dockerfile` is included.
 
 ## Variables
 
@@ -28,3 +56,5 @@ Railway Agent chat in the browser.
 | `PORT` | No | Default 8080 |
 
 Run one replica only.
+
+Use only accounts you are allowed to use: Railway's terms forbid extra accounts made to get around limits.
