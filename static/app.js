@@ -277,10 +277,11 @@ const base64 = blob => new Promise((resolve, reject) => {
 });
 
 async function readImage(file) {
-  if (file.size * 4 / 3 <= MAX_IMAGE_CHARS) return {name: file.name, type: file.type, data: await base64(file)};
+  const small = !!prefs?.small_images;
+  if (!small && file.size * 4 / 3 <= MAX_IMAGE_CHARS) return {name: file.name, type: file.type, data: await base64(file)};
   const bitmap = await createImageBitmap(file); // too large: scale down and save as JPEG
   const canvas = document.createElement('canvas');
-  for (let side = 2000; side > 300; side *= 0.8) {
+  for (let side = small ? 800 : 2000; side > 300; side *= 0.8) {
     const scale = Math.min(1, side / Math.max(bitmap.width, bitmap.height));
     canvas.width = Math.round(bitmap.width * scale);
     canvas.height = Math.round(bitmap.height * scale);
@@ -418,7 +419,9 @@ function drawSettings() {
   $('handoff').value = prefs.handoff;
   const box = $('usernote');
   noteState();
-  $('concise').checked = prefs.concise;
+  for (const [key] of SAVERS) $(key).checked = !!prefs[key];
+  $('fresh').value = prefs.fresh || 0;
+  $('cap').value = prefs.cap || 0;
   $('saverhint').textContent = offer?.error || 'Changing the model in a running chat starts a new agent session.';
   const preset = prefs.handoff === 'minimal' && prefs.concise ? 'saver'
     : prefs.handoff === 'balanced' && !prefs.concise && !prefs.effort ? 'balanced'
@@ -426,6 +429,21 @@ function drawSettings() {
   document.querySelectorAll('[data-preset]').forEach(b => b.classList.toggle('on', b.dataset.preset === preset));
   $('savertoggle').lastElementChild.textContent = {saver: 'Saver', balanced: 'Balanced', full: 'Full'}[preset] || 'Custom';
 }
+/* The switches that lower usage. The first one is already in the page. */
+const SAVERS = [['concise', 'Short, focused answers'],
+  ['brief_code', 'Only changed lines of code', 'No long explanations'],
+  ['no_tools', 'Answer without tools when possible', 'Best for questions'],
+  ['no_checks', 'Skip builds, tests and screenshots', 'Changes are not verified'],
+  ['focused', 'Read only what is needed', 'No re-reading of files'],
+  ['no_narration', 'No plan or progress text'],
+  ['no_subagents', 'No extra agents'],
+  ['small_images', 'Shrink attached images', 'Applies to images added from now on']];
+$('savers').append(...SAVERS.slice(1).map(([key, label, hint]) => {
+  const input = el('input', 'switch');
+  input.type = 'checkbox';
+  input.id = key;
+  return el('label', 'toggle', el('span', '', label, hint ? el('small', '', hint) : null), input);
+}));
 /* The text that goes to every new agent. */
 function noteState() {
   const box = $('usernote'), dirty = box.value.trim() !== (box.dataset.saved || '');
@@ -450,9 +468,10 @@ function setPrefs(change) {
 /* Presets leave the model alone: Railway does not say what each one costs. */
 function usePreset(name) {
   const levels = efforts().filter(e => e !== 'none');
-  setPrefs({saver: {handoff: 'minimal', concise: true, effort: levels[0] || ''},
-    balanced: {handoff: 'balanced', concise: false, effort: ''},
-    full: {handoff: 'full', concise: false, effort: levels[levels.length - 1] || ''}}[name]);
+  const all = on => Object.fromEntries(SAVERS.map(([key]) => [key, on]));
+  setPrefs({saver: {...all(true), handoff: 'minimal', fresh: 6, effort: levels[0] || ''},
+    balanced: {...all(false), handoff: 'balanced', fresh: 0, effort: ''},
+    full: {...all(false), handoff: 'full', fresh: 0, effort: levels[levels.length - 1] || ''}}[name]);
 }
 
 /* ---------------- accounts ---------------- */
@@ -732,7 +751,8 @@ $('effort').onchange = () => setPrefs({effort: $('effort').value});
 $('handoff').onchange = () => setPrefs({handoff: $('handoff').value});
 $('usernote').oninput = noteState;
 $('savenote').onclick = saveNote;
-$('concise').onchange = () => setPrefs({concise: $('concise').checked});
+for (const [key] of SAVERS) $(key).onchange = () => setPrefs({[key]: $(key).checked});
+for (const key of ['fresh', 'cap']) $(key).onchange = () => setPrefs({[key]: Number($(key).value)});
 document.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => usePreset(b.dataset.preset));
 $('savertoggle').onclick = () => $('runopts').hidden = !$('runopts').hidden;
 $('runopts').querySelector('[data-close]').onclick = () => $('runopts').hidden = true;

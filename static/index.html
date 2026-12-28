@@ -111,6 +111,21 @@
       <option value="prompt">Only my saved text</option>
     </select></label>
     <div id="savers"><label class="toggle">Short, focused answers<input id="concise" type="checkbox" class="switch"></label></div>
+    <label class="field">Fresh agent session<select id="fresh">
+      <option value="0">Never (keep one session)</option>
+      <option value="3">Every 3 messages</option>
+      <option value="6">Every 6 messages</option>
+      <option value="10">Every 10 messages</option>
+    </select></label>
+    <label class="field">Stop a request when it passes<select id="cap">
+      <option value="0">No limit</option>
+      <option value="10">$0.10</option>
+      <option value="25">$0.25</option>
+      <option value="50">$0.50</option>
+      <option value="100">$1.00</option>
+      <option value="300">$3.00</option>
+    </select></label>
+    <small class="muted">The cost limit is checked about every 15 seconds, and not while another chat uses the same account.</small>
     <small id="saverhint" class="muted"></small>
   </div>
   <div class="group">

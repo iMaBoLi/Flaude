@@ -23,9 +23,20 @@ FINISHED = ("COMPLETED", "FAILED", "CANCELLED")
 HANDOFF_ENTRIES = 28  # the API takes up to 32 context entries; the rest: quoted reply, checkpoint, saved text
 # How much saved history a new agent session receives, in characters.
 HANDOFF_LEVELS = {"full": 16000, "balanced": 6000, "minimal": 2500, "none": 0, "prompt": 0}
-DEFAULTS = {"model": "", "effort": "", "handoff": "balanced", "concise": False, "note": ""}
-CONCISE = ("\n\n(Keep the cost low: answer briefly, read only what is needed and do only what this "
-           "request asks.)")
+# One short instruction per switch that is on; they are added to the request.
+SAVERS = {
+    "concise": "answer briefly and do only what this request asks",
+    "brief_code": "when code is needed, show only the changed lines, without long explanations",
+    "no_tools": "answer from what you already know; use tools only if the request cannot be done without them",
+    "no_checks": "do not run builds, tests or screenshots unless asked",
+    "focused": "search first and read only the lines you need; never re-read a file",
+    "no_narration": "no plan, task list, progress messages or closing summary",
+    "no_subagents": "do not start other agents or automations",
+}
+FRESH_CHOICES = (0, 3, 6, 10)  # messages per agent session; 0 keeps one session
+CAP_CHOICES = (0, 10, 25, 50, 100, 300)  # cents per request; 0 has no cap
+DEFAULTS = {"model": "", "effort": "", "handoff": "balanced", "note": "", "small_images": False,
+            "fresh": 0, "cap": 0, **dict.fromkeys(SAVERS, False)}
 COST_ROWS = 300  # measured requests kept for the Accounts page
 HANDOFF_ENTRY_CHARS = 2000
 NOTE_CHARS = 2 * HANDOFF_ENTRY_CHARS  # the text the user saved for every new agent
@@ -209,8 +220,12 @@ def save_settings(db, data, cid=None):
                 found[key] = data[key][:100]
         if data.get("handoff") in HANDOFF_LEVELS:
             found["handoff"] = data["handoff"]
-        if isinstance(data.get("concise"), bool):
-            found["concise"] = data["concise"]
+        for key in (*SAVERS, "small_images"):
+            if isinstance(data.get(key), bool):
+                found[key] = data[key]
+        for key, choices in (("fresh", FRESH_CHOICES), ("cap", CAP_CHOICES)):
+            if data.get(key) in choices:
+                found[key] = data[key]
         if isinstance(data.get("note"), str):
             found["note"] = data["note"].strip()[:NOTE_CHARS]
         if chat_of(db, cid):
@@ -539,13 +554,21 @@ async def _dispatch(account, db, cid, prompt, quoted, images=()):
         else:
             prompt = prompt[len(RESUME):]
     context_rows = [] if only_note else _handoff(db, cid, resume=resume)
+    chat = chat_of(db, cid)
+    # A long session sends its whole past again with every message.
+    if (prefs["fresh"] and chat["session_id"] and not chat.get("asked")
+            and chat.get("turns", 0) >= prefs["fresh"]):
+        add_log(db, cid, "system", "Starting a fresh agent session to keep usage low.")
+        set_chat(db, cid, session_id=None)
+    rules = "; ".join(text for key, text in SAVERS.items() if prefs.get(key))
+    suffix = f"\n\n(Keep the cost low: {rules}.)" if rules else ""
     for retry in (True, False):
         choice = await _choose_model(db, cid, account, prefs)
         chat = chat_of(db, cid)
         try:
             agent_id = chat["agent_id"] or await _find_agent(token, chat["env_id"])
             data = {"projectId": chat["project_id"], "environmentId": chat["env_id"],
-                    "prompt": prompt + (CONCISE if prefs.get("concise") else ""), "interactive": True,
+                    "prompt": prompt + suffix, "interactive": True,
                     **choice}
             if images:
                 data["images"] = list(images)
@@ -584,7 +607,8 @@ async def _dispatch(account, db, cid, prompt, quoted, images=()):
             if open_run and open_run["account"] == name and open_run["start"] is not None:
                 start = open_run["start"]  # the agent had asked a question; count that part too
             set_chat(db, cid, agent_id=handle["cloudAgentId"], session_id=handle["sessionId"],
-                     task_id=handle["taskId"], pending=[], model=running, run={
+                     task_id=handle["taskId"], pending=[], model=running,
+                     turns=chat.get("turns", 0) + 1 if chat["session_id"] else 1, run={
                          "task_id": handle["taskId"], "account": name, "start": start, "shared": shared,
                          "started": int(time.time()), "effort": choice.get("reasoningEffort", ""),
                          "model": await _model_name(account, chat, running)})
@@ -634,6 +658,17 @@ async def follow(db, token, cid, task_id, answered=()):
                 now = await agent_cents(token)
                 if now is not None and now > run["start"]:
                     LIVE[cid]["cents"] = now - run["start"]
+                    cap = settings(db, cid)["cap"]
+                    # The counter is per account, so it says nothing while another chat shares it.
+                    if (cap and now - run["start"] >= cap and not run.get("capped")
+                            and not (run["shared"] or _others_running(db, cid, run["account"]))):
+                        try:
+                            await gql(token, CANCEL, {"taskId": task_id})
+                        except (aiohttp.ClientError, asyncio.TimeoutError, RailwayError) as exc:
+                            _event(cid, "Could not stop at the cost cap: " + why(exc), "warn")
+                        else:
+                            set_chat(db, cid, run={**run, "capped": True})
+                            add_log(db, cid, "system", f"Stopping: this request passed ${cap / 100:.2f}.")
         await asyncio.sleep(POLL_SECONDS)
 
     if task["status"] == "AWAITING_INPUT":
