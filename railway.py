@@ -46,7 +46,7 @@ def why(exc):
 async def gql(token, query, variables=None):
     if token.startswith("oauth:"):
         raise RailwayError("Automatic sign-in was removed. Add this account again with its token.")
-    headers = {"Authorization": f"Bearer {token}", "User-Agent": "WebRailway"}
+    headers = {"Authorization": f"Bearer {token}", "User-Agent": "Flaude"}
     async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=60), headers=headers) as session:
         async with session.post(API, json={"query": query, "variables": variables or {}}) as response:
             try:

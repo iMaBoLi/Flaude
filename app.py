@@ -1,4 +1,4 @@
-"""WebRailway: Railway Agent chat in the browser. Run one replica."""
+"""Flaude: Railway Agent chat in the browser. Run one replica."""
 import asyncio
 import logging
 import os

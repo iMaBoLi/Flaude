@@ -1,6 +1,6 @@
-# WebRailway
+# Flaude
 
-Chat with the Railway Agent in the browser, with your own Railway accounts.
+Flaude: chat with the Railway Agent in the browser, with your own Railway accounts.
 
 ## Features
 

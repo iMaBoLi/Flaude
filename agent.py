@@ -14,7 +14,7 @@ import aiohttp
 from railway import (RailwayError, agent_cents, cached_usage, environments, gql, models, projects,
                      usage, why)
 
-log = logging.getLogger("webrailway")
+log = logging.getLogger("flaude")
 
 AGENT_NAME = "railway-agent"  # the agent `railway agent` shares per environment
 POLL_SECONDS = 3
@@ -51,7 +51,8 @@ COST_ROWS = 300  # measured requests kept for the Accounts page
 HANDOFF_ENTRY_CHARS = 2000
 NOTE_CHARS = 2 * HANDOFF_ENTRY_CHARS  # the text the user saved for every new agent
 NOTE_INTRO = "The user's standing instruction, to be followed in all of this work:\n"
-PROJECT_NAME = "WebRailway Agent"
+PROJECT_NAME = "Flaude Agent"
+OLD_PROJECT_NAME = "WebRailway Agent"  # projects made before the rename
 COOLDOWN = 6 * 3600
 SHORT_COOLDOWN = 10 * 60
 LIMIT_ERROR = re.compile(
@@ -59,7 +60,7 @@ LIMIT_ERROR = re.compile(
     r"|credit|quota|insufficient|payment required|billing|trial (has )?(ended|expired)|HTTP 429"
     r"|too many requests|HTTP 402", re.I)
 AUTH_ERROR = re.compile(r"not authorized|unauthorized|HTTP 401", re.I)
-WHO = {"user": "You", "agent": "Railway Agent", "system": "System"}
+WHO = {"user": "You", "agent": "Flaude", "system": "System"}
 RESUME = ("Continue the unfinished request below. Another agent was stopped by a usage limit partway "
           "through it; the history and its progress are in the context. Do not start over: check what is "
           "already done (including pushed branches, pull requests and deployments) and do only what "
@@ -405,7 +406,7 @@ async def ensure_project(db, name, verify=False):
         found = await projects(account["token"])
         if any(env["id"] == account.get("env_id") for p in found for env in p["envs"]):
             return account
-        project = next((p for p in found if p["name"] == PROJECT_NAME), None)
+        project = next((p for p in found if p["name"] in (PROJECT_NAME, OLD_PROJECT_NAME)), None)
         if not project and len(found) == 1:
             project = found[0]
         if not project:

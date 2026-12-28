@@ -14,7 +14,7 @@ import render
 import users
 from railway import RailwayError, gql, why
 
-log = logging.getLogger("webrailway")
+log = logging.getLogger("flaude")
 STATIC = Path(__file__).with_name("static")
 COOKIE = "rw_session"
 NAME_RULE = r"[A-Za-z][A-Za-z0-9_-]{0,31}"  # names made from the email
@@ -366,7 +366,7 @@ async def export(request):
                       f"({time.strftime('%Y-%m-%d %H:%M', time.gmtime(r['ts']))} UTC)\n\n{r['text']}"
                       for r in rows]
         return _download("conversation.md", "\n\n".join(parts) + "\n", "text/markdown")
-    return _download(f"railway-chat-{int(time.time())}.html", render.page("WebRailway", pairs), "text/html")
+    return _download(f"flaude-chat-{int(time.time())}.html", render.page("Flaude", pairs), "text/html")
 
 
 # ---------------------------------------------------------------- models and cost

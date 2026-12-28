@@ -113,8 +113,8 @@ const chatButton = (c, detail) => chatRow(c.title || 'New chat', detail, c.id ==
 
 function message(m) {
   const role = ['user', 'agent'].includes(m.role) ? m.role : 'system';
-  const name = {user: 'You', agent: 'Railway Agent', system: 'System'}[role];
-  const head = el('div', 'who', role === 'agent' ? el('span', 'avatar', 'R') : null,
+  const name = {user: 'You', agent: 'Flaude', system: 'System'}[role];
+  const head = el('div', 'who', role === 'agent' ? Object.assign(el('img', 'botlogo'), {src: '/static/logo.svg', alt: ''}) : null,
     role === 'agent' ? el('b', '', name) : name, ' · ' + new Date(m.ts * 1000).toLocaleString());
   const meta = m.meta && el('div', 'meta', ...[
     el('span', 'cost', m.meta.cents ? '💰 ' + (m.meta.shared ? '≈ ' : '') + cost(m.meta.cents) : '💰 cost not reported'),
@@ -240,7 +240,7 @@ function draw() {
     });
     shown = {chat, count: messages.length};
     if (messages.length) $('log').replaceChildren(...nodes);
-    else $('log').replaceChildren(el('div', 'empty', el('h2', '', 'What should the agent do?'),
+    else $('log').replaceChildren(el('div', 'empty', Object.assign(el('img', 'emptylogo'), {src: '/static/logo.svg', alt: ''}), el('h2', '', 'What should Flaude do?'),
       el('p', '', state.accounts.length ? 'Ask about your deployments, logs or code. Persian and English both work.'
         : 'Start by adding a Railway account on the Accounts page.')));
     $('log').scrollTop = $('log').scrollHeight;
@@ -259,7 +259,7 @@ function draw() {
   const finished = [...wasBusy].some(id => !busy.has(id));
   wasBusy = busy;
   if (finished && document.hidden && window.Notification && Notification.permission === 'granted')
-    new Notification('The Railway Agent answered');
+    new Notification('Flaude answered');
 }
 
 async function refresh() {

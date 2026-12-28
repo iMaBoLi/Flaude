@@ -92,7 +92,7 @@ document.querySelectorAll('pre').forEach(p=>{const b=document.createElement('but
 b.onclick=()=>navigator.clipboard.writeText(p.querySelector('code').textContent).then(()=>b.textContent='Copied');p.appendChild(b)});
 """
 
-_WHO = {"user": "You", "agent": "Railway Agent", "system": "System"}
+_WHO = {"user": "You", "agent": "Flaude", "system": "System"}
 
 
 def page(name, conversations):
@@ -113,8 +113,8 @@ def page(name, conversations):
     return ('<!doctype html><html data-theme="dark"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>Railway Chat · {html.escape(name)}</title><style>{PAGE_STYLE}</style></head><body><main>'
-            f'<header><h1>Railway Agent</h1><p>Account: {html.escape(name)} · '
+            f'<header><h1>Flaude</h1><p>Account: {html.escape(name)} · '
             f'{len(conversations)} conversations · {total} messages</p></header>'
             '<div class="bar"><input id="search" type="search" placeholder="Search messages…" dir="auto">'
             f'<button id="theme" type="button">Theme</button></div>{nav}{"".join(body)}'
-            f'<footer>Exported by WebRailway</footer></main><script>{PAGE_SCRIPT}</script></body></html>')
+            f'<footer>Exported by Flaude</footer></main><script>{PAGE_SCRIPT}</script></body></html>')
