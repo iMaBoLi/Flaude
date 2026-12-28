@@ -74,30 +74,34 @@
 
     <section id="page-accounts" class="page" hidden>
       <header class="topbar">
-        <a href="#chat" class="pill backchat">← Back to chat</a>
-        <div class="grow heading"><b>Railway accounts</b><small class="muted">Used in the order you add them</small></div>
-        <button id="refreshusage" type="button" class="pill">↻ Refresh</button>
+        <a href="#chat" class="pill backchat" title="Back to chat">←<span> Chat</span></a>
+        <div class="grow heading"><b>Railway accounts</b><small class="muted">Number 1 is used first</small></div>
+        <button id="refreshusage" type="button" class="actbtn" title="Read usage again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.300-5.600M20 3v5h-5"/></svg><span>Refresh</span></button>
       </header>
       <div class="scroll">
         <div class="wrap">
-          <div id="totals" class="summary"></div>
-          <form id="add" class="card addcard">
-            <div class="addhead"><span class="avatar">＋</span><div><b>Add a Railway account</b><small class="muted block">Three steps, under a minute</small></div></div>
-            <ol class="steps"><li>Open <a href="https://railway.com/account/tokens" target="_blank" rel="noopener">railway.com/account/tokens ↗</a></li><li>Create a token with no workspace selected</li><li>Paste it below</li></ol>
+          <form id="add" class="addpanel">
+            <label for="token">Add a Railway account</label>
             <div class="tokenfield">
-              <input id="token" type="text" class="secret" placeholder="Paste the account token" aria-label="Account token" autocomplete="off" autocapitalize="none" spellcheck="false" required>
-              <button id="showtoken" type="button" title="Show or hide">👁</button>
-              <button id="pastetoken" type="button">Paste</button>
+              <div class="tokenbox">
+                <input id="token" type="text" class="secret" placeholder="Paste the account token" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+                <button id="showtoken" type="button" title="Show or hide the token" aria-label="Show or hide the token"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.500-7 10-7 10 7 10 7-3.500 7-10 7S2 12 2 12M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6"/></svg></button>
+                <button id="pastetoken" type="button">Paste</button>
+              </div>
               <button id="addgo" class="primary">Add</button>
             </div>
+            <small class="muted">Create a token with no workspace selected at <a href="https://railway.com/account/tokens" target="_blank" rel="noopener">railway.com/account/tokens ↗</a></small>
             <small id="adderror" class="bad" role="alert" hidden></small>
           </form>
+          <div id="totals" class="summary"></div>
           <div class="accbar">
+            <div class="filters" role="group" aria-label="Filter">
+              <button type="button" data-filter="all" class="on">All</button><button type="button" data-filter="ready">Ready</button><button type="button" data-filter="running">Running</button><button type="button" data-filter="limited">At limit</button>
+            </div>
             <input id="accfind" type="search" placeholder="Search accounts…" dir="auto">
-            <select id="accfilter" aria-label="Filter"><option value="all">All accounts</option><option value="ready">Ready</option><option value="running">Running</option><option value="limited">At limit</option></select>
             <select id="accsort" aria-label="Sort"><option value="order">Priority order</option><option value="name">Name</option><option value="used">Last used</option><option value="requests">Most requests</option></select>
           </div>
-          <div id="accounts" class="grid"></div>
+          <div id="accounts" class="acclist"></div>
           <small class="muted">Use only accounts you are allowed to use: Railway's terms forbid extra accounts made to get around limits.</small>
         </div>
       </div>

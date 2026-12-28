@@ -544,16 +544,28 @@ async function changeAccount(name, fields) {
 }
 const credit = w => w.billing?.remainingUsageCreditBalance;
 
+const ICONS = {
+  up: 'M12 19V5M6 11l6-6 6 6', down: 'M12 5v14M6 13l6 6 6-6',
+  rename: 'M4 20h4L19 9l-4-4L4 16zM13.500 6.500l4 4', note: 'M6 3h9l4 4v14H6zM9 12h7M9 16h5',
+  copy: 'M9 9h11v11H9zM5 15H4V4h11v1', retry: 'M20 12a8 8 0 1 1-2.300-5.600M20 3v5h-5',
+  remove: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13'};
+function action(name, label, run, cls) {
+  const node = btn('', run, 'actbtn ' + (cls || ''));
+  node.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[name]}"/></svg>`;
+  node.append(el('span', '', label));
+  node.title = label;
+  return node;
+}
+
 function accountCard(a, index, count) {
-  const state_ = accState(a);
+  const status = accState(a);
   const toggle = el('input', 'switch');
   toggle.type = 'checkbox';
   toggle.checked = a.auto;
   toggle.onchange = () => changeAccount(a.name, {auto: toggle.checked});
-  const fact = (value, label) => el('div', '', el('b', '', value), el('small', 'muted', label));
-  const move = (step, text, title) => {
-    const node = btn(text, () => changeAccount(a.name, {move: step}));
-    node.title = title;
+  const move = (step, name, label) => {
+    const node = action(name, label, () => changeAccount(a.name, {move: step}), 'icononly');
+    node.setAttribute('aria-label', label);
     node.disabled = step < 0 ? index === 0 : index === count - 1;
     return node;
   };
@@ -562,51 +574,60 @@ function accountCard(a, index, count) {
     if (value !== null) changeAccount(a.name, {[key]: value});
   };
   const credits = a.workspaces.map(credit).filter(v => typeof v === 'number');
-  return el('div', 'card account ' + state_,
-    el('div', 'acctop', el('span', 'avatar', (a.label || a.name)[0].toUpperCase()),
-      el('div', 'grow', auto('h2', '', a.label || a.full_name || a.name), el('div', 'muted ltr', a.email || '')),
-      el('span', 'status', {limited: 'At limit', running: a.running + ' running', ready: 'Ready'}[state_])),
-    accData.next === a.name ? el('span', 'nextbadge', '★ Next for new chats') : null,
-    a.note ? auto('div', 'accnote', a.note) : null,
-    ...a.workspaces.map(usageBlock),
-    el('div', 'facts', fact(credits.length ? money(credits.reduce((n, v) => n + v, 0)) : '—', 'credits left'),
-      fact(a.chats, 'chats'), fact(a.requests, 'requests')),
-    el('small', 'muted', 'Added: ' + day(a.added && a.added * 1000) + ' · Last used: ' + moment(a.last_used)),
-    a.error ? el('div', 'alert', a.error) : null,
-    limitedNow(a) ? el('div', 'alert', 'Paused until ' + moment(a.blocked_until) + ': ' + a.last_error)
-      : a.last_error ? el('div', 'alert', a.last_error) : null,
-    el('div', 'accfoot', el('label', 'check grow', toggle, 'Auto switch'),
-      move(-1, '↑', 'Higher priority'), move(1, '↓', 'Lower priority'),
-      btn('✏️ Name', () => edit('label', 'Display name')), btn('📝 Note', () => edit('note', 'Note')),
-      btn('📋 Email', () => navigator.clipboard.writeText(a.email || '').then(() => note('Copied.'))),
-      limitedNow(a) ? btn('↻ Try again', () => changeAccount(a.name, {unblock: true})) : null,
-      btn('🗑️ Remove', async () => await sure('Remove account ' + a.name + '?') && changeAccount(a.name, {delete: true}), 'danger')));
+  const fact = (label, value) => el('span', '', el('small', '', label), el('b', '', value));
+  const problem = limitedNow(a) ? 'Paused until ' + moment(a.blocked_until) + ': ' + a.last_error : a.last_error;
+  const card = el('article', 'account ' + status,
+    el('div', 'rank', move(-1, 'up', 'Higher priority'), el('b', '', String(index + 1)), move(1, 'down', 'Lower priority')),
+    el('div', 'accbody',
+      el('div', 'acctop', el('span', 'avatar', (a.label || a.name)[0].toUpperCase()),
+        el('div', 'grow', auto('h2', '', a.label || a.full_name || a.name), el('div', 'muted ltr', a.email || '')),
+        el('div', 'balance', el('b', '', credits.length ? money(credits.reduce((n, v) => n + v, 0)) : '—'), el('small', '', 'credits left'))),
+      el('div', 'badges', el('span', 'status', {limited: 'At limit', running: a.running + ' running', ready: 'Ready'}[status]),
+        accData.next === a.name ? el('span', 'nextbadge', 'Next for new chats') : null),
+      a.note ? auto('div', 'accnote', a.note) : null,
+      ...a.workspaces.map(usageBlock),
+      a.error ? el('div', 'alert', a.error) : null,
+      problem ? el('div', 'alert', problem) : null,
+      el('div', 'facts', fact('Chats', a.chats), fact('Requests', a.requests),
+        fact('Added', day(a.added && a.added * 1000)), fact('Last used', moment(a.last_used))),
+      el('label', 'autorow', el('span', 'grow', 'Auto switch'), toggle),
+      el('div', 'actions',
+        action('rename', 'Rename', () => edit('label', 'Display name')),
+        action('note', 'Note', () => edit('note', 'Note')),
+        action('copy', 'Copy email', () => navigator.clipboard.writeText(a.email || '').then(() => note('Copied.'))),
+        limitedNow(a) ? action('retry', 'Try again', () => changeAccount(a.name, {unblock: true})) : null,
+        action('remove', 'Remove', async () => await sure('Remove account ' + a.name + '?') && changeAccount(a.name, {delete: true}), 'remove'))));
+  return card;
 }
 
+let accFilter = 'all';
 function drawAccounts() {
   if (!accData) return;
   const rows = accData.accounts;
   const spaces = rows.flatMap(a => a.workspaces);
   const stats = (label, value) => el('div', 'tile', el('span', '', label), el('b', '', value));
   $('totals').replaceChildren(...rows.length ? [
-    stats('Accounts', rows.length),
     stats('Ready', rows.filter(a => accState(a) !== 'limited').length + ' / ' + rows.length),
     stats('Credits left', money(spaces.reduce((n, w) => n + (credit(w) || 0), 0))),
-    stats('Agent usage', money(spaces.reduce((n, w) => n + (w.agent?.totalUsedCents || 0), 0) / 100)),
-    stats('Next for new chats', accData.next || 'None')] : []);
-  const q = $('accfind').value.trim().toLowerCase(), filter = $('accfilter').value;
+    stats('Agent usage', money(spaces.reduce((n, w) => n + (w.agent?.totalUsedCents || 0), 0) / 100))] : []);
+  const q = $('accfind').value.trim().toLowerCase();
   const by = {name: (a, b) => a.name.localeCompare(b.name), used: (a, b) => (b.last_used || 0) - (a.last_used || 0),
     requests: (a, b) => b.requests - a.requests}[$('accsort').value];
-  const shownRows = rows.filter(a => (filter === 'all' || accState(a) === filter)
+  const shownRows = rows.filter(a => (accFilter === 'all' || accState(a) === accFilter)
     && [a.name, a.label, a.email, a.full_name, a.note].join(' ').toLowerCase().includes(q));
   if (by) shownRows.sort(by);
   $('accounts').replaceChildren(...shownRows.map(a => accountCard(a, rows.indexOf(a), rows.length)));
-  if (!shownRows.length) $('accounts').replaceChildren(el('div', 'noaccounts', el('span', '', '🚀'),
+  if (!shownRows.length) $('accounts').replaceChildren(el('div', 'noaccounts',
     el('b', '', rows.length ? 'Nothing matches' : 'No accounts yet'),
     el('p', 'muted', rows.length ? 'Change the search or filter.' : 'Paste an account token above to start chatting.')));
 }
 $('accfind').oninput = drawAccounts;
-$('accfilter').onchange = $('accsort').onchange = drawAccounts;
+$('accsort').onchange = drawAccounts;
+document.querySelectorAll('[data-filter]').forEach(b => b.onclick = () => {
+  accFilter = b.dataset.filter;
+  document.querySelectorAll('[data-filter]').forEach(o => o.classList.toggle('on', o === b));
+  drawAccounts();
+});
 $('showtoken').onclick = () => $('token').classList.toggle('secret');
 $('pastetoken').onclick = async () => {
   try { $('token').value = (await navigator.clipboard.readText()).trim(); }
