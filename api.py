@@ -413,6 +413,7 @@ async def accounts_list(request):
     async def one(name, account):
         row = {"name": name, "email": account.get("email"), "project": account.get("project"),
                "env": account.get("env"), "auto": account.get("auto", True),
+               "label": account.get("label", ""), "note": account.get("note", ""),
                "blocked_until": account.get("blocked_until", 0), "last_error": account.get("last_error", ""),
                "full_name": account.get("full_name"), "added": account.get("added"),
                "last_used": account.get("last_used"), "requests": account.get("requests", 0),
@@ -473,6 +474,15 @@ async def change_account(request):
         del rows[name]
         db.set("RAILWAY_ACCOUNTS", rows)
         return done(f"Removed {name}. Its chat history is kept.")
+    for key, size in (("label", 40), ("note", 300)):
+        if key in data:
+            rows[name][key] = str(data[key]).strip()[:size]
+    if data.get("move") in (-1, 1):  # the order is the priority of use
+        names = list(rows)
+        at = names.index(name)
+        to = min(max(at + data["move"], 0), len(names) - 1)
+        names[at], names[to] = names[to], names[at]
+        rows = {n: rows[n] for n in names}
     if "auto" in data:
         rows[name]["auto"] = data["auto"] is True
     if data.get("unblock") is True:

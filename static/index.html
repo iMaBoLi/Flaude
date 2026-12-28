@@ -74,16 +74,23 @@
       </header>
       <div class="scroll">
         <div class="wrap">
-          <form id="add" class="card">
-            <b>Add a Railway account</b>
+          <div id="totals" class="summary"></div>
+          <form id="add" class="card addcard">
+            <div class="addhead"><span class="avatar">＋</span><div><b>Add a Railway account</b><small class="muted block">Three steps, under a minute</small></div></div>
+            <ol class="steps"><li>Open <a href="https://railway.com/account/tokens" target="_blank" rel="noopener">railway.com/account/tokens ↗</a></li><li>Create a token with no workspace selected</li><li>Paste it below</li></ol>
             <div class="tokenfield">
               <input id="token" type="text" class="secret" placeholder="Paste the account token" aria-label="Account token" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+              <button id="showtoken" type="button" title="Show or hide">👁</button>
+              <button id="pastetoken" type="button">Paste</button>
               <button id="addgo" class="primary">Add</button>
             </div>
-            <small class="muted">Create it at <a href="https://railway.com/account/tokens" target="_blank" rel="noopener">railway.com/account/tokens ↗</a> with no workspace selected.</small>
             <small id="adderror" class="bad" role="alert" hidden></small>
           </form>
-          <div id="totals" class="summary"></div>
+          <div class="accbar">
+            <input id="accfind" type="search" placeholder="Search accounts…" dir="auto">
+            <select id="accfilter" aria-label="Filter"><option value="all">All accounts</option><option value="ready">Ready</option><option value="running">Running</option><option value="limited">At limit</option></select>
+            <select id="accsort" aria-label="Sort"><option value="order">Priority order</option><option value="name">Name</option><option value="used">Last used</option><option value="requests">Most requests</option></select>
+          </div>
           <div id="accounts" class="grid"></div>
           <small class="muted">Use only accounts you are allowed to use: Railway's terms forbid extra accounts made to get around limits.</small>
         </div>

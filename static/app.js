@@ -517,45 +517,89 @@ function usageBlock(w) {
     el('small', 'muted', (limit != null ? money(Math.max(0, limit - used)) + ' left · ' : '') + 'resets ' + day(a.billingPeriodEnd)));
 }
 
+let accData = null;
 async function loadAccounts(fresh) {
   if (!$('accounts').children.length) $('accounts').replaceChildren(el('p', 'muted', 'Loading usage…'));
   const data = await call('accounts' + (fresh ? '?fresh=1' : ''));
   if (!data) return;
-  const change = async (name, fields) => { if (await call('account', {name, ...fields})) { loadAccounts(); refresh(); } };
-  const rows = data.accounts;
+  accData = data;
+  drawAccounts();
+}
+const limitedNow = a => a.blocked_until * 1000 > Date.now();
+const accState = a => limitedNow(a) || a.exhausted ? 'limited' : a.running ? 'running' : 'ready';
+async function changeAccount(name, fields) {
+  if (await call('account', {name, ...fields})) { loadAccounts(); refresh(); }
+}
+const credit = w => w.billing?.remainingUsageCreditBalance;
+
+function accountCard(a, index, count) {
+  const state_ = accState(a);
+  const toggle = el('input', 'switch');
+  toggle.type = 'checkbox';
+  toggle.checked = a.auto;
+  toggle.onchange = () => changeAccount(a.name, {auto: toggle.checked});
+  const fact = (value, label) => el('div', '', el('b', '', value), el('small', 'muted', label));
+  const move = (step, text, title) => {
+    const node = btn(text, () => changeAccount(a.name, {move: step}));
+    node.title = title;
+    node.disabled = step < 0 ? index === 0 : index === count - 1;
+    return node;
+  };
+  const edit = async (key, title) => {
+    const value = prompt(title, a[key]);
+    if (value !== null) changeAccount(a.name, {[key]: value});
+  };
+  const credits = a.workspaces.map(credit).filter(v => typeof v === 'number');
+  return el('div', 'card account ' + state_,
+    el('div', 'acctop', el('span', 'avatar', (a.label || a.name)[0].toUpperCase()),
+      el('div', 'grow', auto('h2', '', a.label || a.full_name || a.name), el('div', 'muted ltr', a.email || '')),
+      el('span', 'status', {limited: 'At limit', running: a.running + ' running', ready: 'Ready'}[state_])),
+    accData.next === a.name ? el('span', 'nextbadge', '★ Next for new chats') : null,
+    a.note ? auto('div', 'accnote', a.note) : null,
+    ...a.workspaces.map(usageBlock),
+    el('div', 'facts', fact(credits.length ? money(credits.reduce((n, v) => n + v, 0)) : '—', 'credits left'),
+      fact(a.chats, 'chats'), fact(a.requests, 'requests')),
+    el('small', 'muted', 'Added: ' + day(a.added && a.added * 1000) + ' · Last used: ' + moment(a.last_used)),
+    a.error ? el('div', 'alert', a.error) : null,
+    limitedNow(a) ? el('div', 'alert', 'Paused until ' + moment(a.blocked_until) + ': ' + a.last_error)
+      : a.last_error ? el('div', 'alert', a.last_error) : null,
+    el('div', 'accfoot', el('label', 'check grow', toggle, 'Auto switch'),
+      move(-1, '↑', 'Higher priority'), move(1, '↓', 'Lower priority'),
+      btn('✏️ Name', () => edit('label', 'Display name')), btn('📝 Note', () => edit('note', 'Note')),
+      btn('📋 Email', () => navigator.clipboard.writeText(a.email || '').then(() => note('Copied.'))),
+      limitedNow(a) ? btn('↻ Try again', () => changeAccount(a.name, {unblock: true})) : null,
+      btn('🗑️ Remove', () => sure('Remove account ' + a.name + '?') && changeAccount(a.name, {delete: true}), 'danger')));
+}
+
+function drawAccounts() {
+  if (!accData) return;
+  const rows = accData.accounts;
   const spaces = rows.flatMap(a => a.workspaces);
-  const limitedNow = a => a.blocked_until * 1000 > Date.now();
   const stats = (label, value) => el('div', 'tile', el('span', '', label), el('b', '', value));
   $('totals').replaceChildren(...rows.length ? [
     stats('Accounts', rows.length),
-    stats('At limit', rows.filter(a => limitedNow(a) || a.exhausted).length),
+    stats('Ready', rows.filter(a => accState(a) !== 'limited').length + ' / ' + rows.length),
+    stats('Credits left', money(spaces.reduce((n, w) => n + (credit(w) || 0), 0))),
     stats('Agent usage', money(spaces.reduce((n, w) => n + (w.agent?.totalUsedCents || 0), 0) / 100)),
-    stats('Next for new chats', data.next || 'None')] : []);
-  const fact = (value, label) => el('div', '', el('b', '', value), el('small', 'muted', label));
-  $('accounts').replaceChildren(...rows.map((a, index) => {
-    const limited = limitedNow(a) || a.exhausted;
-    const toggle = el('input', 'switch');
-    toggle.type = 'checkbox';
-    toggle.checked = a.auto;
-    toggle.onchange = () => change(a.name, {auto: toggle.checked});
-    return el('div', 'card account ' + (limited ? 'limited' : a.running ? 'running' : 'ready'),
-      el('div', 'acctop', el('span', 'avatar', a.name[0].toUpperCase()),
-        el('div', 'grow', auto('h2', '', a.full_name || a.name), el('div', 'muted ltr', a.email || '')),
-        el('span', 'status', limited ? 'At limit' : a.running ? a.running + ' running' : 'Ready')),
-      ...a.workspaces.map(usageBlock),
-      el('div', 'facts', fact('#' + (index + 1), data.next === a.name ? 'next in line' : 'order'),
-        fact(a.chats, 'chats'), fact(a.requests, 'requests')),
-      el('small', 'muted', 'Last used: ' + moment(a.last_used)),
-      a.error ? el('div', 'alert', a.error) : null,
-      limitedNow(a) ? el('div', 'alert', 'Paused until ' + moment(a.blocked_until) + ': ' + a.last_error)
-        : a.last_error ? el('div', 'alert', a.last_error) : null,
-      el('div', 'accfoot', el('label', 'check grow', toggle, 'Auto switch'),
-        limitedNow(a) ? btn('↻ Try again', () => change(a.name, {unblock: true})) : null,
-        btn('🗑️ Remove', () => sure('Remove account ' + a.name + '?') && change(a.name, {delete: true}), 'danger')));
-  }));
-  if (!rows.length) $('accounts').replaceChildren(el('div', 'noaccounts', el('span', '', '🚉'), el('b', '', 'No accounts yet'),
-    el('p', 'muted', 'Paste an account token above to start chatting.')));
+    stats('Next for new chats', accData.next || 'None')] : []);
+  const q = $('accfind').value.trim().toLowerCase(), filter = $('accfilter').value;
+  const by = {name: (a, b) => a.name.localeCompare(b.name), used: (a, b) => (b.last_used || 0) - (a.last_used || 0),
+    requests: (a, b) => b.requests - a.requests}[$('accsort').value];
+  const shownRows = rows.filter(a => (filter === 'all' || accState(a) === filter)
+    && [a.name, a.label, a.email, a.full_name, a.note].join(' ').toLowerCase().includes(q));
+  if (by) shownRows.sort(by);
+  $('accounts').replaceChildren(...shownRows.map(a => accountCard(a, rows.indexOf(a), rows.length)));
+  if (!shownRows.length) $('accounts').replaceChildren(el('div', 'noaccounts', el('span', '', '🚀'),
+    el('b', '', rows.length ? 'Nothing matches' : 'No accounts yet'),
+    el('p', 'muted', rows.length ? 'Change the search or filter.' : 'Paste an account token above to start chatting.')));
 }
+$('accfind').oninput = drawAccounts;
+$('accfilter').onchange = $('accsort').onchange = drawAccounts;
+$('showtoken').onclick = () => $('token').classList.toggle('secret');
+$('pastetoken').onclick = async () => {
+  try { $('token').value = (await navigator.clipboard.readText()).trim(); }
+  catch { note('The browser did not allow pasting.'); }
+};
 
 /* ---------------- navigation and events ---------------- */
 

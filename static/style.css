@@ -246,3 +246,15 @@ input[type=color]{width:44px;height:34px;padding:2px}input[type=range]{padding:0
 .prompts .mine button{border:0;background:none;padding:0 4px;font-weight:500;max-width:220px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .composer{position:relative}
 .jump{position:absolute;top:-46px;left:50%;width:38px;height:38px;margin-left:-19px;padding:0;border-radius:50%;background:var(--card);box-shadow:var(--pop)}
+
+/* accounts page */
+.addcard{background:linear-gradient(135deg,var(--soft),color-mix(in srgb,var(--a2) 10%,transparent)),var(--card)}
+.addhead{display:flex;gap:12px;align-items:center}.addhead .avatar{width:44px;height:44px;border-radius:15px;font-size:22px}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:8px;align-items:center;padding:5px 14px 5px 6px;border-radius:999px;background:var(--card2);font-size:12.5px}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--grad);color:#fff;font-size:11px;font-weight:700}
+.tokenfield{flex-wrap:wrap}.tokenfield input{min-width:220px}
+.accbar{display:grid;grid-template-columns:1fr 180px 180px;gap:8px}
+.nextbadge{align-self:flex-start;font-size:11.5px;font-weight:700;padding:1px 10px;border-radius:999px;background:var(--grad);color:#fff}
+.accnote{font-size:12.5px;padding:8px 12px;border-inline-start:3px solid var(--a2);border-radius:10px;background:var(--card2);white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:760px){.accbar{grid-template-columns:1fr 1fr}.accbar input{grid-column:1/-1}}
