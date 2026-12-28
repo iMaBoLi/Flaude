@@ -1,5 +1,5 @@
 /* The Claude Code page: gateway keys, setup text, which AI answers, recent requests. */
-let gwData = null, gwKey = ''; // the new key stays only in this page
+let gwData = null, gwKey = ''; // the key made last in this page
 
 async function loadGateway() {
   const data = await call('gateway');
@@ -11,10 +11,10 @@ function codeBlock(title, text) {
 }
 
 function drawSetup() {
-  const key = gwKey || 'YOUR_KEY';
+  const key = gwKey || gwData.keys.filter(k => k.key).at(-1)?.key || 'YOUR_KEY';
   const env = {ANTHROPIC_BASE_URL: gwData.url, ANTHROPIC_AUTH_TOKEN: key};
   $('gwsetup').replaceChildren(
-    gwKey ? codeBlock('Your new key (copy it now)', gwKey) : el('small', 'muted', 'Replace YOUR_KEY with a key from step 1.'),
+    key === 'YOUR_KEY' ? el('small', 'muted', 'Replace YOUR_KEY with a key from step 1.') : null,
     codeBlock('Linux / macOS', Object.entries(env).map(([k, v]) => `export ${k}="${v}"`).join('\n') + '\nclaude'),
     codeBlock('Windows PowerShell', Object.entries(env).map(([k, v]) => `$env:${k}="${v}"`).join('\n') + '\nclaude'),
     codeBlock('Or permanently, in ~/.claude/settings.json', JSON.stringify({env}, null, 2)),
@@ -63,7 +63,10 @@ function drawRoutes() {
 
 function drawGateway() {
   $('gwkeys').replaceChildren(...gwData.keys.map(k => el('div', 'keyrow',
-    el('span', 'grow', el('b', '', k.name), el('small', 'muted ltr', 'wr-••••' + k.tail + ' · created ' + moment(k.created) + ' · last used ' + moment(k.used))),
+    el('span', 'grow', el('b', '', k.name), el('code', 'fullkey', k.key || 'wr-••••' + k.tail),
+      k.key ? null : el('small', 'muted', 'Made before keys were saved: it still works, but cannot be shown.'),
+      el('small', 'muted ltr', 'created ' + moment(k.created) + ' · last used ' + moment(k.used))),
+    k.key ? btn('Copy', () => copyText(k.key), 'ghost') : null,
     btn('❌', async () => { if (sure('Delete this key? Claude Code using it stops working.') && await call('gateway', {revoke: k.id})) loadGateway(); }, 'danger'))));
   drawSetup();
   drawRoutes();

@@ -35,7 +35,7 @@ claude
 - Endpoints: `POST /v1/messages` (streaming, tools, images), `POST /v1/messages/count_tokens`, `GET /v1/models`.
 - Anthropic keys are passed through unchanged; other providers are translated from/to the OpenAI format.
 - A key belongs to one site user and reaches only that user's AI keys and the no-key services.
-  Keys are stored hashed. Changing the password does not revoke them; delete them on the page.
+  Keys are saved and shown in full on the page. Changing the password does not revoke them; delete them on the page.
 - `--model provider/model` picks one AI; otherwise the choice on the page is used.
 - Thinking blocks and Anthropic server tools (web search) work only with an Anthropic key.
 

@@ -465,7 +465,7 @@ async def models(request):
 async def page(request):
     db, base, uid = db_of(request), request.app["db"], request["user"]["id"]
     scheme = request.headers.get("X-Forwarded-Proto", request.scheme).split(",")[0].strip()
-    mine = [{k: row[k] for k in ("id", "name", "tail", "created", "used")}
+    mine = [{k: row.get(k) for k in ("id", "name", "tail", "created", "used", "key")}
             for row in _keys(base).values() if row["uid"] == uid]
     providers = [{"id": p["id"], "name": p["name"], "model": ai.config(db, p["id"])["model"] or p["model"]}
                  for p in _usable(db)]
@@ -481,10 +481,10 @@ async def change(request):
         if sum(row["uid"] == uid for row in rows.values()) >= MAX_KEYS:
             return fail(f"At most {MAX_KEYS} keys. Delete one first.")
         key = "wr-" + secrets.token_urlsafe(32)
-        rows[_digest(key)] = {"uid": uid, "id": secrets.token_hex(4), "tail": key[-4:], "created": int(time.time()),
+        rows[_digest(key)] = {"uid": uid, "key": key, "id": secrets.token_hex(4), "tail": key[-4:], "created": int(time.time()),
                               "name": " ".join(str(data["create"]).split())[:60] or "Claude Code", "used": 0}
         base.set("GATEWAY_KEYS", rows)
-        return done("Key created. Copy it now: it is not shown again.", key=key)
+        return done("Key created.", key=key)
     if data.get("revoke"):
         base.set("GATEWAY_KEYS", {d: r for d, r in rows.items() if (r["uid"], r["id"]) != (uid, data["revoke"])})
         return done("Key deleted.")
