@@ -1,0 +1,98 @@
+🖥 ۵ مهارت که هوش مصنوعی‌تون رو به یه برنامه‌نویس حرفه‌ای‌تر تبدیل می‌کنه!
+
+🧠 01 | Superpowers
+
+قبل از اینکه هوش مصنوعی شروع به کدنویسی کنه، مسئله رو تحلیل می‌کنه، برنامه می‌ریزه و در نهایت کدها رو تست می‌کنه.
+
+🔗 GitHub
+https://github.com/obra/superpowers
+
+📦 نصب در Claude Code
+
+/plugin install superpowers@claude-plugins-official
+
+━━━━━━━━━━━━━━
+
+🎨 02 | Frontend Design
+
+مهارت رسمی Anthropic برای طراحی رابط‌های کاربری خلاقانه، با تمرکز روی ترکیب‌بندی، تایپوگرافی و هویت بصری متفاوت.
+
+🔗 GitHub
+https://github.com/anthropics/skills/tree/main/skills/frontend-design
+
+📦 نصب
+
+npx skills add anthropics/skills --skill frontend-design
+
+━━━━━━━━━━━━━━
+
+💎 03 | UI/UX Pro Max
+
+یه مجموعه کاربردی برای انتخاب پالت رنگ، ترکیب فونت‌ها، سبک طراحی و ساخت دیزاین سیستم حرفه‌ای.
+
+🔗 GitHub
+https://github.com/nextlevelbuilder/ui-ux-pro-max-skill
+
+📦 نصب
+
+npm install -g ui-ux-pro-max-cli
+
+▫️ برای Codex
+
+uipro init --ai codex
+
+▫️ برای Claude Code
+
+uipro init --ai claude
+
+━━━━━━━━━━━━━━
+
+🌐 04 | Agent Browser
+
+با این ابزار از Vercel، هوش مصنوعی می‌تونه مرورگر رو کنترل کنه، وارد سایت بشه، فرم پر کنه، کلیک کنه و مشکلات سایت رو بررسی کنه.
+
+🔗 GitHub
+https://github.com/vercel-labs/agent-browser
+
+📦 نصب
+
+npm install -g agent-browser
+agent-browser install
+
+▫️ نصب مهارت مربوط به ابزار
+
+npx skills add vercel-labs/agent-browser
+
+━━━━━━━━━━━━━━
+
+🔍 05 | Find Skills
+
+به هوش مصنوعی کمک می‌کنه متناسب با نیاز پروژه، مهارت‌های جدید رو جست‌وجو و پیدا کنه.
+
+🔗 GitHub
+https://github.com/vercel-labs/skills/tree/main/skills/find-skills
+
+📦 نصب
+
+npx skills add vercel-labs/skills --skill find-skills
+
+▫️ جست‌وجوی مهارت‌های جدید
+
+npx skills find
+
+━━━━━━━━━━━━━━
+
+📌 چند نکته قبل از نصب
+
+▫️ برای اجرای دستورات npm و npx باید Node.js نصب داشته باشید.
+▫️ روش نصب بسته به ابزار هوش مصنوعی شما ممکنه متفاوت باشه.
+▫️ قبل از نصب هر مهارت، سورس و دسترسی‌هاش رو بررسی کنید.
+▫️ خود پروژه‌ها متن‌باز و رایگانن، اما هزینه استفاده از مدل‌های هوش مصنوعی همچنان پابرجاست.
+
+به قول آسترا، پول توکن‌ها همچنان با خودتونه! 😂💸
+
+😶‍🌫️ www.CodeCloude.ir | کد کلاد
+📱 @codecloude
+💬x.com
+📷instagram
+📺 YOUTUBE
