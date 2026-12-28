@@ -427,14 +427,14 @@ function drawSettings() {
   $('words').value = prefs.words || 0;
   $('saverhint').textContent = offer?.error || 'Changing the model in a running chat starts a new agent session.';
   const preset = prefs.handoff === 'minimal' && prefs.concise ? 'saver'
-    : prefs.handoff === 'balanced' && !prefs.concise && !prefs.effort ? 'balanced'
+    : prefs.handoff === 'balanced' && !prefs.concise ? 'balanced'
     : prefs.handoff === 'full' && !prefs.concise ? 'full' : '';
   document.querySelectorAll('[data-preset]').forEach(b => b.classList.toggle('on', b.dataset.preset === preset));
   const on = SAVERS.filter(([key]) => prefs[key]).length + (prefs.fresh ? 1 : 0) + (prefs.cap ? 1 : 0) + (prefs.words ? 1 : 0)
     + (['minimal', 'none', 'prompt'].includes(prefs.handoff) ? 1 : 0);
   $('levelbar').style.width = on / (SAVERS.length + 4) * 100 + '%';
   $('leveltext').textContent = on + ' of ' + (SAVERS.length + 4) + ' saving options on';
-  $('savertoggle').lastElementChild.textContent = {saver: 'Saver', balanced: 'Balanced', full: 'Full'}[preset] || 'Custom';
+  $('savingsbutton').lastElementChild.textContent = 'Savings: ' + ({saver: 'Max', balanced: 'Balanced', full: 'Off'}[preset] || 'Custom');
 }
 /* The switches that lower usage. The first one is already in the page. */
 const SAVER_GROUPS = {
@@ -477,15 +477,14 @@ async function saveNote() {
 function setPrefs(change) {
   Object.assign(prefs, change);
   drawSettings();
-  call('settings', {chat: prefsChat, ...prefs});
+  call('settings', {chat: prefsChat, ...change});
 }
 /* Presets leave the model alone: Railway does not say what each one costs. */
 function usePreset(name) {
-  const levels = efforts().filter(e => e !== 'none');
   const all = on => Object.fromEntries(SAVERS.map(([key]) => [key, on]));
-  setPrefs({saver: {...all(true), english: false, words: 150, handoff: 'minimal', fresh: 6, effort: levels[0] || ''},
-    balanced: {...all(false), words: 0, handoff: 'balanced', fresh: 0, effort: ''},
-    full: {...all(false), words: 0, handoff: 'full', fresh: 0, effort: levels[levels.length - 1] || ''}}[name]);
+  setPrefs({saver: {...all(true), english: false, words: 150, handoff: 'minimal', fresh: 6},
+    balanced: {...all(false), words: 0, handoff: 'balanced', fresh: 0},
+    full: {...all(false), words: 0, handoff: 'full', fresh: 0}}[name]);
 }
 
 /* ---------------- accounts ---------------- */
@@ -553,7 +552,7 @@ function route() {
   const page = location.hash === '#accounts' ? 'accounts' : 'chat';
   document.querySelectorAll('.page').forEach(p => p.hidden = p.id !== 'page-' + page);
   document.querySelectorAll('[data-page]').forEach(a => a.classList.toggle('on', a.dataset.page === page));
-  $('runopts').hidden = true;
+  $('runopts').hidden = $('savings').hidden = true;
   $('side').classList.remove('open');
   if ($('app').hidden) return;
   if (page === 'accounts') loadAccounts();
@@ -762,6 +761,9 @@ document.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => usePre
 $('savertoggle').onclick = () => $('runopts').hidden = !$('runopts').hidden;
 $('runopts').querySelector('[data-close]').onclick = () => $('runopts').hidden = true;
 $('runopts').onclick = e => { if (e.target === $('runopts')) $('runopts').hidden = true; };
+$('savingsbutton').onclick = () => { $('runopts').hidden = true; $('savings').hidden = !$('savings').hidden; };
+$('savings').querySelector('[data-close]').onclick = () => $('savings').hidden = true;
+$('savings').onclick = e => { if (e.target === $('savings')) $('savings').hidden = true; };
 document.querySelectorAll('[data-tab]').forEach(tab => tab.onclick = () => {
   document.querySelectorAll('[data-tab]').forEach(t => t.classList.toggle('on', t === tab));
   document.querySelectorAll('[data-pane]').forEach(p => p.hidden = p.dataset.pane !== tab.dataset.tab);

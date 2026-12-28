@@ -201,6 +201,7 @@ input[type=color]{width:44px;height:34px;padding:2px}input[type=range]{padding:0
 #side.open{display:flex}
 .topbar{margin:6px 6px 0;padding:8px;gap:6px;border-radius:16px}
 #savertoggle span,#refreshusage,#where{display:none}
+  #savingsbutton{padding-right:5px}
 #log{padding:14px 10px}.composer{padding:4px 8px max(8px,env(safe-area-inset-bottom))}
 .box textarea{font-size:16px}#hint{visibility:hidden}
 .dots{opacity:1!important}

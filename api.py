@@ -257,6 +257,7 @@ async def ask(request):
     if pin and pin not in rows:
         return fail("No such account")
     sent = data.get("settings") if isinstance(data.get("settings"), dict) else {}
+    sent = {k: v for k, v in sent.items() if k not in agent.SHARED}  # saved when they are changed
     if data.get("chat"):
         chat = _idle(db, data["chat"])
         # The saved text is only written by its Save button.

@@ -213,14 +213,20 @@ def add_log(db, cid, role, text, meta=None):
 
 # ---------------------------------------------------------------- cost settings
 
+# The options that lower usage are the user's, for every chat. The rest belongs to one chat.
+SHARED = (*SAVERS, "small_images", "trim_files", "words", "fresh", "cap", "handoff")
+
+
 def settings(db, cid=None):
-    """The settings of one chat. Without a chat: those chosen for the next new one."""
+    """The settings used in one chat, or in the next new one without a chat."""
     chat = chat_of(db, cid)
-    return {**DEFAULTS, **((chat.get("prefs") if chat else db.get("RAILWAY_DRAFT")) or {})}
+    own = (chat.get("prefs") if chat else db.get("RAILWAY_DRAFT")) or {}
+    return {**DEFAULTS, **{k: v for k, v in own.items() if k not in SHARED},
+            **(db.get("RAILWAY_SAVERS") or {})}
 
 
 def save_settings(db, data, cid=None):
-    """Keep the valid fields of what the browser sent, for that chat only."""
+    """Keep the valid fields of what the browser sent."""
     found = settings(db, cid)
     if isinstance(data, dict):
         for key in ("model", "effort"):
@@ -236,10 +242,12 @@ def save_settings(db, data, cid=None):
                 found[key] = data[key]
         if isinstance(data.get("note"), str):
             found["note"] = data["note"].strip()[:NOTE_CHARS]
+        db.set("RAILWAY_SAVERS", {k: found[k] for k in SHARED if k in found})
+        own = {k: v for k, v in found.items() if k not in SHARED}
         if chat_of(db, cid):
-            set_chat(db, cid, prefs=found)
+            set_chat(db, cid, prefs=own)
         else:
-            db.set("RAILWAY_DRAFT", found)
+            db.set("RAILWAY_DRAFT", own)
     return found
 
 
