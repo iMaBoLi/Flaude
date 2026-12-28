@@ -1,6 +1,6 @@
 /* Appearance, saved for the user: light or dark, accent colors, message color, text size, motion. */
-const ACCENTS = {flaude: ['#c8ff4d', '#3dffc5'], nebula: ['#b69cff', '#5ce1ff'], ocean: ['#5aa8ff', '#57f2e0'], emerald: ['#3ee48f', '#d6ff5c'],
-  rose: ['#ff6b9a', '#ffb45c'], gold: ['#ffc53d', '#ff7a45']};
+const ACCENTS = {flaude: ['#ffb224', '#ffd27a'], lime: ['#c8ff4d', '#3dffc5'], nebula: ['#b69cff', '#5ce1ff'], ocean: ['#5aa8ff', '#57f2e0'], emerald: ['#3ee48f', '#d6ff5c'],
+  rose: ['#ff6b9a', '#ffb45c']};
 let look;
 const root = document.documentElement;
 function loadLook() {

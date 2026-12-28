@@ -66,40 +66,6 @@
       play(n, from(0, 16), {duration: 360, delay: 80 + Math.min(i, 12) * 30}));
   }).observe($(id), {attributes: true, attributeFilter: ['hidden']});
 
-  /* A ripple from where a button is pressed. */
-  document.addEventListener('pointerdown', e => {
-    const button = e.target.closest('button, .starter, .cta, .railbtn');
-    if (!button || button.disabled || !moving()) return;
-    const box = button.getBoundingClientRect(), size = Math.max(box.width, box.height) * 2;
-    const ink = document.createElement('span');
-    ink.className = 'ripple';
-    Object.assign(ink.style, {width: size + 'px', height: size + 'px',
-      left: e.clientX - size / 2 + 'px', top: e.clientY - size / 2 + 'px',
-      clipPath: `inset(${box.top - e.clientY + size / 2}px ${e.clientX + size / 2 - box.right}px ${e.clientY + size / 2 - box.bottom}px ${box.left - e.clientX + size / 2}px)`});
-    (button.closest('dialog') || document.body).append(ink);
-    ink.animate([{transform: 'scale(0)', opacity: .35}, {transform: 'scale(1)', opacity: 0}], {duration: 550, easing: 'ease-out'})
-      .onfinish = () => ink.remove();
-  });
-
-  /* A soft light follows the pointer, and cards lean toward it. */
-  const glow = document.createElement('div');
-  glow.className = 'glow';
-  glow.setAttribute('aria-hidden', 'true');
-  document.body.append(glow);
-  let frame;
-  document.addEventListener('pointermove', e => {
-    if (e.pointerType !== 'mouse' || frame) return;
-    frame = requestAnimationFrame(() => {
-      frame = 0;
-      glow.style.transform = `translate(${e.clientX}px,${e.clientY}px)`;
-      const card = e.target.closest?.('.starter, .tile');
-      if (!card || !moving()) return;
-      const box = card.getBoundingClientRect();
-      card.style.rotate = `${-(e.clientY - box.top) / box.height + .5} ${(e.clientX - box.left) / box.width - .5} 0 7deg`;
-      card.addEventListener('pointerleave', () => card.style.rotate = '', {once: true});
-    });
-  });
-
   /* The sign-in screen assembles. */
   new MutationObserver(() => {
     if (!$('signin').hidden) document.querySelectorAll('.signart > *, .signbox > :not([hidden])').forEach((n, i) =>

@@ -176,9 +176,9 @@ function message(m) {
   const head = el('div', 'who', role === 'agent' ? Object.assign(el('img', 'botlogo'), {src: '/static/logo.svg', alt: ''}) : null,
     role === 'agent' ? el('b', '', name) : name, ' · ' + new Date(m.ts * 1000).toLocaleString());
   const meta = m.meta && el('div', 'meta', ...[
-    el('span', 'cost', m.meta.cents ? '💰 ' + (m.meta.shared ? '≈ ' : '') + cost(m.meta.cents) : '💰 cost not reported'),
-    el('span', '', '🧠 ' + m.meta.model + (m.meta.effort ? ' · ' + m.meta.effort : '')),
-    el('span', '', '⏱️ ' + duration(m.meta.seconds)),
+    el('span', 'cost', m.meta.cents ? (m.meta.shared ? '≈ ' : '') + cost(m.meta.cents) : 'cost not reported'),
+    el('span', '', m.meta.model + (m.meta.effort ? ' · ' + m.meta.effort : '')),
+    el('span', '', duration(m.meta.seconds)),
     m.meta.steps ? el('span', '', m.meta.steps + ' steps') : null,
     el('span', '', m.meta.account)].filter(Boolean));
   if (meta && m.meta.shared) meta.title = 'Other chats ran on this account at the same time, so their cost may be included.';
@@ -201,16 +201,16 @@ const STARTERS = [['Deployments', 'Why did my last deployment fail?'], ['Logs', 
 function emptyState() {
   const ready = state.accounts.length;
   const tiles = STARTERS.map(([label, text], i) => btn('', () => { $('text').value = text; grow(); $('text').focus(); }, 'starter'));
-  tiles.forEach((tile, i) => tile.append(el('small', '', STARTERS[i][0]), el('b', '', STARTERS[i][1]), el('span', 'go', '↗')));
+  tiles.forEach((tile, i) => tile.append(el('small', '', STARTERS[i][0]), el('b', '', STARTERS[i][1]), ''));
   return el('div', 'empty', Object.assign(el('img', 'emptylogo'), {src: '/static/logo.svg', alt: ''}),
     el('h2', '', 'What should Flaude do?'),
     el('p', '', ready ? 'Ask about your deployments, logs or code. Persian and English both work.'
       : 'Start by adding a Railway account on the Accounts page.'),
-    ready ? el('div', 'starters', ...tiles) : Object.assign(el('a', 'cta', 'Add an account →'), {href: '#accounts'}));
+    ready ? el('div', 'starters', ...tiles) : Object.assign(el('a', 'cta', 'Add an account'), {href: '#accounts'}));
 }
 
 const todoList = todos => el('ul', 'todos', ...todos.map(t =>
-  el('li', t.status, el('span', 'mark', TODO_MARK[t.status] || '⚪'), auto('span', '', t.text))));
+  el('li', t.status, el('span', 'mark ' + t.status), auto('span', '', t.text))));
 const timelineOf = events => el('ol', 'timeline', ...events.map(e => el('li', e.kind,
   el('time', 'muted', new Date(e.ts * 1000).toLocaleTimeString()), auto('span', '', e.text))));
 
@@ -236,18 +236,18 @@ function drawChats() {
     : c.created >= midnight - 6 * 86400 ? 'This week' : 'Older';
   let group = '';
   const pinned = pins(), rank = c => pinned.includes(c.id) ? 0 : 1;
-  const name = c => rank(c) ? age(c) : '📌 Pinned';
+  const name = c => rank(c) ? age(c) : 'Pinned';
   $('chats').replaceChildren(...[...state.chats].reverse().sort((a, b) => rank(a) - rank(b)).flatMap(c => {
     const row = chatButton(c, (c.busy ? 'Working… ' : '') + (c.account || ''));
     if (c.busy) row.querySelector('small')?.prepend(el('span', 'busydot'));
     const title = name(c) === group ? null : el('div', 'group-title', group = name(c));
     return title ? [title, row] : [row];
   }));
+  if (!state.chats.length) $('chats').replaceChildren(el('p', 'nochats', 'No chats yet. Write a message to start one.'));
 }
 
 const cost = cents => '$' + (cents / 100).toFixed(2);
 const duration = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
-const TODO_MARK = {completed: '✅', in_progress: '⏳'};
 
 /* Everything known about the running request. Rebuilt on each poll, keeping the reader's scroll. */
 function drawLive(live) {
@@ -260,7 +260,7 @@ function drawLive(live) {
   const clock = el('span', 'clock', duration(Date.now() / 1000 - live.started));
   clock.dataset.since = live.started;
   const head = el('summary', '', el('span', 'pulse'), el('b', '', live.phase),
-    el('span', 'muted', [live.cents ? '💰 ' + cost(live.cents) : '', live.account, live.where, live.steps ? live.steps + ' steps' : ''].filter(Boolean).join(' · ')),
+    el('span', 'muted', [live.cents ? cost(live.cents) : '', live.account, live.where, live.steps ? live.steps + ' steps' : ''].filter(Boolean).join(' · ')),
     clock);
   const timeline = timelineOf(live.events);
   const panel = el('details', 'progress', head,
@@ -407,7 +407,7 @@ async function addFiles(list) {
 
 function drawFiles() {
   $('files').hidden = !files.length;
-  $('files').replaceChildren(...files.map(f => btn('📎 ' + f.name + ' ❌', () => {
+  $('files').replaceChildren(...files.map(f => btn(f.name + ' ✕', () => {
     files = files.filter(other => other !== f);
     drawFiles();
   })));
