@@ -21,21 +21,24 @@
 </form>
 
 <div id="app" hidden>
-  <aside id="side">
+  <header id="sitebar">
+    <button type="button" class="ghost icon listbtn" title="Chats" aria-label="Chats"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h16"/></svg></button>
     <a class="brand" href="#chat"><img src="/static/logo.svg" alt="" width="34" height="34"><b class="wordmark">Web<span>Railway</span></b></a>
+    <span class="grow"></span>
+    <div id="quick">
+      <a href="#accounts" data-page="accounts" class="accbtn" title="Railway accounts"><span class="accicon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a2 2 0 0 1 2 2v9a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V5a2 2 0 0 1 2-2M4 11h16M8 14h.010M16 14h.010M8 17l-2 4M16 17l2 4"/></svg></span><span class="acctext">Railway accounts</span></a>
+      <button id="userbutton" type="button" class="userbutton" aria-haspopup="menu" aria-expanded="false" title="Your account"><span class="avatar" id="userletter"></span><span class="userinfo"><b id="username-label" dir="auto"></b><small id="userstats" class="muted"></small></span></button>
+    </div>
+  </header>
+  <aside id="side">
     <button id="new" type="button" class="primary">＋ New chat</button>
     <input id="find" type="search" placeholder="Search chats…" dir="auto">
     <div id="chats"></div>
   </aside>
 
-<div id="quick">
-  <a href="#accounts" data-page="accounts" class="accbtn" title="Railway accounts"><span class="accicon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a2 2 0 0 1 2 2v9a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V5a2 2 0 0 1 2-2M4 11h16M8 14h.010M16 14h.010M8 17l-2 4M16 17l2 4"/></svg></span><span class="acctext">Railway accounts</span></a>
-  <button id="userbutton" type="button" class="userbutton" aria-haspopup="menu" aria-expanded="false" title="Your account"><span class="avatar" id="userletter"></span><span id="username-label" dir="auto"></span></button>
-</div>
   <main>
     <section id="page-chat" class="page">
       <header class="topbar">
-        <button type="button" class="ghost icon listbtn" title="Chats" aria-label="Chats"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h16"/></svg></button>
         <div class="grow heading"><b id="title" dir="auto"></b><small id="where" class="muted"></small></div>
         <button type="button" class="ghost icon" data-find="log" title="Search in this chat" aria-label="Search in this chat"><svg viewBox="0 0 24 24"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14M20 20l-4-4"/></svg></button>
         <button id="savertoggle" type="button" class="pill" title="Model and usage"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4"/></svg><span></span></button>
@@ -62,7 +65,6 @@
 
     <section id="page-accounts" class="page" hidden>
       <header class="topbar">
-        <button type="button" class="ghost icon listbtn" title="Menu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h16"/></svg></button>
         <div class="grow heading"><b>Railway accounts</b><small class="muted">Used in the order you add them</small></div>
         <button id="refreshusage" type="button" class="pill">↻ Refresh</button>
       </header>

@@ -218,6 +218,7 @@ function draw() {
   $('title').textContent = current ? current.title || 'New chat' : 'New chat';
   $('where').textContent = current && current.account ? current.account + ' · ' + current.project + ' / ' + current.env : '';
   const messages = current ? current.messages : [];
+  $('userstats').textContent = state.accounts.length + ' Railway accounts · ' + state.chats.length + ' chats';
   const key = JSON.stringify([chat, messages.length]);
   if (key !== drawn) {
     drawn = key;
@@ -551,12 +552,7 @@ async function loadAccounts(fresh) {
 function route() {
   const page = location.hash === '#accounts' ? 'accounts' : 'chat';
   document.querySelectorAll('.page').forEach(p => p.hidden = p.id !== 'page-' + page);
-  document.querySelectorAll('[data-page]').forEach(a => {
-    const on = a.dataset.page === page;
-    a.classList.toggle('on', on);
-    a.href = on ? '#chat' : '#' + a.dataset.page; // the same button leads back to the chat
-  });
-  $('page-' + page).querySelector('.topbar').append($('quick')); // outside the chat list, so folding it keeps them
+  document.querySelectorAll('[data-page]').forEach(a => a.classList.toggle('on', a.dataset.page === page));
   $('runopts').hidden = true;
   $('side').classList.remove('open');
   if ($('app').hidden) return;
@@ -701,8 +697,6 @@ function toggleList() {
   savePrefs();
 }
 document.querySelectorAll('.listbtn').forEach(b => b.onclick = toggleList);
-/* On wide screens a button in the sidebar folds it; the page header brings it back. */
-document.querySelector('.brand').append(btn('«', e => { e.preventDefault(); e.stopPropagation(); toggleList(); }, 'ghost fold'));
 document.addEventListener('click', e => {
   if (!e.target.closest('#side, .listbtn, #chatmenu, #usermenu')) $('side').classList.remove('open');
 }, true);
