@@ -764,10 +764,6 @@ $('runopts').onclick = e => { if (e.target === $('runopts')) $('runopts').hidden
 $('savingsbutton').onclick = () => { $('runopts').hidden = true; $('savings').hidden = !$('savings').hidden; };
 $('savings').querySelector('[data-close]').onclick = () => $('savings').hidden = true;
 $('savings').onclick = e => { if (e.target === $('savings')) $('savings').hidden = true; };
-document.querySelectorAll('[data-tab]').forEach(tab => tab.onclick = () => {
-  document.querySelectorAll('[data-tab]').forEach(t => t.classList.toggle('on', t === tab));
-  document.querySelectorAll('[data-pane]').forEach(p => p.hidden = p.dataset.pane !== tab.dataset.tab);
-});
 $('allow').onclick = () => onChat('decide', {allow: true});
 $('deny').onclick = () => onChat('decide', {allow: false});
 $('stop').onclick = () => onChat('stop');

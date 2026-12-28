@@ -170,9 +170,7 @@ input.secret:not(:placeholder-shown){-webkit-text-security:disc}
 .presets i{font-style:normal;font-size:20px}.presets small{color:var(--muted);font-size:11px}
 .presets .on{border-color:var(--accent);background:var(--soft);box-shadow:0 0 0 3px color-mix(in srgb,var(--a1) 18%,transparent)}
 .level{display:flex;flex-direction:column;gap:4px}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;border-radius:14px;background:var(--code)}
-.tabs button{border:0;background:none;padding:7px 4px;font-size:12.5px}.tabs .on{background:var(--grad);color:#fff}
-.pane{display:flex;flex-direction:column;gap:12px;min-height:260px}.pane textarea{width:100%;resize:vertical}
+.pane{display:flex;flex-direction:column;gap:12px}.pane textarea{width:100%;resize:vertical}
 .savers{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
 .savers .group-title{grid-column:1/-1;padding:6px 2px 0}
 .savers .toggle{padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--code)}
@@ -201,7 +199,6 @@ input[type=color]{width:44px;height:34px;padding:2px}input[type=range]{padding:0
 #side.open{display:flex}
 .topbar{margin:6px 6px 0;padding:8px;gap:6px;border-radius:16px}
 #savertoggle span,#refreshusage,#where{display:none}
-  #savingsbutton{padding-right:5px}
 #log{padding:14px 10px}.composer{padding:4px 8px max(8px,env(safe-area-inset-bottom))}
 .box textarea{font-size:16px}#hint{visibility:hidden}
 .dots{opacity:1!important}

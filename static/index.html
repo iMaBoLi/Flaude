@@ -133,19 +133,13 @@
 <div id="runopts" class="overlay" hidden>
   <div class="sheet" role="dialog" aria-label="Chat settings">
     <div class="drawerhead"><div class="grow"><b class="sheettitle">Chat settings</b><small class="muted block">Saved for this chat only</small></div><button type="button" class="ghost icon" data-close aria-label="Close">✕</button></div>
-    <div class="tabs" role="tablist">
-      <button type="button" data-tab="model" class="on">Model</button>
-      <button type="button" data-tab="note">Instruction</button>
-    </div>
-    <div class="pane" data-pane="model">
+    <div class="pane">
       <label class="field">Model<select id="model"></select></label>
       <label class="field">Reasoning effort<select id="effort"></select></label>
       <label class="field">Account<select id="account"></select></label>
       <small id="saverhint" class="muted"></small>
-    </div>
-    <div class="pane" data-pane="note" hidden>
       <label class="field" for="usernote">Always send this to a new agent</label>
-      <textarea id="usernote" rows="6" maxlength="4000" dir="auto" placeholder="A short standing instruction."></textarea>
+      <textarea id="usernote" rows="4" maxlength="4000" dir="auto" placeholder="A short standing instruction."></textarea>
       <div class="row"><small id="notestate" class="muted grow"></small><button id="savenote" type="button" class="primary">Save</button></div>
     </div>
   </div>
