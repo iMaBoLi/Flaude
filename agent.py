@@ -584,12 +584,18 @@ async def _dispatch(account, db, cid, prompt, quoted, images=()):
     if prefs["words"]:
         wanted.append(f"answer in at most {prefs['words']} words, code not counted")
     rules = "; ".join(wanted)
-    suffix = f"\n\n(Keep the cost low: {rules}.)" if rules else ""
     for retry in (True, False):
         choice = await _choose_model(db, cid, account, prefs)
         chat = chat_of(db, cid)
         try:
             agent_id = chat["agent_id"] or await _find_agent(token, chat["env_id"])
+            # A session already has the rules it was told: send them again only when they change.
+            suffix = f"\n\n(Keep the cost low: {rules}.)" if rules else ""
+            if chat["session_id"] and chat.get("rules") is not None:
+                if chat["rules"] == rules:
+                    suffix = ""
+                elif not rules:
+                    suffix = "\n\n(The earlier cost rules no longer apply.)"
             data = {"projectId": chat["project_id"], "environmentId": chat["env_id"],
                     "prompt": prompt + suffix, "interactive": True,
                     **choice}
@@ -628,7 +634,7 @@ async def _dispatch(account, db, cid, prompt, quoted, images=()):
             if open_run and open_run["account"] == name and open_run["start"] is not None:
                 start = open_run["start"]  # the agent had asked a question; count that part too
             set_chat(db, cid, agent_id=handle["cloudAgentId"], session_id=handle["sessionId"],
-                     task_id=handle["taskId"], pending=[], model=running,
+                     task_id=handle["taskId"], pending=[], model=running, rules=rules,
                      turns=chat.get("turns", 0) + 1 if chat["session_id"] else 1, run={
                          "task_id": handle["taskId"], "account": name, "start": start, "shared": shared,
                          "started": int(time.time()), "effort": choice.get("reasoningEffort", ""),
