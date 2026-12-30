@@ -482,3 +482,4 @@ h1,h2,h3,.sheettitle{line-height:1.25;letter-spacing:-.01em;text-wrap:balance}
 .guide li[aria-current]{color:var(--text);font-weight:700}.guide li[aria-current]::before{border-color:var(--accent)}
 .guide li.done::before{content:"✓";background:var(--a1);border-color:var(--a1);color:var(--on)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.advanced>summary{list-style-position:inside}.advanced[open]>summary{margin-bottom:var(--s-2)}
