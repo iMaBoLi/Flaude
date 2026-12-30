@@ -350,6 +350,8 @@ function draw() {
       if (launched && node.classList.contains('user')) launched = false; // it flew in already
       else node.classList.add('enter');
     });
+    const newest = messages.at(-1);
+    if (shown.chat === chat && messages.length > shown.count && newest?.role === 'agent') window.announce?.(newest.text);
     shown = {chat, count: messages.length};
     if (messages.length) $('log').replaceChildren(...nodes);
     else $('log').replaceChildren(emptyState());
