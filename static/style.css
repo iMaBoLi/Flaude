@@ -483,3 +483,9 @@ h1,h2,h3,.sheettitle{line-height:1.25;letter-spacing:-.01em;text-wrap:balance}
 .guide li.done::before{content:"✓";background:var(--a1);border-color:var(--a1);color:var(--on)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .advanced>summary{list-style-position:inside}.advanced[open]>summary{margin-bottom:var(--s-2)}
+/* one set of states for every button: default, hover, pressed, disabled, busy */
+button:disabled{cursor:not-allowed}
+.menuitem:active:not(:disabled),.chip:active,.starter:active:not(:disabled){transform:translateY(1px)}
+button[aria-busy=true]{cursor:progress;opacity:.7}
+button[aria-busy=true]::after{content:"";display:inline-block;width:12px;height:12px;margin-inline-start:var(--s-1);vertical-align:-2px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
+.send[aria-busy=true] svg{display:none}.send[aria-busy=true]::after{margin:0}

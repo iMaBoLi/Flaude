@@ -11,6 +11,12 @@ function note(text) {
   clearTimeout(noteTimer);
   noteTimer = setTimeout(() => $('note').hidden = true, 6000);
 }
+/* A button that is working: it cannot be pressed twice and shows a spinner. */
+function busy(button, on) {
+  button.disabled = on;
+  if (on) button.setAttribute('aria-busy', 'true');
+  else button.removeAttribute('aria-busy');
+}
 function show(signedIn) { $('app').hidden = !signedIn; $('signin').hidden = signedIn; }
 
 async function api(path, body) {
@@ -459,6 +465,7 @@ async function send() {
   const text = $('text').value.trim();
   if ((!text && !quote && !files.length) || $('send').disabled || sending) return;
   sending = true;
+  busy($('send'), true);
   const sent = files, draft = $('text').value, from = chat;
   // Show the message at once, flying up from the box.
   $('send').classList.add('fly');
@@ -472,6 +479,7 @@ async function send() {
   const quoted = quote;
   const data = await call('ask', {chat, text: draft.trim(), quote: quoted, account: $('account').value, files: sent, settings: prefsChat === chat ? prefs : null});
   sending = false;
+  busy($('send'), false);
   if (!data) { // give the draft back, to the chat it was written in
     early.remove();
     if (boxChat !== from) return setDraft(from, draft + (localStorage[draftKey(from)] || ''));
@@ -908,12 +916,12 @@ $('signin').onsubmit = async e => {
   e.preventDefault();
   const fail = text => { $('autherror').textContent = text; $('autherror').hidden = false; };
   if (signingUp && $('password').value !== $('password2').value) return fail('The two passwords are different.');
-  $('authgo').disabled = true;
+  busy($('authgo'), true);
   try {
     await api(signingUp ? 'signup' : 'signin', {username: $('username').value, password: $('password').value});
     location.reload(); // start clean: nothing of an earlier user stays in the page
   } catch (error) { fail(error.message); }
-  $('authgo').disabled = false;
+  busy($('authgo'), false);
 };
 $('signout').onclick = async () => {
   if (prefsTimer) await flushPrefs();
@@ -924,7 +932,7 @@ $('signout').onclick = async () => {
 $('add').onsubmit = async e => {
   e.preventDefault();
   $('adderror').hidden = true;
-  $('addgo').disabled = true;
+  busy($('addgo'), true);
   $('addgo').textContent = 'Checking the token…';
   try {
     const data = await api('accounts', {token: $('token').value});
@@ -936,7 +944,7 @@ $('add').onsubmit = async e => {
     $('adderror').textContent = error.message;
     $('adderror').hidden = false;
   }
-  $('addgo').disabled = false;
+  busy($('addgo'), false);
   $('addgo').textContent = 'Add';
 };
 $('refreshusage').onclick = () => loadAccounts(true);
