@@ -211,6 +211,17 @@ function message(m) {
   return el('div', 'msg ' + role, ...(role === 'agent' ? [el('div', 'agentbox', ...[head, bubble, work, meta].filter(Boolean))] : [head, bubble, work, meta].filter(Boolean)));
 }
 
+/* A new user's way to the first answer; gone once there is a chat. */
+function guide(added) {
+  const step = (text, done, current) => {
+    const node = el('li', done ? 'done' : '', text, done ? el('span', 'sr-only', ' (done)') : null);
+    if (current) node.setAttribute('aria-current', 'step');
+    return node;
+  };
+  return el('ol', 'guide', step('Create your account', true), step('Add your Railway account', added, !added),
+    step('Ask your first question', false, added));
+}
+
 /* The first screen of a new chat. */
 const STARTERS = [['Deployments', 'Why did my last deployment fail?'], ['Logs', 'Show the latest error logs'],
   ['Services', 'List my services and their status'], ['Costs', 'How much am I spending?']];
@@ -222,6 +233,7 @@ function emptyState() {
     el('h2', '', 'What should Flaude do?'),
     el('p', '', ready ? 'Ask about your deployments, logs or code. Persian and English both work.'
       : 'Start by adding a Railway account on the Accounts page.'),
+    ready && state.chats.length ? null : guide(!!ready),
     ready ? el('div', 'starters', ...tiles) : Object.assign(el('a', 'cta', 'Add an account'), {href: '#accounts'}));
 }
 
@@ -324,7 +336,7 @@ function draw() {
   $('where').textContent = current && current.account ? current.account + ' · ' + current.project + ' / ' + current.env : '';
   const messages = current ? current.messages : [];
   $('userstats').textContent = state.accounts.length + ' Railway accounts · ' + state.chats.length + ' chats';
-  const key = JSON.stringify([chat, messages.length]);
+  const key = JSON.stringify([chat, messages.length, !messages.length && !!state.accounts.length]);
   if (key !== drawn) {
     drawn = key;
     const nodes = messages.map(message);

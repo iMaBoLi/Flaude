@@ -475,3 +475,10 @@ h1,h2,h3,.sheettitle{line-height:1.25;letter-spacing:-.01em;text-wrap:balance}
 .starter{padding:var(--s-1h) var(--s-6) var(--s-1h) var(--s-2);gap:var(--s-half)}.empty{gap:var(--s-1)}.emptylogo{width:48px;height:48px}
 }
 ::placeholder{color:var(--muted);opacity:1}
+/* first run: the same line with stations as the agent's work */
+.guide{list-style:none;margin:0 0 var(--s-1);padding:0;counter-reset:step}
+.guide li{counter-increment:step;display:flex;align-items:center;gap:var(--s-1h);min-height:32px;color:var(--muted)}
+.guide li::before{content:counter(step);display:grid;place-items:center;width:24px;height:24px;flex:none;border:2px solid var(--control);border-radius:50%;font-size:var(--t-xs);font-weight:700}
+.guide li[aria-current]{color:var(--text);font-weight:700}.guide li[aria-current]::before{border-color:var(--accent)}
+.guide li.done::before{content:"✓";background:var(--a1);border-color:var(--a1);color:var(--on)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
