@@ -132,7 +132,7 @@ Replace unnecessary traditional interactions with more intuitive alternatives.
 
 Every new interaction must be functional, not decorative.
 
-# 5. REDESIGN THE NAVIGATION SYSTEM
+# 5. REDESIGN THE NAVIGATION SYSTEM ✅
 
 Do not assume the existing navigation is correct.
 
