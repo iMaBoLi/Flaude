@@ -909,7 +909,9 @@ let signingUp = false;
 function authMode(signup) {
   signingUp = signup;
   document.querySelectorAll('[data-auth]').forEach(b => b.classList.toggle('on', (b.dataset.auth === 'signup') === signup));
-  $('password2').hidden = !signup;
+  $('again').hidden = $('passhint').hidden = !signup;
+  $('authtitle').textContent = signup ? 'Create your account' : 'Welcome back';
+  $('authsub').textContent = signup ? 'Your chats and Railway accounts stay private to you.' : 'Sign in to your chats and Railway accounts.';
   $('password2').required = signup;
   $('password').autocomplete = signup ? 'new-password' : 'current-password';
   $('password').minLength = signup ? 8 : 0;
@@ -965,6 +967,12 @@ async function start() {
   if (!$('app').hidden) route();
 }
 
+$('showpass').onclick = () => {
+  const shown = $('password').type === 'password';
+  $('password').type = $('password2').type = shown ? 'text' : 'password';
+  $('showpass').textContent = shown ? 'Hide' : 'Show';
+  $('showpass').setAttribute('aria-pressed', shown);
+};
 document.querySelectorAll('[data-auth]').forEach(b => b.onclick = () => authMode(b.dataset.auth === 'signup'));
 $('signin').onsubmit = async e => {
   e.preventDefault();

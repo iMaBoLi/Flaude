@@ -585,3 +585,12 @@ button[aria-busy=true]::after{content:"";display:inline-block;width:12px;height:
 .themepreview .card{padding:var(--s-2)}
 span.badge.primary{border-color:var(--a1)}
 @media(max-width:1100px){#themes .menucard{grid-column:1/-1}#themes .menucard:nth-of-type(2){grid-row:auto}}
+
+/* ===== sign in: labelled fields on a raised card ===== */
+.signbox{width:min(416px,calc(100% - var(--s-4)));margin-block:var(--s-3);padding:var(--s-4);gap:var(--s-2);background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--e2)}
+.signbox header p{margin:var(--s-half) 0 0}
+.authfield{display:flex;flex-direction:column;gap:var(--s-half)}.authfield label{font-weight:600;font-size:var(--t-s)}
+.authfield input{width:100%;min-height:48px}
+.passwrap{position:relative;display:flex}.passwrap input{padding-inline-end:var(--s-8)}
+.passwrap button{position:absolute;inset-inline-end:var(--s-half);top:var(--s-half);bottom:var(--s-half);font-size:var(--t-xs)}
+@media(max-width:760px){.signbox{padding:var(--s-3) var(--s-2);align-self:start}}

@@ -15,11 +15,15 @@
     <ul class="signlist"><li>Sign in to your own private space</li><li>Add your Railway account</li><li>Ask, and watch every step live</li></ul>
   </div>
   <div class="signbox">
-    <h1>Welcome</h1>
+    <header><h1 id="authtitle">Welcome back</h1><p id="authsub" class="muted">Sign in to your chats and Railway accounts.</p></header>
     <div class="authtabs" role="tablist"><button type="button" data-auth="signin" class="on">Sign in</button><button type="button" data-auth="signup">Sign up</button></div>
-    <input id="username" placeholder="Username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="64" required>
-    <input id="password" type="password" placeholder="Password" autocomplete="current-password" required>
-    <input id="password2" type="password" placeholder="Repeat the password" autocomplete="new-password" hidden>
+    <div class="authfield"><label for="username">Username</label>
+      <input id="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="64" required></div>
+    <div class="authfield"><label for="password">Password</label>
+      <span class="passwrap"><input id="password" type="password" autocomplete="current-password" aria-describedby="passhint" required><button type="button" id="showpass" class="ghost" aria-pressed="false" aria-controls="password password2">Show</button></span>
+      <small id="passhint" class="muted" hidden>At least 8 characters.</small></div>
+    <div class="authfield" id="again" hidden><label for="password2">Repeat the password</label>
+      <input id="password2" type="password" autocomplete="new-password"></div>
     <small id="autherror" class="bad" role="alert" hidden></small>
     <button id="authgo" class="primary">Sign in</button>
   </div>
