@@ -27,18 +27,18 @@
 
 <div id="app" hidden>
   <nav id="rail" aria-label="Main">
-    <a class="brand" href="#chat" title="Flaude"><img src="/static/logo.svg" alt="Flaude" width="40" height="40"></a>
-    <button id="new" type="button" class="rail-new" title="New chat" aria-label="New chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-    <button type="button" class="railbtn listbtn" title="Show or hide the chat list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5"/></svg><span>Chats</span></button>
+    <a class="brand" href="#chat" title="Flaude"><img src="/static/logo.svg" alt="" width="32" height="32"><b class="wordmark">Flaude</b></a>
+    <button id="new" type="button" class="rail-new" title="New chat" aria-label="New chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>New chat</span></button>
+    <button id="palettebutton" type="button" class="railbtn" title="Search and commands (Ctrl+K)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14M20 20l-4-4"/></svg><span>Search</span><kbd>Ctrl K</kbd></button>
+    <button type="button" class="railbtn listbtn" title="Show or hide the chat list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5"/></svg><span>Chat</span></button>
     <a href="#accounts" data-page="accounts" class="railbtn" title="Railway accounts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a3.5 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7M22 19v-1a4 4 0 0 0-3-3.800M16 3.200a3.500 3.500 0 0 1 0 6.600"/></svg><span>Accounts</span></a>
     <a href="#costs" data-page="costs" class="railbtn" title="Costs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Costs</span></a>
-    <button id="savingsbutton" type="button" class="railbtn" title="Usage savings for all chats"><span class="accicon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 4 14h7l-1 7 9-11h-7z"/></svg></span><span class="acctext">Savings</span></button>
-    <span class="grow"></span>
-    <button id="theme" type="button" class="railbtn" title="Appearance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.500 0 2-1 1.500-2.200-.6-1.400.2-2.800 1.800-2.800H18a3 3 0 0 0 3-3c0-5.500-4-10-9-10M7.500 11h.01M10 7.500h.01M15 7.500h.01"/></svg><span>Style</span></button>
+    <button id="savingsbutton" type="button" class="railbtn" title="Usage savings for all chats"><span class="accicon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 4 14h7l-1 7 9-11h-7z"/></svg></span><span>Savings</span></button>
+    <button id="theme" type="button" class="railbtn" title="Appearance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.500 0 2-1 1.500-2.200-.6-1.400.2-2.800 1.800-2.800H18a3 3 0 0 0 3-3c0-5.500-4-10-9-10M7.500 11h.01M10 7.500h.01M15 7.500h.01"/></svg><span>Appearance</span></button>
     <button id="userbutton" type="button" class="userbutton" aria-haspopup="menu" aria-expanded="false" title="Your account"><span class="avatar" id="userletter"></span><span class="userinfo"><b id="username-label" dir="auto"></b><small id="userstats"></small></span></button>
   </nav>
   <aside id="side">
-    <div class="sidehead"><h2>Chats</h2><input id="find" type="search" placeholder="Search chats…" dir="auto"></div>
+    <div class="sidehead"><h2 class="sr-only">Chats</h2><input id="find" type="search" placeholder="Search chats…" dir="auto"></div>
     <div id="chats"></div>
   </aside>
 
@@ -46,8 +46,8 @@
     <section id="page-chat" class="page">
       <header class="topbar">
         <div class="grow heading"><b id="title" dir="auto"></b><small id="where" class="muted"></small></div>
-        <button type="button" class="ghost icon" data-find="log" title="Search in this chat" aria-label="Search in this chat"><svg viewBox="0 0 24 24"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14M20 20l-4-4"/></svg></button>
-        <button id="chatmore" type="button" class="ghost icon dots" title="Chat actions" aria-label="Chat actions"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button>
+        <button type="button" class="ghost icon" data-find="log" data-tip="Search in this chat" aria-label="Search in this chat"><svg viewBox="0 0 24 24"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14M20 20l-4-4"/></svg></button>
+        <button id="chatmore" type="button" class="ghost icon dots" data-tip="Chat actions" aria-label="Chat actions"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button>
         
       </header>
       <div class="findbar" data-log="log" hidden><input type="search" placeholder="Search in this chat" dir="auto"><small></small><button type="button" data-step="-1">↑</button><button type="button" data-step="1">↓</button><button type="button" data-step="0">✕</button></div>

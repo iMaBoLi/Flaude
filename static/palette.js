@@ -44,6 +44,7 @@ const matches = (query, label) => query.toLowerCase().split(/\s+/).every(word =>
     box.showModal();
     input.oninput();
   }
+  $('palettebutton').onclick = openPalette;
   document.addEventListener('keydown', e => {
     // e.code too: with a Persian keyboard the K key types another letter.
     if ((e.ctrlKey || e.metaKey) && (e.code === 'KeyK' || e.key.toLowerCase() === 'k')) { e.preventDefault(); openPalette(); }
