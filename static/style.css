@@ -611,3 +611,7 @@ span.badge.primary{border-color:var(--a1)}
 #log>.skeleton{max-width:768px;margin:0 auto var(--s-3);min-height:88px}
 .shortcuts h2{margin-bottom:var(--s-2)}.shortcuts dl{display:grid;grid-template-columns:auto 1fr;gap:var(--s-1) var(--s-2);margin:0 0 var(--s-2)}
 .shortcuts dd{margin:0}.shortcuts kbd{display:inline-block;margin:0;white-space:nowrap}
+/* phones: each tab is at least as wide as its label */
+input[type=range]{min-height:32px}
+@media(max-width:760px){#rail .railbtn,#rail .rail-new{flex:1 0 auto}#rail .userbutton{margin:0}}
+@media(max-width:360px){#rail .railbtn span:not(.accicon),#rail .rail-new span{display:none}}
