@@ -32,7 +32,7 @@ Five wrong passwords lock a username for 15 minutes.
 ### Railway accounts
 - Add an account by pasting its account token in the form on the accounts page.
 - Remaining credits and agent usage per account.
-- Accounts are used in the order they were added. At a limit, the next one continues the unfinished work.
+- Accounts are used in priority order. At a limit, the next one continues the unfinished work.
 
 ### Chat settings
 One page, saved separately for each chat.
@@ -40,7 +40,7 @@ One page, saved separately for each chat.
 - A standing instruction sent to every new agent.
 
 ### Usage savings
-Opened from the side rail, used in all chats.
+Opened from the spine, used in all chats.
 - Presets: Max saver, Balanced, Full power.
 - History sent to a new agent session, fresh sessions, and a cost limit per request.
 - Low reasoning effort, unless a chat has its own level.
@@ -64,7 +64,10 @@ matches, and to end its answer with the skills it used. While Superpowers is on,
 
 ### Appearance
 - Six themes with light, dark and system modes, your own accent and message colors, text size and animations.
-- One labelled sidebar on desktop, a bottom bar on phones. Vazirmatn is served by the site.
+- A spine to move between pages, a chat library and the work itself on desktop; a bottom bar on phones. Vazirmatn is
+  served by the site.
+- The chat reads as a document, with the running work in a side panel and an outline of your questions.
+- G then C, A, O or P jumps to the chat, accounts, costs or appearance.
 
 ## Run locally
 

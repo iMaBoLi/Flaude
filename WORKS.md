@@ -154,7 +154,7 @@ Do not combine every navigation pattern just because they look modern.
 
 The result must be intuitive, efficient and visually distinctive.
 
-# 6. REBUILD THE COMPONENT SYSTEM
+# 6. REBUILD THE COMPONENT SYSTEM ✅
 
 Do not merely restyle existing components.
 

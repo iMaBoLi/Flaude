@@ -49,38 +49,32 @@ def markup(text):
 
 
 PAGE_STYLE = """
-::-webkit-scrollbar{width:11px;height:11px}
-::-webkit-scrollbar-thumb{background:var(--accent);border:3px solid transparent;background-clip:padding-box;border-radius:99px}
-:root{--bg:#08090b;--card:#101216;--line:#272b33;--text:#eef1e8;--muted:#8d938a;--code:#0b0c0f;--accent:#c8ff4d}
-:root[data-theme=light]{--bg:#f2f1ea;--card:#fff;--line:#d6d4c8;--text:#14160f;--muted:#66695c;--code:#eceade;--accent:#4d6b00}
+:root{--bg:#100d20;--card:#19152f;--line:#322c56;--text:#f0edff;--muted:#aea8d0;--code:#0b0918;--accent:#ab9aff;--spine:#08061a}
+:root[data-theme=light]{--bg:#f6f6fd;--card:#fff;--line:#d9d7ee;--text:#17132f;--muted:#55506f;--code:#efeefa;--accent:#4a2bd4;--spine:#1d1250}
 *{box-sizing:border-box}
-body{margin:0;color:var(--text);font:15px/1.75 Vazirmatn,Inter,"Segoe UI",Tahoma,sans-serif;background:var(--bg);
- background-image:radial-gradient(900px 500px at 100% -10%,#c8ff4d14,transparent);background-attachment:fixed}
-main{max-width:860px;margin:0 auto;padding:28px 16px 60px}
-header{padding:24px;border-radius:22px;color:#0b0d08;background:#c8ff4d}
-header h1{margin:0;font-size:24px}header p{margin:6px 0 0;opacity:.88}
-.bar{position:sticky;top:0;z-index:2;display:flex;gap:8px;padding:12px 0;backdrop-filter:blur(10px)}
-.bar input,.bar button{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px}
+body{margin:0;color:var(--text);font:15px/1.8 Vazirmatn,"Segoe UI",Tahoma,sans-serif;background:var(--bg)}
+header{padding:48px max(16px,calc(50% - 380px)) 28px;color:#efecff;background:var(--spine)}
+header h1{margin:0;font-size:48px;font-weight:900;letter-spacing:-.04em;line-height:1.1}header p{margin:8px 0 0;opacity:.8}
+main{max-width:792px;margin:0 auto;padding:0 16px 60px}
+.bar{position:sticky;top:0;z-index:2;display:flex;gap:8px;padding:12px 0;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar input,.bar button{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:4px;padding:8px 14px}
 .bar input{flex:1;min-width:0}.bar button{cursor:pointer}
-nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
-nav a{color:var(--accent);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:3px 12px;background:var(--card)}
-h2{margin:30px 0 12px;font-size:17px}h2 small{color:var(--muted);font-weight:400;margin:0 8px}
-.msg{display:flex;flex-direction:column;align-items:flex-start;margin:14px 0}
-.msg[hidden]{display:none}
-.msg .who{font-size:12px;color:var(--muted);margin:0 8px 4px}
-.bubble{max-width:88%;min-width:0;padding:12px 16px;border-radius:18px;border-top-left-radius:5px;background:var(--card);border:1px solid var(--line);overflow-wrap:anywhere}
-.user{align-items:flex-end}
-.user .bubble{color:#0b0d08;border:0;border-radius:12px;background:#c8ff4d}
-.system{align-items:center}
-.system .bubble{font-size:13px;color:var(--muted);border-style:dashed;border-radius:999px}
+nav{display:flex;flex-direction:column;margin-top:16px}
+nav a{color:var(--accent);text-decoration:none;border-bottom:1px solid var(--line);padding:6px 0}
+h2{margin:44px 0 12px;font-size:22px;font-weight:900;border-bottom:2px solid var(--text);padding-bottom:8px}h2 small{color:var(--muted);font-weight:400;font-size:13px;margin:0 10px}
+.msg{margin:16px 0}.msg[hidden]{display:none}
+.who{font-size:12px;color:var(--muted);margin-bottom:4px}
+.bubble{overflow-wrap:anywhere;min-width:0}
+.user{padding-top:20px}.user .bubble{font-size:19px;font-weight:800;line-height:1.6;border-inline-start:5px solid var(--accent);padding-inline-start:14px}
+.system{text-align:center;color:var(--muted);font-size:13px}
 .line{white-space:pre-wrap;unicode-bidi:plaintext;text-align:start}.gap{height:10px}
-h3{margin:8px 0 4px;font-size:16px}
-a{color:var(--accent)}.user a{color:#0b0d08}
-code{font-family:"JetBrains Mono",Vazirmatn,Consolas,monospace;font-size:13px;background:#88998833;padding:1px 5px;border-radius:6px}
-pre{position:relative;background:var(--code);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:34px 14px 12px;overflow-x:auto;text-align:left}
+h3{margin:14px 0 4px;font-size:17px;font-weight:900}
+a{color:var(--accent)}
+code{font-family:ui-monospace,Consolas,Vazirmatn,monospace;font-size:13px;background:var(--code);padding:1px 5px;border-radius:3px}
+pre{position:relative;background:var(--code);color:var(--text);border-inline-start:3px solid var(--accent);border-radius:4px;padding:36px 16px 12px;overflow-x:auto;text-align:left}
 pre code{background:none;padding:0}
-.copy{position:absolute;top:6px;right:8px;font-size:11px;color:var(--muted);background:none;border:1px solid var(--line);border-radius:8px;cursor:pointer}
-footer{margin-top:36px;text-align:center;color:var(--muted);font-size:12px}
+.copy{position:absolute;top:6px;right:8px;font-size:11px;color:var(--muted);background:none;border:1px solid var(--line);border-radius:4px;cursor:pointer}
+footer{margin-top:36px;color:var(--muted);font-size:12px}
 """
 
 PAGE_SCRIPT = """
@@ -113,9 +107,9 @@ def page(name, conversations):
     return ('<!doctype html><html data-theme="dark"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>Flaude · {html.escape(name)}</title>'
-            '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap"><style>{PAGE_STYLE}</style></head><body><main>'
+            '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap"><style>{PAGE_STYLE}</style></head><body>'
             f'<header><h1>Flaude</h1><p>Account: {html.escape(name)} · '
-            f'{len(conversations)} conversations · {total} messages</p></header>'
+            f'{len(conversations)} conversations · {total} messages</p></header><main>'
             '<div class="bar"><input id="search" type="search" placeholder="Search messages…" dir="auto">'
             f'<button id="theme" type="button">Theme</button></div>{nav}{"".join(body)}'
             f'<footer>Exported by Flaude</footer></main><script>{PAGE_SCRIPT}</script></body></html>')
