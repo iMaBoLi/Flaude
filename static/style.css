@@ -274,9 +274,6 @@ input.switch::after{content:"";position:absolute;top:3px;left:3px;width:16px;hei
 input.switch:checked{background:var(--a1);border-color:var(--a1)}input.switch:checked::after{left:21px;background:var(--on)}
 
 /* drawers, sheets, menus, dialogs */
-.drawer{position:fixed;top:0;bottom:0;right:0;width:min(390px,100vw);z-index:var(--z-modal);overflow-y:auto;padding:var(--s-3);display:flex;flex-direction:column;gap:var(--s-2);background:var(--panel);border-left:1px solid var(--line2);box-shadow:var(--pop);animation:drawer .3s cubic-bezier(.2,.9,.3,1)}
-.drawer>*{flex:none}
-@keyframes drawer{from{transform:translateX(105%)}}
 .drawerhead{display:flex;align-items:center;gap:var(--s-1)}
 .field{display:flex;flex-direction:column;gap:var(--s-half);font:600 var(--t-xs) var(--sans);color:var(--muted)}
 .field>*{font-family:var(--sans);font-size:var(--t-s)}
@@ -580,3 +577,11 @@ button[aria-busy=true]::after{content:"";display:inline-block;width:12px;height:
 .costtable th[aria-sort] button{color:var(--accent)}
 .costtable th[aria-sort=descending] button::after{content:" ↓"}.costtable th[aria-sort=ascending] button::after{content:" ↑"}
 .costtable tbody tr:hover{background:var(--soft)}
+
+/* ===== appearance page ===== */
+#themes .menucard{grid-column:span 6;padding:var(--s-3)}#themes .menucard:nth-of-type(2){grid-row:span 2}
+.themepreview{display:flex;flex-direction:column;gap:var(--s-1h);padding:var(--s-3);border:1px solid var(--line);border-radius:var(--r);background:var(--bg);box-shadow:var(--e2)}
+.themepreview .bubble{align-self:flex-end;padding:var(--s-1) var(--s-2);border-radius:var(--r) var(--r) var(--s-half) var(--r);background:var(--mine,var(--a1));color:var(--mine-text,var(--on))}
+.themepreview .card{padding:var(--s-2)}
+span.badge.primary{border-color:var(--a1)}
+@media(max-width:1100px){#themes .menucard{grid-column:1/-1}#themes .menucard:nth-of-type(2){grid-row:auto}}

@@ -95,13 +95,16 @@ function drawThemes() {
   }));
   const section = (title, ...rows) => el('section', 'menucard', el('h3', '', title), ...rows);
   $('themes').replaceChildren(
-    el('div', 'drawerhead', el('b', 'grow sheettitle', 'Appearance'), btn('✕', () => $('themes').hidden = true, 'ghost icon')),
+    el('div', 'themepreview', el('div', 'bubble', 'Why did my last deployment fail?'),
+      el('div', 'card', el('b', '', 'Flaude'), el('span', 'muted', 'The build ran out of memory. This is how answers look.'),
+        el('div', 'row', el('span', 'primary badge', 'Primary'), el('span', 'badge', 'Badge')))),
     section('Mode', modes),
     section('Theme', swatches,
       el('div', 'row', el('span', 'grow', 'My own colors'), ...colors),
       el('div', 'row', el('span', 'grow', 'My message color'), mine, btn('Reset', () => change({mine: ''})))),
     section('Reading', el('label', 'field', 'Text size', size), el('label', 'toggle', 'Animations', motion)));
 }
-$('theme').onclick = () => { $('themes').hidden = !$('themes').hidden; drawThemes(); };
+window.addEventListener('hashchange', () => { if (location.hash === '#style') drawThemes(); });
 loadLook();
-start();
+if (location.hash === '#style') drawThemes();
+start().then(() => location.hash === '#style' && drawThemes());

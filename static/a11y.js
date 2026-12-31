@@ -1,11 +1,11 @@
-/* Keyboard and screen reader support for sheets, the appearance drawer, the account menu and new answers. */
+/* Keyboard and screen reader support for sheets, the account menu and new answers. */
 (() => {
-  const DIALOGS = ['savings', 'runopts', 'themes'];
+  const DIALOGS = ['savings', 'runopts'];
   const inside = box => [...box.querySelectorAll('a[href], button, input, textarea, summary, [tabindex]')]
     .filter(n => !n.disabled && n.checkVisibility());
   const current = () => DIALOGS.map($).find(box => !box.hidden);
   let opener = null, last = null;
-  document.addEventListener('focusin', e => { if (!e.target.closest('#savings, #runopts, #themes, .options')) last = e.target; });
+  document.addEventListener('focusin', e => { if (!e.target.closest('#savings, #runopts, .options')) last = e.target; });
   const sync = () => {
     const box = current();
     if (box && !box.contains(document.activeElement)) {
@@ -17,8 +17,6 @@
     }
   };
   for (const id of DIALOGS) new MutationObserver(sync).observe($(id), {attributes: true, attributeFilter: ['hidden'], childList: true});
-  $('themes').setAttribute('role', 'dialog');
-  $('themes').setAttribute('aria-label', 'Appearance');
   for (const id of ['savings', 'runopts']) $(id).firstElementChild.setAttribute('aria-modal', 'true');
 
   document.addEventListener('keydown', e => {

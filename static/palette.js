@@ -8,7 +8,7 @@ const matches = (query, label) => query.toLowerCase().split(/\s+/).every(word =>
     ['Show or hide the chat list', toggleList],
     ['Usage savings', () => $('savingsbutton').click()],
     ['Settings of this chat', () => { location.hash = '#chat'; $('savertoggle').click(); }],
-    ['Appearance', () => $('theme').click()],
+    ['Appearance', () => location.hash = '#style'],
     ['Export all chats', () => $('exportall').click()],
     ...[...(state?.chats || [])].reverse().map(c => ['Chat: ' + (c.title || 'New chat'),
       () => { location.hash = '#chat'; openChat(c.id); }])];

@@ -861,9 +861,10 @@ function drawCosts() {
 /* ---------------- navigation and events ---------------- */
 
 function route() {
-  const page = ['#accounts', '#costs'].includes(location.hash) ? location.hash.slice(1) : 'chat';
+  const page = ['#accounts', '#costs', '#style'].includes(location.hash) ? location.hash.slice(1) : 'chat';
   document.querySelectorAll('.page').forEach(p => p.hidden = p.id !== 'page-' + page);
   document.querySelectorAll('[data-page]').forEach(a => a.classList.toggle('on', a.dataset.page === page));
+  document.querySelector('#rail .listbtn').classList.toggle('on', page === 'chat');
   $('runopts').hidden = $('savings').hidden = true;
   $('side').classList.remove('open');
   if ($('app').hidden) return;
@@ -943,7 +944,7 @@ $('userbutton').onclick = async () => {
   if (fresh) { me = fresh; drawUser(); }
 };
 document.addEventListener('click', e => {
-  if (!e.target.closest('#usermenu, #userbutton') || e.target.closest('#usermenu a, #theme, #exportall, #notify')) closeUserMenu();
+  if (!e.target.closest('#usermenu, #userbutton') || e.target.closest('#usermenu a, #exportall, #notify')) closeUserMenu();
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeUserMenu(); });
 $('passwordtoggle').onclick = () => $('passwordform').hidden = !$('passwordform').hidden;
@@ -1005,7 +1006,7 @@ $('new').onclick = () => { location.hash = '#chat'; openChat(null); $('text').fo
 /* The sidebar opens and closes: an overlay on phones, a column that can be folded on wide screens. */
 const phone = matchMedia('(max-width:760px)');
 function toggleList() {
-  if (['#accounts', '#costs'].includes(location.hash)) { // go to the chats, with the list open
+  if (['#accounts', '#costs', '#style'].includes(location.hash)) { // go to the chats, with the list open
     history.pushState(null, '', '#chat');
     route();
     if (phone.matches) return $('side').classList.add('open');

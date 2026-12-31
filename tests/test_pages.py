@@ -19,3 +19,10 @@ def test_costs_have_a_period_switch_and_a_sortable_table_of_requests(run):
     page, script = read("index.html"), read("app.js")
     assert 'data-days="7"' in page and 'data-days="30"' in page
     assert "costtable" in script and "aria-sort" in script
+
+
+def test_appearance_is_its_own_page_with_a_preview():
+    page = read("index.html")
+    assert 'id="page-style"' in page and 'href="#style" data-page="style"' in page
+    assert "themepreview" in read("themes.js")
+    assert "'themes'" not in read("a11y.js")
