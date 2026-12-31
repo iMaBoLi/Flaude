@@ -676,10 +676,16 @@ function usageBlock(w) {
 }
 
 let accData = null;
+/* A page that could not load says why and offers to try again. */
+function failed(box, what, retry) {
+  box.replaceChildren(el('div', 'error-state', el('b', '', 'Could not load ' + what),
+    el('p', 'muted', 'Check your connection, then try again.'), btn('Try again', retry, 'primary')));
+}
+const skeletons = count => Array.from({length: count}, () => el('span', 'skeleton'));
 async function loadAccounts(fresh) {
-  if (!$('accounts').children.length) $('accounts').replaceChildren(el('p', 'muted', 'Loading usage…'));
+  if (!accData) $('accounts').replaceChildren(...skeletons(2));
   const data = await call('accounts' + (fresh ? '?fresh=1' : ''));
-  if (!data) return;
+  if (!data) return accData ? undefined : failed($('accounts'), 'your accounts', () => loadAccounts(fresh));
   accData = data;
   drawAccounts();
 }
@@ -775,7 +781,7 @@ function drawAccounts() {
     && [a.name, a.label, a.email, a.full_name, a.note].join(' ').toLowerCase().includes(q));
   if (by) shownRows.sort(by);
   $('accounts').replaceChildren(...shownRows.map(a => accountCard(a, rows.indexOf(a), rows.length)));
-  if (!shownRows.length) $('accounts').replaceChildren(el('div', 'noaccounts',
+  if (!shownRows.length) $('accounts').replaceChildren(el('div', 'empty-state',
     el('b', '', rows.length ? 'Nothing matches' : 'No accounts yet'),
     el('p', 'muted', rows.length ? 'Change the search or filter.' : 'Paste an account token above to start chatting.')));
 }
