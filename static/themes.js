@@ -55,7 +55,13 @@ function applyLook() {
 }
 device.addEventListener('change', () => look && applyLook());
 
-function change(fields) { Object.assign(look, fields); applyLook(); drawThemes(); }
+function change(fields) {
+  Object.assign(look, fields);
+  const redraw = () => { applyLook(); drawThemes(); };
+  const still = !look.motion || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (still || !document.startViewTransition) redraw();
+  else document.startViewTransition(redraw);
+}
 function drawThemes() {
   const input = (type, value) => {
     const node = el('input');

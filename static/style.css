@@ -600,3 +600,11 @@ span.badge.primary{border-color:var(--a1)}
 .toast.leaving{animation:toastout .2s ease forwards}
 @keyframes toastin{from{opacity:0;transform:translateX(24px)}}
 @keyframes toastout{to{opacity:0;transform:translateX(24px)}}
+
+/* ===== open and close: dialogs, menus and sections leave as smoothly as they arrive ===== */
+.overlay,#usermenu,#chatmenu{opacity:1;transition:opacity var(--d-mid) var(--ease),display var(--d-mid) allow-discrete}
+.overlay[hidden],#usermenu[hidden],#chatmenu[hidden]{opacity:0;pointer-events:none}
+@starting-style{.overlay,#usermenu,#chatmenu{opacity:0}}
+:root{interpolate-size:allow-keywords}
+.advanced::details-content{height:0;overflow:clip;transition:height var(--d-mid) var(--ease),content-visibility var(--d-mid) allow-discrete}
+.advanced[open]::details-content{height:auto}
