@@ -1,489 +1,351 @@
-COMPLETE WEBSITE REDESIGN — TOTAL PRODUCT TRANSFORMATION
+# RADICAL WEBSITE REDESIGN — REBUILD THE PRODUCT FROM THE GROUND UP
 
-PRIMARY OBJECTIVE
+## CORE DIRECTIVE
 
-Completely redesign, rebuild and transform the entire website into a premium, modern, visually distinctive and professionally engineered digital product.
+I am NOT asking you to improve the existing website.
 
-THIS IS A COMPLETE PRODUCT TRANSFORMATION, NOT A COSMETIC UI UPDATE.
+I am NOT asking you to modernize its CSS.
 
-I do NOT want the existing website with different colors, fonts, button positions or slightly modified components.
+I am NOT asking you to move buttons, change colors, replace fonts, add shadows or rearrange existing cards.
 
-I want an entirely new visual identity, a redesigned user experience, a new component ecosystem and a significantly more sophisticated interface.
+**I WANT YOU TO REIMAGINE AND REBUILD THE ENTIRE WEBSITE.**
 
-Think like a world-class Creative Director, Senior Product Designer, UX Architect and Senior Frontend Engineer working together.
+The previous redesign approach was insufficient because it preserved too much of the original interface.
 
-You have creative freedom to rethink and replace existing design decisions. Do not feel restricted by the current interface.
+This time, the existing visual structure must NOT be treated as the foundation of the new design.
 
-However, preserve the core purpose, essential functionality, data integrity and existing integrations of the product.
+Treat the current website as an old product that needs a complete design and experience overhaul.
 
----
-
-PHASE 1 — COMPLETE PROJECT ANALYSIS
-
-Before implementing anything, thoroughly inspect the entire project.
-
-Analyze:
-
-- All existing pages and routes.
-- Current UI and component architecture.
-- Existing design system and styling.
-- Navigation and page hierarchy.
-- All interactive components.
-- Existing functionality and user workflows.
-- Responsive behavior.
-- Existing themes and customization options.
-- Dependencies and frontend technologies.
-- Backend integrations and API connections.
-
-Identify outdated designs, inconsistent components, poor UX decisions, unnecessary complexity and opportunities for improvement.
-
-Do not start by randomly changing CSS.
-
-First understand the complete product and establish a comprehensive redesign strategy.
+Your goal is to create a substantially different product experience while preserving its essential functionality and purpose.
 
 ---
 
-PHASE 2 — THREE MANDATORY TRANSFORMATION LAYERS
+# 1. BREAK THE EXISTING DESIGN
 
-All three layers are mandatory. They must be implemented together and integrated into one coherent product.
+Start by critically evaluating the current website.
 
-LAYER 01 — VISUAL IDENTITY TRANSFORMATION
+Identify the elements that make it look outdated, generic, repetitive or visually uninteresting.
 
-Completely replace the existing visual identity.
+Do not automatically reuse:
 
-This layer must introduce a new design language rather than modifying the old one.
+- Existing page layouts.
+- Existing section arrangements.
+- Existing card structures.
+- Existing navigation patterns.
+- Existing component compositions.
+- Existing visual hierarchy.
+- Existing interaction patterns.
+- Existing design conventions.
 
-Visual redesign requirements
+You are explicitly authorized to replace these structures completely.
 
-- Completely rethink the visual appearance of every page.
-- Establish a distinctive and recognizable visual identity.
-- Redesign page compositions and content presentation.
-- Introduce sophisticated spacing and proportions.
-- Create a strong visual hierarchy.
-- Redesign backgrounds, surfaces and visual depth.
-- Reconsider borders, shadows, radiuses and gradients.
-- Improve typography and font combinations.
-- Create a consistent iconography system.
-- Introduce visually interesting but controlled decorative elements.
+Do not let the existing design limit your creativity.
 
-Design direction
+# 2. REINVENT THE ENTIRE PAGE ARCHITECTURE
 
-The website should feel:
+This is one of the most important requirements.
 
-- Premium.
-- Minimal yet sophisticated.
-- Modern and futuristic where appropriate.
-- Clean and uncluttered.
-- Visually balanced.
-- Professionally crafted.
-- Distinctive rather than template-based.
+Do not preserve the current page structure simply because it already exists.
 
-Avoid generic dashboard designs and repetitive layouts.
+For every page, reconsider:
 
-Every page should have its own appropriate composition while remaining visually consistent with the overall design system.
+- What should users see first?
+- How should information be presented?
+- Which sections deserve visual priority?
+- What should be grouped together?
+- What should be separated?
+- Which elements should be interactive?
+- How can the page become more visually engaging?
+- How can the user accomplish tasks more naturally?
 
-LAYER 02 — UX & INFORMATION ARCHITECTURE TRANSFORMATION
+Create completely new page compositions.
 
-Do not just redesign how the website looks. Redesign how it works and how users interact with it.
+Examples of acceptable transformations:
 
-Reconsider the entire user experience.
+- Replacing traditional card grids with editorial layouts.
+- Replacing static sections with interactive workspaces.
+- Replacing conventional dashboards with contextual information layouts.
+- Introducing split-screen compositions.
+- Using asymmetric layouts where appropriate.
+- Creating immersive hero sections.
+- Introducing floating contextual controls.
+- Replacing repetitive content blocks with dynamic visual sections.
+- Introducing new information presentation patterns.
 
-UX requirements
+These are examples, not mandatory templates.
 
-- Reevaluate the purpose and structure of every page.
-- Improve navigation and information architecture.
-- Reorganize content into more logical sections.
-- Simplify complicated workflows.
-- Reduce unnecessary clicks and interactions.
-- Make important actions easier to discover.
-- Improve accessibility of frequently used features.
-- Improve the relationship between different pages.
-- Remove redundant elements and unnecessary complexity.
-- Introduce contextual actions and intelligent shortcuts where useful.
+Choose the best structure based on the actual purpose of each page.
 
-Functional improvements
+# 3. CREATE A COMPLETELY NEW VISUAL LANGUAGE
 
-You are allowed to improve existing features and introduce new capabilities when they provide genuine value.
+The final website must be immediately recognizable as a different design.
 
-Consider:
+Develop a new visual identity from scratch.
 
-- Contextual menus.
-- Quick actions.
-- Advanced search.
-- Smart filtering.
-- Better content organization.
-- Improved settings architecture.
-- Useful keyboard shortcuts.
-- Interactive dashboards.
-- Better notifications.
-- More intuitive user workflows.
+Redesign:
 
-Do not add features just for decoration. Every addition must have a clear purpose.
+- Overall composition.
+- Background architecture.
+- Surface hierarchy.
+- Typography system.
+- Color relationships.
+- Spacing philosophy.
+- Shape language.
+- Borders and separators.
+- Iconography.
+- Visual depth.
+- Content presentation.
+- Navigation appearance.
 
-LAYER 03 — COMPLETE COMPONENT ECOSYSTEM TRANSFORMATION
+Do not simply apply a new color palette to existing components.
 
-Rebuild the component ecosystem with a unified and reusable design system.
+Create a distinctive visual personality.
 
-Do not simply restyle existing components.
+Avoid generic AI-generated dashboard aesthetics.
 
-Reconsider their structure, appearance, behavior and interaction patterns.
+Avoid making every section look like a rounded card.
 
-Components requiring complete redesign
+Use varied visual compositions and deliberate contrast between different areas.
 
-- Primary and secondary buttons.
-- Icon buttons.
-- Navigation bars.
-- Sidebars.
-- Dropdown menus.
-- Context menus.
-- Cards and content panels.
-- Forms and input fields.
-- Search components.
-- Selectors and switches.
-- Dialogs and modals.
-- Popovers and tooltips.
-- Tables and data lists.
-- Tabs and segmented controls.
-- Notifications and alerts.
-- Badges and status indicators.
-- Loading indicators.
-- Skeleton screens.
-- Empty states.
-- Error states.
-- Success states.
-- Pagination components.
+# 4. REBUILD THE INTERACTION EXPERIENCE
 
-Component standards
+The website must not only look different. It must behave differently.
 
-Every component must have:
+Rethink how users interact with the product.
 
-- Consistent visual styling.
-- Predictable behavior.
-- Proper interaction feedback.
-- Hover, active, focus and disabled states.
-- Responsive behavior.
-- Theme compatibility.
-- Accessibility considerations.
-- Reusable implementation.
+Introduce better interaction patterns such as:
 
-Create a centralized component system so the entire website follows the same design standards.
+- Context-aware controls.
+- Interactive panels.
+- Expandable workspaces.
+- Smart navigation.
+- Quick-action systems.
+- Dynamic content sections.
+- Keyboard-driven interactions.
+- Contextual toolbars.
+- Advanced search experiences.
+- Progressive disclosure.
+- Intelligent filtering.
+- Interactive visual feedback.
 
----
+Replace unnecessary traditional interactions with more intuitive alternatives.
 
-PHASE 3 — ADVANCED DESIGN SYSTEM
+Every new interaction must be functional, not decorative.
 
-Create a comprehensive design system that controls the entire website.
+# 5. REDESIGN THE NAVIGATION SYSTEM
 
-Design tokens
+Do not assume the existing navigation is correct.
 
-Establish centralized tokens for:
+Completely rethink how users navigate the product.
 
-- Colors.
-- Typography.
-- Font sizes.
-- Font weights.
-- Spacing.
-- Border radiuses.
-- Shadows.
-- Borders.
-- Opacity.
-- Animation durations.
-- Easing functions.
-- Component dimensions.
-- Breakpoints.
-- Layering and z-index.
+Evaluate alternatives such as:
 
-Avoid arbitrary styling values scattered throughout the project.
+- Sidebar-based navigation.
+- Compact navigation.
+- Contextual navigation.
+- Floating navigation.
+- Command palette.
+- Workspace-based navigation.
+- Adaptive navigation.
 
-Typography system
+Select the most suitable architecture for the product.
 
-Build a professional typography hierarchy.
+Do not combine every navigation pattern just because they look modern.
 
-Define consistent styles for:
+The result must be intuitive, efficient and visually distinctive.
 
-- Main headings.
-- Section headings.
-- Subheadings.
-- Body text.
-- Secondary text.
-- Labels.
+# 6. REBUILD THE COMPONENT SYSTEM
+
+Do not merely restyle existing components.
+
+Create new component compositions and interaction models.
+
+Completely reconsider:
+
 - Buttons.
-- Navigation.
-- Captions.
-- Numeric information.
+- Navigation elements.
+- Cards.
+- Panels.
+- Forms.
+- Inputs.
+- Dialogs.
+- Dropdowns.
+- Tables.
+- Lists.
+- Notifications.
+- Search.
+- Settings.
+- Tabs.
+- Interactive controls.
 
-Typography must be visually balanced and readable at every screen size.
+Components should have new visual structures, not just new CSS properties.
 
-Icon system
+Build a coherent and reusable component ecosystem.
 
-Use a consistent icon library and visual style.
+# 7. INTRODUCE PRODUCT-LEVEL DESIGN INNOVATION
 
-Avoid mixing different icon styles, inconsistent stroke weights or random decorative icons.
+Think beyond conventional website design.
 
----
+Analyze the actual product and identify opportunities for meaningful improvements.
 
-PHASE 4 — COMPLETE THEME ENGINE
+Ask yourself:
 
-Create a sophisticated and extensible theme system.
+- What features are currently difficult to access?
+- What workflows could be redesigned?
+- What information is poorly presented?
+- What interactions could become faster?
+- What features deserve their own dedicated workspace?
+- What could make this product genuinely unique?
 
-Do not limit the website to basic light and dark modes.
+Introduce useful improvements when appropriate.
 
-Theme requirements
+Do not add random features or unnecessary complexity.
 
-- Professionally designed light theme.
-- Professionally designed dark theme.
-- Multiple distinctive accent themes.
-- Customizable accent colors.
-- Consistent semantic color definitions.
-- Theme-aware components.
-- Theme-aware backgrounds and surfaces.
-- Smooth theme transitions.
-- Persistent theme preferences.
-- Consistent contrast and readability.
+# 8. COMPLETELY REWORK THE VISUAL EXPERIENCE OF EVERY PAGE
 
-Each theme should feel like a complete visual experience, not simply a recoloring of the same interface.
+Every route must receive a meaningful redesign.
 
-Make sure every page and every component supports the theme system.
+For each page:
 
----
+1. Understand its purpose.
+2. Evaluate the existing experience.
+3. Discard its outdated visual composition.
+4. Create a new layout concept.
+5. Rebuild its visual hierarchy.
+6. Redesign its component composition.
+7. Improve its interaction patterns.
+8. Verify its responsiveness.
 
-PHASE 5 — ADVANCED ANIMATIONS & MICRO-INTERACTIONS
+Do not copy the same layout into every page.
 
-Introduce a sophisticated motion design system.
+Each page should have a unique composition that belongs to the same design system.
 
-Animations should make the product feel responsive, alive and premium.
+# 9. DESIGN DIRECTION
 
-Required animations
-
-- Smooth page transitions.
-- Section entrance animations.
-- Button interaction animations.
-- Hover and press feedback.
-- Animated navigation transitions.
-- Dropdown opening and closing.
-- Modal transitions.
-- Expandable sections.
-- Smooth theme switching.
-- Loading transitions.
-- Notification animations.
-- Scroll-based animations where appropriate.
-- Subtle background motion where beneficial.
-
-Animation quality
-
-Use carefully designed easing curves, timing and movement.
-
-Avoid excessive bouncing, unnecessary movement, distracting effects and animations that negatively affect performance.
-
-Respect reduced-motion accessibility preferences.
-
-Every animation must serve a visual or functional purpose.
-
----
-
-PHASE 6 — COMPLETE PAGE REDESIGN
-
-Redesign every single page and route.
-
-Do not prioritize the homepage and neglect the rest.
-
-Every page must receive the same level of design attention.
-
-Requirements:
-
-- New page compositions.
-- Better content hierarchy.
-- Improved section organization.
-- More sophisticated component usage.
-- Consistent spacing and typography.
-- Better navigation between pages.
-- Appropriate page-specific interactions.
-- Responsive layouts.
-- Consistent visual identity.
-
-Do not force every page into an identical template.
-
-Design each page according to its actual purpose.
-
----
-
-PHASE 7 — RESPONSIVE DESIGN
-
-Create a genuinely responsive experience.
-
-Support:
-
-- Large desktop displays.
-- Standard desktop monitors.
-- Laptops.
-- Tablets.
-- Mobile phones.
-
-Do not simply shrink desktop elements.
-
-Create appropriate layouts, navigation patterns, component sizes and interaction methods for each screen size.
-
-Ensure:
-
-- No horizontal overflow.
-- No broken layouts.
-- No overlapping elements.
-- Proper touch targets.
-- Readable typography.
-- Correct spacing.
-- Functional navigation.
-- Optimized component behavior.
-
----
-
-PHASE 8 — PREMIUM VISUAL DETAILS
-
-Pay special attention to the details that distinguish an ordinary website from a premium product.
-
-Consider using:
-
-- Layered surfaces.
-- Sophisticated gradients.
-- Subtle glass effects.
-- Refined shadows.
-- Carefully controlled blur.
-- Smooth color transitions.
-- Elegant separators.
-- Dynamic visual feedback.
-- Subtle depth effects.
-- Beautiful empty states.
-- Custom visual treatments for important sections.
-
-Use these techniques selectively.
-
-Do not turn the entire website into excessive glassmorphism or gradient effects.
-
-The design must remain clean, readable and professional.
-
----
-
-PHASE 9 — PERFORMANCE & TECHNICAL QUALITY
-
-A beautiful interface must also be technically excellent.
-
-Requirements:
-
-- Preserve existing backend functionality.
-- Preserve API integrations.
-- Preserve authentication.
-- Preserve existing data structures.
-- Preserve essential user workflows.
-- Avoid breaking existing routes.
-- Avoid unnecessary dependencies.
-- Reuse components intelligently.
-- Optimize rendering performance.
-- Avoid unnecessary re-renders.
-- Optimize animations.
-- Prevent layout shifts.
-- Keep the code modular and maintainable.
-- Remove obsolete styles and components when safe.
-- Avoid duplicated implementations.
-
-Do not sacrifice performance for visual effects.
-
-Do not rewrite backend systems unless absolutely necessary for a required improvement.
-
----
-
-PHASE 10 — FINAL QUALITY ASSURANCE
-
-After implementation, inspect and verify the entire website.
-
-Test every page and all important interactions.
-
-Verify:
-
-- All buttons work.
-- All menus work.
-- All forms work.
-- All navigation links work.
-- All theme options work.
-- Theme preferences persist correctly.
-- Animations work correctly.
-- Responsive layouts work correctly.
-- No missing components.
-- No broken routes.
-- No visual inconsistencies.
-- No console errors introduced by the redesign.
-- No existing functionality has been unintentionally removed.
-
-Fix all discovered issues before considering the work complete.
-
----
-
-DESIGN INSPIRATION
-
-Use the following premium products as references for design quality, interaction sophistication and visual craftsmanship:
+Use high-quality products as inspiration for design thinking:
 
 - Linear
 - Raycast
+- Arc
 - Vercel
 - Stripe
 - Framer
-- Arc
+
+Study their approach to layout, hierarchy, interactions, density, typography and visual consistency.
 
 Do not copy their interfaces.
 
-Create an original design identity that combines the best principles of modern product design.
+Create an original design that feels like a professionally funded, carefully crafted software product.
+
+# 10. TECHNICAL CONSTRAINTS
+
+While rebuilding the frontend:
+
+- Preserve essential functionality.
+- Preserve API integrations.
+- Preserve authentication.
+- Preserve existing data.
+- Preserve important business logic.
+- Maintain existing routes unless a justified architectural change is needed.
+- Keep the implementation modular.
+- Avoid unnecessary dependencies.
+- Maintain performance.
+- Ensure all interactive elements work.
+- Remove obsolete UI code and styling when safe.
+
+Do not sacrifice functionality for appearance.
 
 ---
 
-QUALITY TARGETS
+# 11. MANDATORY IMPLEMENTATION STRATEGY
 
-Use these targets as the expected standard for the final product:
+Follow this process:
 
-Category| Target
-Visual Identity| 10/10
-UX & Usability| 10/10
-Component System| 10/10
-Design Consistency| 10/10
-Theme Architecture| 10/10
-Responsive Design| 10/10
-Animation Quality| 9/10
-Accessibility| 9/10
-Performance| 9/10
-Technical Quality| 10/10
+### STEP A — AUDIT
 
-These are quality objectives, not claims of measured results.
+Inspect the complete project and identify every page, component and workflow.
+
+### STEP B — DESIGN RECONCEPTION
+
+Develop a completely new design direction.
+
+Do not use the existing website as a visual template.
+
+### STEP C — ARCHITECTURAL REDESIGN
+
+Reconsider page structures, information architecture, navigation and component composition.
+
+### STEP D — IMPLEMENTATION
+
+Actually modify the project files.
+
+Build the new interface rather than merely describing it.
+
+### STEP E — FULL TRANSFORMATION
+
+Apply the new design consistently across the entire website.
+
+### STEP F — VERIFICATION
+
+Inspect the result and correct incomplete or inconsistent sections.
+
+Do not stop after the homepage.
 
 ---
 
-STRICT EXECUTION RULES
+# 12. STRICT ANTI-SUPERFICIAL-CHANGE RULES
 
-1. Inspect the complete project before implementation.
-2. Do not make superficial modifications.
-3. Do not preserve outdated design decisions simply because they already exist.
-4. Do not redesign only the homepage.
-5. Do not skip any existing page or important component.
-6. Do not implement only the visual layer while ignoring UX and architecture.
-7. Do not introduce non-functional decorative elements.
-8. Do not remove existing functionality without a valid reason.
-9. Do not leave placeholder components or unfinished sections.
-10. Do not stop after creating a redesign plan.
-11. Implement the actual changes in the project files.
-12. Verify the final result and fix discovered issues.
+The following do NOT count as completing this task:
 
-If the project is too large to transform in one pass, divide the implementation into logical stages and continue until the entire transformation is completed. Maintain consistency between stages.
+- Changing only colors.
+- Changing only fonts.
+- Moving buttons.
+- Increasing border radiuses.
+- Adding shadows.
+- Replacing icons.
+- Changing card spacing.
+- Adding gradients to existing layouts.
+- Reorganizing existing sections without rethinking them.
+- Redesigning only one or two pages.
+- Keeping the same page compositions with different styling.
 
-FINAL MISSION
+If your implementation still looks structurally similar to the original website, the redesign has FAILED.
 
-Your mission is to make the existing website feel like an entirely new product.
+**The objective is a fundamental transformation, not a cosmetic refresh.**
 
-Not a slightly improved version.
+# 13. FINAL ACCEPTANCE TEST
 
-Not the same website with a new color palette.
+Before finishing, compare the original website with the redesigned version.
 
-Not a template with rearranged buttons.
+Evaluate these questions:
 
-A complete transformation of its visual identity, user experience, component ecosystem, interactions, themes and overall product quality.
+1. Are the page compositions substantially different?
+2. Has the information architecture been meaningfully reconsidered?
+3. Have the interaction patterns changed?
+4. Is the navigation system better designed?
+5. Does the website have a new visual identity?
+6. Have the component structures been rebuilt?
+7. Have all pages received meaningful transformations?
+8. Does the product feel like a different generation of software?
 
-Think bigger than the existing design. Be creative. Make bold design decisions. Rebuild what needs rebuilding.
+If the answer to any relevant question is NO, continue redesigning.
 
-The final result must be visually impressive, functionally complete, technically reliable and consistent across the entire website.
+Do not claim completion based on code changes alone.
 
-START BY ANALYZING THE COMPLETE PROJECT, THEN EXECUTE THE FULL TRANSFORMATION.
+The actual rendered website must demonstrate the transformation.
+
+# FINAL COMMAND
+
+Stop thinking like someone updating an existing website.
+
+Start thinking like a team building an entirely new product using the original product's functionality as the foundation.
+
+**DESTROY THE OLD DESIGN. RETHINK THE EXPERIENCE. REBUILD THE INTERFACE.**
+
+I expect a radical, unmistakable and substantial transformation.
+
+Do not return a redesign proposal.
+
+Do not just describe what should change.
+
+**EXECUTE THE COMPLETE REDESIGN DIRECTLY IN THE PROJECT.**
