@@ -94,3 +94,20 @@
   $('chatmore').before(tool('ghost icon', 'Focus mode (Ctrl+.)', 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5', focus));
   document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.code === 'Period') { e.preventDefault(); focus(); } });
 })();
+
+/* Eco: the Max saver preset in one tap, beside the send button. */
+(() => {
+  const eco = btn('', () => {
+    if (!prefs) return note('Still loading, try again.');
+    const on = !eco.classList.contains('on');
+    usePreset(on ? 'saver' : 'balanced');
+    note(on ? 'Token saver is on for all chats. It also skips tests and screenshots.' : 'Token saver is off.', 'success');
+  }, 'chipbtn eco');
+  eco.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19C5 9 11 5 20 4c0 10-5 15-13 15M5 20l7-8"/></svg><span>Eco</span>';
+  eco.title = 'Use fewer tokens';
+  $('savertoggle').after(eco);
+  const saver = document.querySelector('[data-preset="saver"]');
+  const sync = () => { const on = saver.classList.contains('on'); eco.classList.toggle('on', on); eco.setAttribute('aria-pressed', on); };
+  new MutationObserver(sync).observe(saver, {attributes: true, attributeFilter: ['class']});
+  sync();
+})();
