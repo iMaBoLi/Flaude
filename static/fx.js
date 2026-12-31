@@ -17,7 +17,7 @@
     }).observe(box, {childList: true});
   }
   entering($('chats'), '.chatrow', row => row.querySelector('.chatname').title, from(-28, 0), 45);
-  entering($('accounts'), '.account', row => row.querySelector('.ltr').textContent, from(0, 36, .96), 90);
+  entering($('acclist'), '.account', row => row.querySelector('.ltr').textContent, from(0, 36, .96), 90);
 
   /* Numbers count up and usage bars fill when they first appear. */
   let counted = '';

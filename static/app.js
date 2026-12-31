@@ -710,9 +710,9 @@ function failed(box, what, retry) {
 }
 const skeletons = count => Array.from({length: count}, () => el('span', 'skeleton'));
 async function loadAccounts(fresh) {
-  if (!accData) $('accounts').replaceChildren(...skeletons(2));
+  if (!accData) $('acclist').replaceChildren(...skeletons(2));
   const data = await call('accounts' + (fresh ? '?fresh=1' : ''));
-  if (!data) return accData ? undefined : failed($('accounts'), 'your accounts', () => loadAccounts(fresh));
+  if (!data) return accData ? undefined : failed($('acclist'), 'your accounts', () => loadAccounts(fresh));
   accData = data;
   drawAccounts();
 }
@@ -845,8 +845,8 @@ function drawAccounts() {
   const shownRows = rows.filter(a => (accFilter === 'all' || accState(a) === accFilter)
     && [a.name, a.label, a.email, a.full_name, a.note].join(' ').toLowerCase().includes(q));
   if (by) shownRows.sort(by);
-  $('accounts').replaceChildren(...shownRows.map(a => accountCard(a, rows.indexOf(a), rows.length)));
-  if (!shownRows.length) $('accounts').replaceChildren(el('div', 'empty-state',
+  $('acclist').replaceChildren(...shownRows.map(a => accountCard(a, rows.indexOf(a), rows.length)));
+  if (!shownRows.length) $('acclist').replaceChildren(el('div', 'empty-state',
     el('b', '', rows.length ? 'Nothing matches' : 'No accounts yet'),
     el('p', 'muted', rows.length ? 'Change the search or filter.' : 'Paste an account token above to start chatting.')));
 }
@@ -874,10 +874,10 @@ $('pastetoken').onclick = async () => {
 let costDays = 30, costData = null, costSort = {key: 'ts', down: true}, costRows = 10, costAccount = '';
 async function loadCosts() {
   const asked = costDays;
-  if (!costData) $('costs').replaceChildren(...skeletons(2));
+  if (!costData) $('ledger').replaceChildren(...skeletons(2));
   const data = await call('costs?days=' + asked);
   if (asked !== costDays) return;
-  if (!data) return failed($('costs'), 'your costs', loadCosts);
+  if (!data) return failed($('ledger'), 'your costs', loadCosts);
   costData = data;
   drawCosts();
 }
@@ -900,7 +900,7 @@ function drawCosts() {
   const tile = (label, value) => el('div', 'tile', el('span', '', label), el('b', '', value));
   $('costtotals').replaceChildren(tile('Spent in ' + costDays + ' days', cost(data.cents)), tile('Requests', data.requests),
     tile('Average per request', data.requests > data.unknown ? cost(data.cents / (data.requests - data.unknown)) : '—'));
-  if (!data.requests) return $('costs').replaceChildren(el('div', 'empty-state', el('b', '', 'No costs yet'),
+  if (!data.requests) return $('ledger').replaceChildren(el('div', 'empty-state', el('b', '', 'No costs yet'),
     el('p', 'muted', 'Each finished request is added here.')));
   if (!data.accounts.some(a => a.account === costAccount)) costAccount = '';
   const top = Math.max(1, ...data.days.map(d => d.cents));
@@ -928,7 +928,7 @@ function drawCosts() {
       el('span', 'muted', a.requests + ' requests, ' + cost(a.cents))), el('span', 'meter', fill));
     return row;
   });
-  $('costs').replaceChildren(
+  $('ledger').replaceChildren(
     el('section', 'ledger days', el('div', 'row', el('h2', 'grow', 'By day'), readout),
       el('ol', 'chart', ...bars), el('div', 'row', el('small', 'muted grow', data.days[0].day), el('small', 'muted', data.days.at(-1).day))),
     el('section', 'ledger byaccount', el('h2', '', 'By account'), el('small', 'muted', 'Choose an account to filter the requests.'),
