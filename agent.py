@@ -58,6 +58,7 @@ PROJECT_NAME = "Flaude Agent"
 OLD_PROJECT_NAME = "WebRailway Agent"  # projects made before the rename
 COOLDOWN = 6 * 3600
 SHORT_COOLDOWN = 10 * 60
+RETRY_DELAYS = (15, 45)  # seconds before the same account is tried again after a limit error
 LIMIT_ERROR = re.compile(
     r"usage limit|hard limit|rate.?limit|limit (has been )?(reached|exceeded)|reached .{0,30}limit"
     r"|credit|quota|insufficient|payment required|billing|trial (has )?(ended|expired)|HTTP 429"
@@ -845,6 +846,36 @@ def _limit_reached(db, cid, name, exc):
         raise exc
 
 
+def _is_limit(exc):
+    return isinstance(exc, LimitHit) or bool(LIMIT_ERROR.search(why(exc)))
+
+
+async def _attempt(db, cid, name, prompt, quoted, context, images, resume, delays):
+    """Send with one account. A limit error is only believed after trying the same account again."""
+    for index, delay in enumerate(delays):
+        if delay:
+            add_log(db, cid, "system", f"Account {name} reported a limit. Trying it again in {delay} seconds.")
+            if cid in LIVE:
+                LIVE[cid].update(phase=f"Trying again in {delay} seconds", retrying=True)
+            await asyncio.sleep(delay)
+            if cid in LIVE:
+                LIVE[cid]["retrying"] = False
+        try:
+            return await _turn(db, cid, name, RESUME + (quoted or "") + prompt if resume else prompt,
+                               quoted, context, images)
+        except (LimitHit, RailwayError) as exc:
+            resume = resume or getattr(exc, "progressed", False)
+            if not _is_limit(exc) or index == len(delays) - 1:
+                exc.progressed = resume
+                raise
+            account = accounts(db).get(name)
+            if account:  # read what is really left, not the cached numbers
+                try:
+                    await usage(account["token"], fresh=True)
+                except (RailwayError, aiohttp.ClientError, asyncio.TimeoutError) as error:
+                    _event(cid, "Could not read the usage: " + why(error), "warn")
+
+
 async def _send(db, cid, prompt, quoted=None, context=None, tried=(), resume=False, images=()):
     """Send a request, moving to the next account at a limit until one gets through."""
     tried = list(tried)
@@ -861,8 +892,7 @@ async def _send(db, cid, prompt, quoted=None, context=None, tried=(), resume=Fal
         if cid in LIVE:  # reserved while the request is prepared
             LIVE[cid]["account"] = name
         try:
-            return await _turn(db, cid, name, RESUME + (quoted or "") + prompt if resume else prompt,
-                               quoted, context, images)
+            return await _attempt(db, cid, name, prompt, quoted, context, images, resume, (0, *RETRY_DELAYS))
         except (LimitHit, RailwayError) as exc:
             _limit_reached(db, cid, name, exc)
             resume = resume or getattr(exc, "progressed", False)
@@ -874,10 +904,16 @@ async def _resume_on_limit(db, cid, work):
     try:
         await work()
     except (LimitHit, RailwayError) as exc:
-        _limit_reached(db, cid, name, exc)
         # A request with attachments is kept whole: the history only has the file names.
         request = db.get(f"RAILWAY_REQUEST_{cid}") or {"prompt": next(
             (r["text"] for r in reversed(history(db, cid)) if r["role"] == "user"), None)}
+        if _is_limit(exc) and request["prompt"]:
+            try:
+                return await _attempt(db, cid, name, request["prompt"], None, None,
+                                      request.get("images") or (), True, (0, *RETRY_DELAYS)[1:])
+            except (LimitHit, RailwayError) as again:
+                exc = again
+        _limit_reached(db, cid, name, exc)
         if request["prompt"]:
             await _send(db, cid, request["prompt"], tried=[name], resume=True,
                         images=request.get("images") or ())
@@ -928,6 +964,10 @@ def decide(db, cid, allow):
 
 
 async def stop(db, cid):
+    if LIVE.get(cid, {}).get("retrying") and cid in _TASKS:  # waiting to try again: nothing is sent
+        _TASKS[cid].cancel()
+        add_log(db, cid, "system", "Stopped.")
+        return
     chat = chat_of(db, cid)
     account = accounts(db).get((chat or {}).get("account"))
     if not account or not chat.get("task_id"):

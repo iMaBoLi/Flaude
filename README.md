@@ -32,6 +32,7 @@ Five wrong passwords lock a username for 15 minutes.
 ### Railway accounts
 - Add an account by pasting its account token in the form on the accounts page.
 - Remaining credits and agent usage per account.
+- A limit error is checked first: the usage is read again and the same account is tried twice more.
 - Accounts are used in priority order. At a limit, the next one continues the unfinished work.
 
 ### Chat settings
