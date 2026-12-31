@@ -100,15 +100,22 @@ function drawThemes() {
     return node;
   }));
   const section = (title, ...rows) => el('section', 'menucard', el('h3', '', title), ...rows);
+  // A small copy of the whole desk, so a theme is judged on the spine, the library and the document.
+  const mini = el('div', 'mini', el('div', 'mini-spine', el('i', 'on'), el('i'), el('i'), el('i')),
+    el('div', 'mini-list', el('b', '', 'Library'), el('span', 'on', 'Failed deployment'), el('span', '', 'Error logs'), el('span', '', 'Monthly spend')),
+    el('div', 'mini-doc', el('div', 'bubble', 'Why did my last deployment fail?'),
+      el('p', '', 'The build ran out of memory. This is how answers look.'),
+      el('pre', '', 'pip install --no-cache-dir'),
+      el('div', 'row', el('span', 'primary badge', 'Primary'), el('span', 'badge', 'Badge')),
+      el('div', 'mini-box', el('span', 'muted', 'Message Flaude…'), el('i'))));
+  mini.setAttribute('aria-hidden', 'true');
   $('themes').replaceChildren(
-    el('div', 'themepreview', el('div', 'bubble', 'Why did my last deployment fail?'),
-      el('div', 'card', el('b', '', 'Flaude'), el('span', 'muted', 'The build ran out of memory. This is how answers look.'),
-        el('div', 'row', el('span', 'primary badge', 'Primary'), el('span', 'badge', 'Badge')))),
-    section('Mode', modes),
-    section('Theme', swatches,
-      el('div', 'row', el('span', 'grow', 'My own colors'), ...colors),
-      el('div', 'row', el('span', 'grow', 'My message color'), mine, btn('Reset', () => change({mine: ''})))),
-    section('Reading', el('label', 'field', 'Text size', size), el('label', 'toggle', 'Animations', motion)));
+    el('div', 'studio-controls', section('Mode', modes),
+      section('Theme', swatches,
+        el('div', 'row', el('span', 'grow', 'My own colors'), ...colors),
+        el('div', 'row', el('span', 'grow', 'My message color'), mine, btn('Reset', () => change({mine: ''})))),
+      section('Reading', el('label', 'field', 'Text size', size), el('label', 'toggle', 'Animations', motion))),
+    el('div', 'themepreview', mini));
 }
 window.addEventListener('hashchange', () => { if (location.hash === '#style') drawThemes(); });
 loadLook();
