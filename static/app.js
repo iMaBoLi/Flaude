@@ -108,7 +108,9 @@ function chatRow(title, detail, on, open, items) {
   node.title = title;
   const dots = btn('⋮', () => openMenu(dots, title, items()), 'dots');
   dots.setAttribute('aria-label', 'Chat options');
-  return el('div', 'chatrow' + (on ? ' on' : ''), node, dots);
+  const row = el('div', 'chatrow' + (on ? ' on' : ''), node, dots);
+  row.oncontextmenu = e => { e.preventDefault(); openMenu(dots, title, items()); };
+  return row;
 }
 /* The actions of a chat: a card beside its button, or a sheet from the bottom on phones.
    A row is [icon, label, hint, run, class]; null draws a divider. */

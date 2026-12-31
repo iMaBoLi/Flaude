@@ -9,6 +9,7 @@ const matches = (query, label) => query.toLowerCase().split(/\s+/).every(word =>
     ['Usage savings', () => $('savingsbutton').click()],
     ['Settings of this chat', () => { location.hash = '#chat'; $('savertoggle').click(); }],
     ['Appearance', () => location.hash = '#style'],
+    ['Keyboard shortcuts', showShortcuts],
     ['Export all chats', () => $('exportall').click()],
     ...[...(state?.chats || [])].reverse().map(c => ['Chat: ' + (c.title || 'New chat'),
       () => { location.hash = '#chat'; openChat(c.id); }])];
@@ -44,7 +45,22 @@ const matches = (query, label) => query.toLowerCase().split(/\s+/).every(word =>
     box.showModal();
     input.oninput();
   }
+  const SHORTCUTS = [['Ctrl K', 'Search pages, actions and chats'], ['?', 'Show these shortcuts'], ['Enter', 'Send a message'],
+    ['Shift Enter', 'New line'], ['Esc', 'Close a menu or window'], ['Right click', 'Chat actions in the chat list']];
+  function showShortcuts() {
+    if ($('app').hidden || document.querySelector('dialog')) return;
+    const box = el('dialog', 'ask shortcuts'), close = btn('Close', () => box.close());
+    box.setAttribute('aria-label', 'Keyboard shortcuts');
+    box.append(el('h2', '', 'Keyboard shortcuts'),
+      el('dl', '', ...SHORTCUTS.flatMap(([key, text]) => [el('dt', '', el('kbd', '', key)), el('dd', '', text)])), close);
+    box.onclose = () => box.remove();
+    document.body.append(box);
+    box.showModal();
+  }
   $('palettebutton').onclick = openPalette;
+  document.addEventListener('keydown', e => {
+    if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.target.closest('input, textarea, select')) { e.preventDefault(); showShortcuts(); }
+  });
   document.addEventListener('keydown', e => {
     // e.code too: with a Persian keyboard the K key types another letter.
     if ((e.ctrlKey || e.metaKey) && (e.code === 'KeyK' || e.key.toLowerCase() === 'k')) { e.preventDefault(); openPalette(); }
