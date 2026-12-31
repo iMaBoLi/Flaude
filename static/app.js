@@ -259,10 +259,10 @@ function emptyState() {
   resume?.append(el('small', '', 'Continue where you left off'), auto('b', '', last.title || 'New chat'));
   const free = state.accounts.filter(a => !a.limited).length;
   return el('div', 'empty',
-    el('header', 'hero', el('p', 'eyebrow', greeting(new Date().getHours()) + (me ? ', ' + me.username : '')),
-      el('h2', '', 'What should Flaude do?'),
-      el('p', '', ready ? 'Ask about your deployments, logs or code. Persian and English both work.'
-        : 'Start by adding a Railway account on the Accounts page.'),
+    el('header', 'hero', el('h2', '', 'What should Flaude do?'),
+      el('p', '', greeting(new Date().getHours()) + (me ? ', ' + me.username : '') + '. '
+        + (ready ? 'Ask about your deployments, logs or code, in Persian or English.'
+          : 'Start by adding a Railway account on the Accounts page.')),
       ready ? Object.assign(el('a', 'badge', free + ' of ' + ready + ' accounts ready'), {href: '#accounts'}) : null),
     ready && state.chats.length ? null : guide(!!ready),
     resume,
@@ -336,7 +336,8 @@ function drawLive(live) {
     live.todos.length ? todoList(live.todos) : null,
     timeline,
     live.text ? auto('div', 'partial', live.text) : null);
-  panel.open = localStorage.progress === 'open'; // one line until opened
+  // Open beside the chat on wide screens, one line on phones, until the reader chooses.
+  panel.open = localStorage.progress ? localStorage.progress === 'open' : !phone.matches;
   head.onclick = () => { localStorage.progress = panel.open ? 'closed' : 'open'; savePrefs(); };
   box.replaceChildren(panel);
   timeline.scrollTop = stick ? timeline.scrollHeight : top;
