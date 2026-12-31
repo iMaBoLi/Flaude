@@ -756,31 +756,38 @@ function accountCard(a, index, count) {
   const credits = a.workspaces.map(credit).filter(v => typeof v === 'number');
   const fact = (label, value) => el('span', '', el('small', '', label), el('b', '', value));
   const problem = limitedNow(a) ? 'Paused until ' + moment(a.blocked_until) + ': ' + a.last_error : a.last_error;
+  const name = a.label || a.full_name || a.name;
+  const more = el('details', 'accmore', el('summary', '', 'Details'),
+    el('div', 'facts', fact('Chats', a.chats), fact('Requests', a.requests),
+      fact('Added', day(a.added && a.added * 1000)), fact('Last used', moment(a.last_used))),
+    el('label', 'autorow', el('span', 'grow', 'Auto switch'), toggle),
+    el('div', 'actions',
+      action('rename', 'Rename', () => edit('label', 'Display name')),
+      action('note', 'Note', () => edit('note', 'Note')),
+      action('copy', 'Copy email', () => navigator.clipboard.writeText(a.email || '').then(() => note('Copied.', 'success'))),
+      limitedNow(a) ? action('retry', 'Try again', () => changeAccount(a.name, {unblock: true})) : null,
+      action('remove', 'Remove', async () => await sure('Remove account ' + a.name + '?') && changeAccount(a.name, {delete: true}), 'remove')));
+  // The list is redrawn after every change: what was open stays open.
+  more.open = openAccounts.has(a.name);
+  more.ontoggle = () => openAccounts[more.open ? 'add' : 'delete'](a.name);
   const card = el('article', 'account ' + status,
     el('div', 'rank', move(-1, 'up', 'Higher priority'), el('b', '', String(index + 1)), move(1, 'down', 'Lower priority')),
     el('div', 'accbody',
-      el('div', 'acctop', el('span', 'avatar', (a.label || a.name)[0].toUpperCase()),
-        el('div', 'grow', auto('h2', '', a.label || a.full_name || a.name), el('div', 'muted ltr', a.email || '')),
+      el('div', 'acctop',
+        el('div', 'grow', auto('h2', '', name), el('div', 'muted ltr', a.email || ''),
+          el('div', 'badges', el('span', 'status', {limited: 'At limit', running: a.running + ' running', ready: 'Ready'}[status]),
+            accData.next === a.name ? el('span', 'nextbadge', 'Next for new chats') : null)),
         el('div', 'balance', el('b', '', credits.length ? money(credits.reduce((n, v) => n + v, 0)) : '—'), el('small', '', 'credits left'))),
-      el('div', 'badges', el('span', 'status', {limited: 'At limit', running: a.running + ' running', ready: 'Ready'}[status]),
-        accData.next === a.name ? el('span', 'nextbadge', 'Next for new chats') : null),
       a.note ? auto('div', 'accnote', a.note) : null,
       ...a.workspaces.map(usageBlock),
       a.error ? el('div', 'alert', a.error) : null,
       problem ? el('div', 'alert', problem) : null,
-      el('div', 'facts', fact('Chats', a.chats), fact('Requests', a.requests),
-        fact('Added', day(a.added && a.added * 1000)), fact('Last used', moment(a.last_used))),
-      el('label', 'autorow', el('span', 'grow', 'Auto switch'), toggle),
-      el('div', 'actions',
-        action('rename', 'Rename', () => edit('label', 'Display name')),
-        action('note', 'Note', () => edit('note', 'Note')),
-        action('copy', 'Copy email', () => navigator.clipboard.writeText(a.email || '').then(() => note('Copied.', 'success'))),
-        limitedNow(a) ? action('retry', 'Try again', () => changeAccount(a.name, {unblock: true})) : null,
-        action('remove', 'Remove', async () => await sure('Remove account ' + a.name + '?') && changeAccount(a.name, {delete: true}), 'remove'))));
+      more));
   return card;
 }
 
 let accFilter = 'all';
+const openAccounts = new Set();
 function drawAccounts() {
   if (!accData) return;
   const rows = accData.accounts;
@@ -790,6 +797,8 @@ function drawAccounts() {
     stats('Ready', rows.filter(a => accState(a) !== 'limited').length + ' / ' + rows.length),
     stats('Credits left', money(spaces.reduce((n, w) => n + (credit(w) || 0), 0))),
     stats('Agent usage', money(spaces.reduce((n, w) => n + (w.agent?.totalUsedCents || 0), 0) / 100))] : []);
+  document.querySelectorAll('[data-filter]').forEach(b => b.querySelector('b').textContent =
+    rows.filter(a => b.dataset.filter === 'all' || accState(a) === b.dataset.filter).length || '');
   const q = $('accfind').value.trim().toLowerCase();
   const by = {name: (a, b) => a.name.localeCompare(b.name), used: (a, b) => (b.last_used || 0) - (a.last_used || 0),
     requests: (a, b) => b.requests - a.requests}[$('accsort').value];
@@ -878,6 +887,7 @@ function drawCosts() {
 
 function route() {
   const page = ['#accounts', '#costs', '#style'].includes(location.hash) ? location.hash.slice(1) : 'chat';
+  $('app').dataset.view = page; // the chat library only stands beside the chat
   document.querySelectorAll('.page').forEach(p => p.hidden = p.id !== 'page-' + page);
   document.querySelectorAll('[data-page]').forEach(a => a.classList.toggle('on', a.dataset.page === page));
   document.querySelector('#rail .listbtn').classList.toggle('on', page === 'chat');

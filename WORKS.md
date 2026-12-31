@@ -41,7 +41,7 @@ You are explicitly authorized to replace these structures completely.
 
 Do not let the existing design limit your creativity.
 
-# 2. REINVENT THE ENTIRE PAGE ARCHITECTURE (گفتگو ✅)
+# 2. REINVENT THE ENTIRE PAGE ARCHITECTURE (گفتگو ✅، حساب‌ها ✅)
 
 This is one of the most important requirements.
 

@@ -80,8 +80,20 @@
         <button id="refreshusage" type="button" class="actbtn" title="Read usage again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.300-5.600M20 3v5h-5"/></svg><span>Refresh</span></button>
       </header>
       <div class="scroll">
-        <div class="wrap">
-          <form id="add" class="addpanel">
+        <div class="wrap accounts-layout">
+          <div class="lanes">
+            <div class="accbar">
+              <div class="filters" role="group" aria-label="Filter">
+                <button type="button" data-filter="all" class="on">All <b></b></button><button type="button" data-filter="ready">Ready <b></b></button><button type="button" data-filter="running">Running <b></b></button><button type="button" data-filter="limited">At limit <b></b></button>
+              </div>
+              <input id="accfind" type="search" placeholder="Search accounts…" dir="auto">
+              <select id="accsort" aria-label="Sort"><option value="order">Priority order</option><option value="name">Name</option><option value="used">Last used</option><option value="requests">Most requests</option></select>
+            </div>
+            <div id="accounts" class="acclist"></div>
+          </div>
+          <aside class="accside">
+            <div id="totals" class="summary"></div>
+            <form id="add" class="addpanel">
             <label for="token">Add a Railway account</label>
             <div class="tokenfield">
               <div class="tokenbox">
@@ -94,16 +106,8 @@
             <small class="muted">Create a token with no workspace selected at <a href="https://railway.com/account/tokens" target="_blank" rel="noopener">railway.com/account/tokens</a></small>
             <small id="adderror" class="bad" role="alert" hidden></small>
           </form>
-          <div id="totals" class="summary"></div>
-          <div class="accbar">
-            <div class="filters" role="group" aria-label="Filter">
-              <button type="button" data-filter="all" class="on">All</button><button type="button" data-filter="ready">Ready</button><button type="button" data-filter="running">Running</button><button type="button" data-filter="limited">At limit</button>
-            </div>
-            <input id="accfind" type="search" placeholder="Search accounts…" dir="auto">
-            <select id="accsort" aria-label="Sort"><option value="order">Priority order</option><option value="name">Name</option><option value="used">Last used</option><option value="requests">Most requests</option></select>
-          </div>
-          <div id="accounts" class="acclist"></div>
-          <small class="muted">Use only accounts you are allowed to use: Railway's terms forbid extra accounts made to get around limits.</small>
+            <small class="muted">Use only accounts you are allowed to use: Railway's terms forbid extra accounts made to get around limits.</small>
+          </aside>
         </div>
       </div>
     </section>
