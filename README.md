@@ -33,6 +33,7 @@ Five wrong passwords lock a username for 15 minutes.
 - Add an account by pasting its account token in the form on the accounts page.
 - Remaining credits and agent usage per account.
 - A limit error is checked first: the usage is read again and the same account is tried twice more.
+- A new chat asks which account to use. There is no automatic account.
 - If it still fails, you choose which account continues the unfinished work, including the same one.
   The app never moves to another account by itself.
 

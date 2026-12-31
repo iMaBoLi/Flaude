@@ -99,7 +99,7 @@ async def health(request):
 
 # ---------------------------------------------------------------- site users
 
-PREF_KEYS = ("theme", "accent", "look", "folded", "progress", "pin", "pins", "prompts")
+PREF_KEYS = ("theme", "accent", "look", "folded", "progress", "pins", "prompts")
 
 
 def _secure(request):
@@ -273,11 +273,12 @@ async def ask(request):
     rows = agent.accounts(db)
     if not rows:
         return fail("Add a Railway account on the Accounts page first")
-    pin = data.get("account") or None
-    if pin and pin not in rows:
-        return fail("No such account")
-    if pin:  # refused before a chat is created, so the message stays in the box
-        agent.require_free(db, pin, _cid(data.get("chat")))
+    # Checked before a chat is created, so a refused message stays in the box.
+    old = agent.chat_of(db, _cid(data.get("chat"))) or {}
+    pin = data.get("account") or old.get("pin") or old.get("account")
+    if pin not in rows:
+        return fail("Choose an account for this chat")
+    agent.require_free(db, pin, old.get("id"))
     sent = data.get("settings") if isinstance(data.get("settings"), dict) else {}
     sent = {k: v for k, v in sent.items() if k not in agent.SHARED}  # saved when they are changed
     if data.get("chat"):
@@ -411,13 +412,13 @@ async def export(request):
 
 @routes.get("/api/models")
 async def models(request):
-    """The models of the account a new request would use. Never creates a project."""
+    """The models of the chosen account. Never creates a project."""
     db = db_of(request)
     rows = agent.accounts(db)
-    name = request.query.get("account") or agent.pick(db, {}) or next(iter(rows), None)
+    name = request.query.get("account")
     empty = {"models": [], "defaultModel": "", "defaultReasoningEffort": "", "error": ""}
     if name not in rows:
-        return web.json_response(empty)
+        return web.json_response({**empty, "error": "Choose an account to see its models." if rows else ""})
     account = rows[name]
     try:
         target = (account.get("project_id"), account.get("env_id"))
@@ -477,7 +478,7 @@ async def accounts_list(request):
 
     async def one(name, account):
         row = {"name": name, "email": account.get("email"), "project": account.get("project"),
-               "env": account.get("env"), "auto": account.get("auto", True),
+               "env": account.get("env"),
                "label": account.get("label", ""), "note": account.get("note", ""),
                "limited": bool(account.get("limited")), "last_error": account.get("last_error", ""),
                "full_name": account.get("full_name"), "added": account.get("added"),
@@ -493,7 +494,7 @@ async def accounts_list(request):
         return row
 
     found = await asyncio.gather(*(one(n, a) for n, a in rows.items()))
-    return web.json_response({"accounts": found, "next": agent.pick(db, {})})
+    return web.json_response({"accounts": found})
 
 
 def _save_account(db, token, me):
@@ -542,14 +543,12 @@ async def change_account(request):
     for key, size in (("label", 40), ("note", 300)):
         if key in data:
             rows[name][key] = str(data[key]).strip()[:size]
-    if data.get("move") in (-1, 0, 1):  # the order is the priority of use; 0 puts it first
+    if data.get("move") in (-1, 0, 1):  # the order of the lists; 0 puts it first
         names = list(rows)
         at = names.index(name)
         to = min(max(at + data["move"], 0), len(names) - 1) if data["move"] else 0
         names.insert(to, names.pop(at))
         rows = {n: rows[n] for n in names}
-    if "auto" in data:
-        rows[name]["auto"] = data["auto"] is True
     if data.get("unblock") is True:
         rows[name].update(limited=False, last_error="")
     db.set("RAILWAY_ACCOUNTS", rows)

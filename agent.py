@@ -97,7 +97,6 @@ LIVE = {}  # conversation id -> progress of the request being followed
 LIVE_EVENTS = 500
 _LOCKS = {}
 _TASKS = {}
-_REFRESHING = set()  # usage reads running behind a request
 
 
 class LimitHit(Exception):
@@ -196,7 +195,7 @@ def new_chat(db, parent=None):
     rows = chats(db)
     cid = max([db.get("RAILWAY_LAST_ID", 0)] + [chat["id"] for chat in rows]) + 1
     previous = chat_of(db, parent) or {}  # a continuation keeps the choices of the chat it follows
-    chat = {"id": cid, "title": "", "created": int(time.time()), "parent": parent, "pin": previous.get("pin"),
+    chat = {"id": cid, "title": "", "created": int(time.time()), "parent": parent, "pin": None,
             "account": None, "project_id": None, "project": "", "env_id": None, "env": "",
             "agent_id": None, "session_id": None, "task_id": None, "model": "", "prefs": previous.get("prefs"), "run": None,
             "logged_task": None, "pending": [], "asked": [], "stale": False}
@@ -344,19 +343,6 @@ def exhausted(account):
     return bool(rows) and all(spent(row) for row in rows)
 
 
-async def refresh_usage(db):
-    """Load the usage of every account (cached for a few minutes) before choosing one."""
-    unknown = []
-    for account in accounts(db).values():
-        if cached_usage(account["token"]) is None:
-            unknown.append(usage(account["token"]))
-        else:  # already known: refresh it behind the request, so sending does not wait
-            task = asyncio.create_task(usage(account["token"]))
-            _REFRESHING.add(task)
-            task.add_done_callback(lambda t: (_REFRESHING.discard(t), t.cancelled() or t.exception()))
-    await asyncio.gather(*unknown, return_exceptions=True)
-
-
 def holder(db, name, cid=None):
     """The other chat that is using this account now: a running request, or one waiting for approval."""
     for chat in chats(db):
@@ -373,28 +359,6 @@ def require_free(db, name, cid=None):
     if other:
         raise RailwayError(f"Account {name} is busy in the chat “{other['title'] or 'New chat'}”. "
                            "An account runs one chat at a time.")
-
-
-def pick(db, chat, tried=()):
-    """The account for the next turn, or None when no account is available.
-
-    The account chosen for the chat comes first. Otherwise accounts are used in the
-    order they were added: the first one until its limit, then the next.
-    """
-    rows = accounts(db)
-
-    def usable(name):
-        return name not in tried and not exhausted(rows[name]) and not holder(db, name, chat.get("id"))
-
-    pin = chat.get("pin")
-    if pin in rows and usable(pin):
-        return pin
-    free = [name for name, a in rows.items() if a.get("auto", True) and usable(name)]
-    if not free:
-        return None
-    if chat.get("account") in free:  # stay: the agent keeps its session
-        return chat["account"]
-    return free[0]
 
 
 # ---------------------------------------------------------------- projects of an account
@@ -924,9 +888,7 @@ def ask(db, cid, prompt, context=None, texts=(), images=()):
     chat = chat_of(db, cid)
     name = chat.get("pin") or chat.get("account")
     if name not in accounts(db):
-        name = pick(db, chat)
-    if not name:
-        raise RailwayError("No account is available: all are at their limit or busy")
+        raise RailwayError("Choose an account for this chat")
     require_free(db, name, cid)
     if not chat["title"]:
         set_chat(db, cid, title=" ".join(prompt.split())[:60])

@@ -362,15 +362,16 @@ function draw() {
 
   const names = state.accounts.map(a => a.name + (a.limited ? ':limited' : '') + (a.busy ? ':busy' : '')).join();
   const pinned = current && current.pin || '';
-  if (names + '|' + chat !== accountKey) {
-    accountKey = names + '|' + chat;
-    $('account').replaceChildren(new Option('Auto account', ''),
+  const chosen = current ? pinned || current.account || '' : draftAccount;
+  if (names + '|' + chat + '|' + chosen !== accountKey) {
+    accountKey = names + '|' + chat + '|' + chosen;
+    $('account').replaceChildren(new Option('Choose account', ''),
       ...state.accounts.map(a => {
         const option = new Option(a.name + (a.busy ? ' (busy: ' + a.busy + ')' : a.limited ? ' (at limit)' : ''), a.name);
         option.disabled = !!a.busy;
         return option;
       }));
-    $('account').value = current ? pinned : localStorage.pin || '';
+    $('account').value = state.accounts.some(a => a.name === chosen && !a.busy) ? chosen : '';
   }
 
   drawPicker();
@@ -502,6 +503,10 @@ let sending = false;
 async function send() {
   const text = $('text').value.trim();
   if ((!text && !quote && !files.length) || $('send').disabled || sending) return;
+  if (state?.accounts.length && !$('account').value) {
+    note('Choose an account first.', 'error');
+    return $('picker').querySelector('button:not(:disabled)')?.focus();
+  }
   sending = true;
   busy($('send'), true);
   const sent = files, draft = $('text').value, from = chat;
@@ -533,6 +538,7 @@ async function send() {
     drawFiles();
   } else kept.set(from, rest);
   if (from === null) { // the new chat now has a number: the rest of its box moves there
+    draftAccount = '';
     setDraft(data.chat, localStorage[draftKey(null)]);
     setDraft(null, '');
     kept.delete(null);
@@ -722,28 +728,36 @@ const credit = w => {
   return typeof balance === 'number' ? Math.min(balance, left) : left;
 };
 
-/* After a limit the user chooses who goes on; the money left is read when the list appears. */
-let pickerKey = '';
+/* The user chooses the account: for a chat without one, and again after a limit. */
+let pickerKey = '', draftAccount = ''; // the choice for a chat that has no number yet
 function drawPicker() {
-  const current = state.current, waiting = current && current.choose && !current.live;
-  $('picker').hidden = !waiting;
-  const key = waiting ? JSON.stringify([current.id, current.choose, state.accounts]) : '';
+  const current = state.current, waiting = !!current?.choose;
+  const show = !current?.live && !!state.accounts.length && (waiting || !current?.account || !$('account').value);
+  $('picker').hidden = !show;
+  const key = show ? JSON.stringify([chat, current?.choose, $('account').value, state.accounts]) : '';
   if (key === pickerKey) return;
   pickerKey = key;
-  if (!waiting) return;
+  if (!show) return;
   const rows = state.accounts.map(a => {
     const left = el('small', 'muted', '');
     const row = btn('', async () => {
+      if (!waiting) { // used when the message is sent
+        $('account').value = a.name;
+        $('account').onchange();
+        return drawPicker();
+      }
       row.disabled = true;
       if (await call('choose', {chat: current.id, account: a.name})) refresh();
       else row.disabled = false;
     }, 'choice');
     row.append(auto('b', 'grow', a.name), left, el('small', a.busy || a.limited ? 'warn' : 'muted',
-      a.busy ? 'Busy in “' + a.busy + '”' : a.limited ? 'Reported a limit' : current.choose.failed === a.name ? 'Used last' : 'Free'));
+      a.busy ? 'Busy in “' + a.busy + '”' : a.limited ? 'Reported a limit' : current?.choose?.failed === a.name ? 'Used last' : 'Free'));
+    if (!waiting) row.setAttribute('aria-pressed', $('account').value === a.name);
     row.disabled = !!a.busy;
     return {name: a.name, left, row};
   });
-  $('picker').replaceChildren(el('b', '', 'Which account should continue?'), ...rows.map(r => r.row));
+  $('picker').replaceChildren(el('b', '', waiting ? 'Which account should continue?' : 'Which account should this chat use?'),
+    ...rows.map(r => r.row));
   call('accounts').then(data => data?.accounts.forEach(a => {
     const credits = a.workspaces.map(credit).filter(v => typeof v === 'number'), found = rows.find(r => r.name === a.name);
     if (found && credits.length) found.left.textContent = money(credits.reduce((n, v) => n + v, 0)) + ' left';
@@ -771,10 +785,6 @@ function action(name, label, run, cls) {
 
 function accountCard(a, index, count) {
   const status = accState(a);
-  const toggle = el('input', 'switch');
-  toggle.type = 'checkbox';
-  toggle.checked = a.auto;
-  toggle.onchange = () => changeAccount(a.name, {auto: toggle.checked});
   const move = (step, name, label) => {
     const node = action(name, label, () => changeAccount(a.name, {move: step}), 'icononly');
     node.setAttribute('aria-label', label);
@@ -792,7 +802,6 @@ function accountCard(a, index, count) {
   const more = el('details', 'accmore', el('summary', '', 'Details'),
     el('div', 'facts', fact('Chats', a.chats), fact('Requests', a.requests),
       fact('Added', day(a.added && a.added * 1000)), fact('Last used', moment(a.last_used))),
-    el('label', 'autorow', el('span', 'grow', 'Auto switch'), toggle),
     el('div', 'actions',
       action('rename', 'Rename', () => edit('label', 'Display name')),
       action('note', 'Note', () => edit('note', 'Note')),
@@ -803,12 +812,11 @@ function accountCard(a, index, count) {
   more.open = openAccounts.has(a.name);
   more.ontoggle = () => openAccounts[more.open ? 'add' : 'delete'](a.name);
   const card = el('article', 'account ' + status,
-    el('div', 'rank', move(-1, 'up', 'Higher priority'), el('b', '', String(index + 1)), move(1, 'down', 'Lower priority')),
+    el('div', 'rank', move(-1, 'up', 'Move up'), el('b', '', String(index + 1)), move(1, 'down', 'Move down')),
     el('div', 'accbody',
       el('div', 'acctop',
         el('div', 'grow', auto('h2', '', name), el('div', 'muted ltr', a.email || ''),
-          el('div', 'badges', el('span', 'status', {limited: 'At limit', running: a.running + ' running', ready: 'Ready'}[status]),
-            accData.next === a.name ? el('span', 'nextbadge', 'Next for new chats') : null)),
+          el('div', 'badges', el('span', 'status', {limited: 'At limit', running: a.running + ' running', ready: 'Ready'}[status]))),
         el('div', 'balance', el('b', '', credits.length ? money(credits.reduce((n, v) => n + v, 0)) : '—'), el('small', '', 'credits left'))),
       a.note ? auto('div', 'accnote', a.note) : null,
       ...a.workspaces.map(usageBlock),
@@ -945,7 +953,7 @@ function route() {
 /* ---------------- the signed-in user ---------------- */
 
 /* What follows the user to every browser. */
-const PREF_KEYS = ['theme', 'accent', 'look', 'folded', 'progress', 'pin', 'pins', 'prompts'];
+const PREF_KEYS = ['theme', 'accent', 'look', 'folded', 'progress', 'pins', 'prompts'];
 const localPrefs = () => Object.fromEntries(PREF_KEYS.filter(k => localStorage[k] !== undefined).map(k => [k, localStorage[k]]));
 let prefsTimer;
 function savePrefs() {
@@ -1147,7 +1155,7 @@ $('text').onkeydown = e => {
 };
 $('account').onchange = () => {
   if (chat) call('settings', {chat, pin: $('account').value});
-  else { localStorage.pin = $('account').value; savePrefs(); }
+  else draftAccount = $('account').value;
   if (state) syncSettings();
 };
 $('model').onchange = () => setPrefs({model: $('model').value});
