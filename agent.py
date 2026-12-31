@@ -821,6 +821,36 @@ async def _turn(db, cid, name, prompt, quoted, context, images=()):
     await follow(db, current["token"], cid, handle["taskId"], answered)
 
 
+def _is_limit(exc):
+    return isinstance(exc, LimitHit) or bool(LIMIT_ERROR.search(why(exc)))
+
+
+async def _attempt(db, cid, name, prompt, quoted, context, images, resume, delays):
+    """Send with one account. A limit error is only believed after trying the same account again."""
+    for index, delay in enumerate(delays):
+        if delay:
+            add_log(db, cid, "system", f"Account {name} reported a limit. Trying it again in {delay} seconds.")
+            if cid in LIVE:
+                LIVE[cid].update(phase=f"Trying again in {delay} seconds", retrying=True)
+            await asyncio.sleep(delay)
+            if cid in LIVE:
+                LIVE[cid]["retrying"] = False
+        try:
+            return await _turn(db, cid, name, RESUME + (quoted or "") + prompt if resume else prompt,
+                               quoted, context, images)
+        except (LimitHit, RailwayError) as exc:
+            resume = resume or getattr(exc, "progressed", False)
+            if not _is_limit(exc) or index == len(delays) - 1:
+                exc.progressed = resume
+                raise
+            account = accounts(db).get(name)
+            if account:  # read what is really left, not the cached numbers
+                try:
+                    await usage(account["token"], fresh=True)
+                except (RailwayError, aiohttp.ClientError, asyncio.TimeoutError) as error:
+                    _event(cid, "Could not read the usage: " + why(error), "warn")
+
+
 def _need_account(db, cid, name, exc, resume):
     """Stop and let the user choose the account. Re-raises errors another account would not solve."""
     error = why(exc)
