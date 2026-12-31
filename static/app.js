@@ -229,17 +229,28 @@ function guide(added) {
 }
 
 /* The first screen of a new chat. */
-const STARTERS = [['Deployments', 'Why did my last deployment fail?'], ['Logs', 'Show the latest error logs'],
-  ['Services', 'List my services and their status'], ['Costs', 'How much am I spending?']];
+const STARTERS = [['Deployments', 'Why did my last deployment fail?', 'retry'], ['Logs', 'Show the latest error logs', 'note'],
+  ['Services', 'List my services and their status', 'box'], ['Costs', 'How much am I spending?', 'page']];
+const greeting = hour => hour < 5 ? 'Working late' : hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
 function emptyState() {
   const ready = state.accounts.length;
-  const tiles = STARTERS.map(([label, text], i) => btn('', () => { $('text').value = text; grow(); $('text').focus(); }, 'starter'));
-  tiles.forEach((tile, i) => tile.append(el('small', '', STARTERS[i][0]), el('b', '', STARTERS[i][1]), ''));
-  return el('div', 'empty', Object.assign(el('img', 'emptylogo'), {src: '/static/logo.svg', alt: ''}),
-    el('h2', '', 'What should Flaude do?'),
-    el('p', '', ready ? 'Ask about your deployments, logs or code. Persian and English both work.'
-      : 'Start by adding a Railway account on the Accounts page.'),
+  const tiles = STARTERS.map(([label, text, name]) => {
+    const tile = btn('', () => { $('text').value = text; grow(); $('text').focus(); }, 'starter');
+    tile.append(el('span', 'mi', icon(name)), el('span', 'mt', el('b', '', text), el('small', '', label)));
+    return tile;
+  });
+  const last = state.chats.filter(c => !c.archived).at(-1);
+  const resume = last && btn('', () => openChat(last.id), 'resume');
+  resume?.append(el('small', '', 'Continue where you left off'), auto('b', '', last.title || 'New chat'));
+  const free = state.accounts.filter(a => !a.limited).length;
+  return el('div', 'empty',
+    el('header', 'hero', el('p', 'eyebrow', greeting(new Date().getHours()) + (me ? ', ' + me.username : '')),
+      el('h2', '', 'What should Flaude do?'),
+      el('p', '', ready ? 'Ask about your deployments, logs or code. Persian and English both work.'
+        : 'Start by adding a Railway account on the Accounts page.'),
+      ready ? Object.assign(el('a', 'badge', free + ' of ' + ready + ' accounts ready'), {href: '#accounts'}) : null),
     ready && state.chats.length ? null : guide(!!ready),
+    resume,
     ready ? el('div', 'starters', ...tiles) : Object.assign(el('a', 'cta', 'Add an account'), {href: '#accounts'}));
 }
 
@@ -264,6 +275,8 @@ async function drawFind() {
   if (data) $('chats').replaceChildren(...data.hits.map(h => chatButton(h, h.snippet)));
 }
 let showArchived = false;
+const PAGE = 30;
+let listed = PAGE; // how many chats the list shows
 /* Newest first, under a heading for when each chat was started. */
 function drawChats() {
   const midnight = new Date().setHours(0, 0, 0, 0) / 1000;
@@ -272,13 +285,15 @@ function drawChats() {
   let group = '';
   const pinned = pins(), rank = c => pinned.includes(c.id) ? 0 : 1;
   const name = c => rank(c) ? age(c) : 'Pinned';
-  $('chats').replaceChildren(...state.chats.filter(c => !c.archived || showArchived).reverse().sort((a, b) => rank(a) - rank(b)).flatMap(c => {
+  const all = state.chats.filter(c => !c.archived || showArchived).reverse().sort((a, b) => rank(a) - rank(b));
+  $('chats').replaceChildren(...all.slice(0, listed).flatMap(c => {
     const row = chatButton(c, (c.busy ? 'Working… ' : '') + (c.account || ''));
     if (c.busy) row.querySelector('small')?.prepend(el('span', 'busydot'));
     const title = name(c) === group ? null : el('div', 'group-title', group = name(c));
     return title ? [title, row] : [row];
   }));
   if (!state.chats.length) $('chats').replaceChildren(el('p', 'nochats', 'No chats yet. Write a message to start one.'));
+  if (all.length > listed) $('chats').append(btn('Show older chats', () => { listed += PAGE; drawChats(); }, 'ghost'));
   const hidden = state.chats.filter(c => c.archived).length;
   if (hidden) $('chats').append(btn(showArchived ? 'Hide archived' : 'Show archived (' + hidden + ')',
     () => { showArchived = !showArchived; drawChats(); }, 'ghost'));
