@@ -233,3 +233,10 @@ input[type=range]{accent-color:var(--a1)}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 :root[data-motion=off] *{animation:none!important;transition:none!important}
+
+/* composer extras */
+.box{position:relative}
+.slash{position:absolute;bottom:calc(100% + 8px);left:0;right:0;z-index:15;display:flex;flex-direction:column;max-height:300px;overflow:auto;padding:6px;background:var(--card);border:1px solid var(--line2);border-radius:var(--r);box-shadow:var(--shadow);animation:arrive .2s var(--ease)}
+.slash button{justify-content:flex-start;border:0;background:none;flex:none;gap:12px}.slash button.on{background:var(--soft)}.slash kbd{min-width:66px}
+.mic.on{background:var(--danger);color:var(--on-danger);animation:blink .8s infinite alternate}
+body.focus #app{grid-template:"main" minmax(0,1fr) / minmax(0,1fr)}body.focus #rail,body.focus #side{display:none}
