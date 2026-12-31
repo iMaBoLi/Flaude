@@ -20,6 +20,8 @@ Flaude: chat with the Railway Agent in the browser, with your own Railway accoun
 - Send an earlier message again, or edit it into a new one. Attached files must be attached again.
 - Archive a chat to hide it from the list without deleting it.
 - Ctrl+K (Cmd+K) opens a palette of pages, actions and chats.
+- Press ? for keyboard shortcuts; right-click a chat in the list for its actions.
+- Notifications stack in the corner and can be dismissed.
 
 ### Costs
 Spending of the last 30 days, by UTC day and by account (from the latest saved requests).
@@ -61,8 +63,8 @@ matches, and to end its answer with the skills it used. While Superpowers is on,
 "no progress text" are not sent; Agent Browser also turns off the first.
 
 ### Appearance
-- Signal box design: ink blue and amber, Vazirmatn served by the site. Side rail on desktop, bottom dock on phones.
-- Light and dark theme, accent colors, message color, text size and animations.
+- Six themes with light, dark and system modes, your own accent and message colors, text size and animations.
+- One labelled sidebar on desktop, a bottom bar on phones. Vazirmatn is served by the site.
 
 ## Run locally
 
