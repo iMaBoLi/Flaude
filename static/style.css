@@ -216,10 +216,20 @@ button.stop{background:var(--danger);color:var(--on-danger)}
 @media(max-width:1060px){.accounts-layout{grid-template-columns:1fr}.accside{position:static}}
 @media(max-width:560px){.account{gap:10px}.rank{width:32px}.rank b{font-size:1.6em}.balance b{font-size:1.35em}}
 
-/* costs */
-.chart{display:flex;align-items:flex-end;gap:3px;height:180px;list-style:none;margin:0;padding:12px;background:var(--card);border-radius:var(--r)}.chart li{flex:1;height:100%;display:flex;align-items:flex-end}.chart i{width:100%;min-height:2px;background:var(--a1);border-radius:4px 4px 0 0;transform-origin:bottom;animation:rise .6s var(--ease)}
+/* costs: a ledger. One large total, a wide chart, then who spent it and on what. */
+#costtotals{display:grid;grid-template-columns:2fr 1fr 1fr;gap:24px;border-bottom:2px solid var(--text);padding-bottom:18px}
+#costtotals .tile{flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:0;border:0;padding:0}
+#costtotals .tile b{font-size:2.2em;line-height:1.15}#costtotals .tile:first-child b{font-size:clamp(3em,8vw,6em);letter-spacing:-.055em;color:var(--a1);line-height:1}
+#costs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:36px 32px;align-items:start}
+.ledger{display:flex;flex-direction:column;gap:10px;min-width:0}.ledger.days,#costs>.empty-state{grid-column:1/-1}
+.chart{display:flex;align-items:flex-end;gap:3px;height:230px;list-style:none;margin:0;padding:0;border-bottom:1px solid var(--line2);background:repeating-linear-gradient(to top,transparent 0 56px,var(--line) 56px 57px)}
+.chart li{flex:1;height:100%;display:flex;align-items:flex-end}.chart li:hover,.chart li:focus-visible{background:var(--soft)}.chart i{width:100%;min-height:2px;background:var(--a1);transform-origin:bottom;animation:rise .6s var(--ease)}.chart li:hover i,.chart li:focus-visible i{background:var(--a2)}
+button.agentuse{display:flex;flex-direction:column;align-items:stretch;gap:6px;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 8px;text-align:start;font-weight:400}
+button.agentuse[aria-pressed=true]{background:var(--card2);box-shadow:inset 4px 0 var(--a1)}button.agentuse .meter{display:block}
 .agentuse{display:flex;flex-direction:column;gap:5px}
-.costtable{overflow:auto;background:var(--card);border-radius:var(--r);padding:8px}table{width:100%}.costtable td,.costtable th{padding:7px 10px;text-align:start;border-bottom:1px solid var(--line)}
+.costtable{overflow:auto}table{width:100%;border-collapse:collapse}.costtable th{border-bottom:2px solid var(--text)}.costtable th button{padding:2px 0;min-height:34px;color:var(--text);font-weight:800}
+.costtable td,.costtable th{padding:8px 10px 8px 0;text-align:start}.costtable td{border-bottom:1px solid var(--line)}.costtable td:last-child{font-weight:800;white-space:nowrap}
+@media(max-width:860px){#costs{grid-template-columns:1fr}#costtotals{grid-template-columns:1fr 1fr}#costtotals .tile:first-child{grid-column:1/-1}.chart{height:170px;gap:1px}}
 
 /* sheets, menus, dialogs */
 .overlay{position:fixed;inset:0;z-index:40;background:#050a1699;display:flex;justify-content:flex-end}

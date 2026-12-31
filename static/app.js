@@ -831,7 +831,7 @@ $('pastetoken').onclick = async () => {
 
 /* ---------------- costs ---------------- */
 
-let costDays = 30, costData = null, costSort = {key: 'ts', down: true}, costRows = 10;
+let costDays = 30, costData = null, costSort = {key: 'ts', down: true}, costRows = 10, costAccount = '';
 async function loadCosts() {
   const asked = costDays;
   if (!costData) $('costs').replaceChildren(...skeletons(2));
@@ -844,7 +844,7 @@ async function loadCosts() {
 /* The single requests, sortable by any column and shown ten at a time. */
 function costTable() {
   const {key, down} = costSort;
-  const rows = [...costData.recent].sort((a, b) => ((a[key] ?? -1) > (b[key] ?? -1) ? 1 : -1) * (down ? -1 : 1));
+  const rows = costData.recent.filter(r => !costAccount || r.account === costAccount).sort((a, b) => ((a[key] ?? -1) > (b[key] ?? -1) ? 1 : -1) * (down ? -1 : 1));
   const head = [['ts', 'When'], ['title', 'Chat'], ['account', 'Account'], ['cents', 'Cost']].map(([id, label]) => {
     const cell = el('th', '', btn(label, () => { costSort = {key: id, down: key === id ? !down : true}; drawCosts(); }, 'ghost'));
     if (key === id) cell.setAttribute('aria-sort', down ? 'descending' : 'ascending');
@@ -858,29 +858,42 @@ function costTable() {
 function drawCosts() {
   const data = costData;
   const tile = (label, value) => el('div', 'tile', el('span', '', label), el('b', '', value));
-  $('costtotals').replaceChildren(tile('Spent', cost(data.cents)), tile('Requests', data.requests),
-    tile('Average', data.requests > data.unknown ? cost(data.cents / (data.requests - data.unknown)) : '—'));
+  $('costtotals').replaceChildren(tile('Spent in ' + costDays + ' days', cost(data.cents)), tile('Requests', data.requests),
+    tile('Average per request', data.requests > data.unknown ? cost(data.cents / (data.requests - data.unknown)) : '—'));
   if (!data.requests) return $('costs').replaceChildren(el('div', 'empty-state', el('b', '', 'No costs yet'),
     el('p', 'muted', 'Each finished request is added here.')));
+  if (!data.accounts.some(a => a.account === costAccount)) costAccount = '';
   const top = Math.max(1, ...data.days.map(d => d.cents));
+  const highest = 'Highest day: ' + cost(top);
+  const readout = el('small', 'muted', highest);
   const bars = data.days.map(d => {
     const bar = el('i');
     bar.style.height = d.cents / top * 100 + '%';
     const column = el('li', '', bar);
     column.title = d.day + ': ' + cost(d.cents);
     column.setAttribute('aria-label', column.title);
+    // Pointing at a day, or reaching it with the keyboard, names it above the chart.
+    column.tabIndex = 0;
+    column.onpointerenter = column.onfocus = () => readout.textContent = column.title;
+    column.onpointerleave = column.onblur = () => readout.textContent = highest;
     return column;
   });
   const most = Math.max(1, ...data.accounts.map(a => a.cents));
-  $('costs').replaceChildren(el('h2', '', 'By day'), el('small', 'muted', 'Highest day: ' + cost(top)),
-    el('ol', 'chart', ...bars), el('div', 'row', el('small', 'muted grow', data.days[0].day), el('small', 'muted', data.days.at(-1).day)),
-    el('h2', '', 'By account'), ...data.accounts.map(a => {
-      const fill = el('i');
-      fill.style.width = a.cents / most * 100 + '%';
-      return el('div', 'agentuse', el('div', 'row', auto('b', 'grow', a.account),
-        el('span', 'muted', a.requests + ' requests · ' + cost(a.cents))), el('div', 'meter', fill));
-    }), data.unknown ? el('small', 'muted', data.unknown + ' requests had no reported cost.') : '',
-    el('h2', '', 'Requests'), costTable());
+  const byAccount = data.accounts.map(a => {
+    const fill = el('i');
+    fill.style.width = a.cents / most * 100 + '%';
+    const row = btn('', () => { costAccount = costAccount === a.account ? '' : a.account; costRows = 10; drawCosts(); }, 'agentuse');
+    row.setAttribute('aria-pressed', costAccount === a.account);
+    row.append(el('span', 'row', auto('b', 'grow', a.account),
+      el('span', 'muted', a.requests + ' requests, ' + cost(a.cents))), el('span', 'meter', fill));
+    return row;
+  });
+  $('costs').replaceChildren(
+    el('section', 'ledger days', el('div', 'row', el('h2', 'grow', 'By day'), readout),
+      el('ol', 'chart', ...bars), el('div', 'row', el('small', 'muted grow', data.days[0].day), el('small', 'muted', data.days.at(-1).day))),
+    el('section', 'ledger byaccount', el('h2', '', 'By account'), el('small', 'muted', 'Choose an account to filter the requests.'),
+      ...byAccount, data.unknown ? el('small', 'muted', data.unknown + ' requests had no reported cost.') : ''),
+    el('section', 'ledger requests', el('h2', '', costAccount ? 'Requests of ' + costAccount : 'Requests'), costTable()));
 }
 
 /* ---------------- navigation and events ---------------- */
