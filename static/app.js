@@ -392,7 +392,9 @@ function draw() {
     shown = {chat, count: messages.length};
     if (messages.length) $('log').replaceChildren(...nodes);
     else $('log').replaceChildren(emptyState());
-    $('log').scrollTop = $('log').scrollHeight;
+    // A chat opens at its newest message, the first screen at its heading.
+    atEnd = !!messages.length;
+    $('log').scrollTop = atEnd ? $('log').scrollHeight : 0;
   }
   drawTyping(!!(current && current.live));
   const spent = messages.reduce((n, m) => n + (m.meta?.cents || 0), 0);
@@ -1111,7 +1113,7 @@ document.addEventListener('click', e => {
 /* The live log and banners take room from the messages: a reader at the end stays at the end. */
 let atEnd = true;
 $('log').addEventListener('scroll', () => atEnd = $('log').scrollHeight - $('log').scrollTop - $('log').clientHeight < 80);
-new ResizeObserver(() => { if (atEnd) $('log').scrollTop = $('log').scrollHeight; }).observe($('log'));
+new ResizeObserver(() => { if (atEnd && !$('log').querySelector('.empty')) $('log').scrollTop = $('log').scrollHeight; }).observe($('log'));
 
 /* Search inside the open chat. */
 document.querySelectorAll('.findbar').forEach(bar => {
