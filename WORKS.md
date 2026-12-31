@@ -107,7 +107,7 @@ Avoid making every section look like a rounded card.
 
 Use varied visual compositions and deliberate contrast between different areas.
 
-# 4. REBUILD THE INTERACTION EXPERIENCE
+# 4. REBUILD THE INTERACTION EXPERIENCE ✅
 
 The website must not only look different. It must behave differently.
 
@@ -182,7 +182,7 @@ Components should have new visual structures, not just new CSS properties.
 
 Build a coherent and reusable component ecosystem.
 
-# 7. INTRODUCE PRODUCT-LEVEL DESIGN INNOVATION
+# 7. INTRODUCE PRODUCT-LEVEL DESIGN INNOVATION ✅
 
 Think beyond conventional website design.
 

@@ -46,7 +46,8 @@ const matches = (query, label) => query.toLowerCase().split(/\s+/).every(word =>
     input.oninput();
   }
   const SHORTCUTS = [['Ctrl K', 'Search pages, actions and chats'], ['?', 'Show these shortcuts'], ['Enter', 'Send a message'],
-    ['Shift Enter', 'New line'], ['Esc', 'Close a menu or window'], ['Right click', 'Chat actions in the chat list']];
+    ['Shift Enter', 'New line'], ['Esc', 'Close a menu or window'], ['Right click', 'Chat actions in the chat list'],
+    ['G C', 'Go to the chat'], ['G A', 'Go to accounts'], ['G O', 'Go to costs'], ['G P', 'Go to appearance']];
   function showShortcuts() {
     if ($('app').hidden || document.querySelector('dialog')) return;
     const box = el('dialog', 'ask shortcuts'), close = btn('Close', () => box.close());
