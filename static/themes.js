@@ -1,22 +1,47 @@
 /* Appearance, saved for the user: light or dark, accent colors, message color, text size, motion. */
-const ACCENTS = {flaude: ['#ffb224', '#ffd27a'], lime: ['#c8ff4d', '#3dffc5'], nebula: ['#b69cff', '#5ce1ff'], ocean: ['#5aa8ff', '#57f2e0'], emerald: ['#3ee48f', '#d6ff5c'],
-  rose: ['#ff6b9a', '#ffb45c']};
+/* name: [label, swatch colors]. The colors of each theme live in style.css. */
+const THEMES = {
+  lajvard: ['Lajvard', '#3446c8', '#3fd6c4'], firuze: ['Firuze', '#0a6565', '#4fdccd'], anar: ['Anar', '#9e1b3d', '#ff93ab'],
+  pesteh: ['Pesteh', '#43621a', '#b4dc5c'], zaferan: ['Zaferan', '#824600', '#ffb224'], graphite: ['Graphite', '#222831', '#e6e9ee']};
 let look;
 const root = document.documentElement;
+/* pure:start */
+const luminance = hex => [1, 3, 5].reduce((sum, i, k) => {
+  const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+  return sum + (c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4) * [.2126, .7152, .0722][k];
+}, 0);
+const ratio = (a, b) => { const [x, y] = [luminance(a), luminance(b)].sort((m, n) => n - m); return (x + .05) / (y + .05); };
+/* The chosen color, moved toward black or white until it reads on the surface. */
+function readable(color, surface) {
+  const to = luminance(surface) > .18 ? 0 : 255;
+  let out = color;
+  for (let step = 1; ratio(out, surface) < 4.5 && step <= 20; step++)
+    out = '#' + [1, 3, 5].map(i => Math.round(parseInt(color.slice(i, i + 2), 16) * (1 - step / 20) + to * step / 20)
+      .toString(16).padStart(2, '0')).join('');
+  return out;
+}
+const modeOf = (saved, deviceDark) => saved === 'dark' || (saved === 'system' && deviceDark) ? 'dark' : 'light';
+/* pure:end */
+/* Black or white, whichever reads better on a color. */
+const textOn = hex => ratio(hex, '#000000') > ratio(hex, '#ffffff') ? '#000000' : '#ffffff';
+const device = matchMedia('(prefers-color-scheme: dark)');
 function loadLook() {
-  look = Object.assign({accent: 'flaude', custom: ['#7c3aed', '#06b6d4'], mine: '', size: 14, motion: true},
+  look = Object.assign({palette: 'lajvard', accent: '', custom: ['#7c3aed', '#06b6d4'], mine: '', size: 14, motion: true},
     JSON.parse(localStorage.look || '{}'));
-  root.dataset.theme = localStorage.theme === 'light' ? 'light' : 'dark';
+  if (!THEMES[look.palette]) look.palette = 'lajvard';
   applyLook();
 }
-/* Black or white, whichever reads better on a color. */
-const textOn = hex => [1, 3, 5].reduce((n, i, k) => n + parseInt(hex.substr(i, 2), 16) * [.299, .587, .114][k], 0) > 150 ? '#111' : '#fff';
 function applyLook() {
   localStorage.look = JSON.stringify(look);
-  const [a, b] = look.accent === 'custom' ? look.custom : ACCENTS[look.accent] || ACCENTS.flaude;
-  root.style.setProperty('--a1', a);
-  root.style.setProperty('--a2', b);
-  root.style.setProperty('--on', textOn(a));
+  root.dataset.palette = look.palette;
+  root.dataset.theme = modeOf(localStorage.theme || 'system', device.matches);
+  for (const name of ['--a1', '--a2', '--on']) root.style.removeProperty(name);
+  if (look.accent === 'custom') {
+    const a = readable(look.custom[0], getComputedStyle(root).getPropertyValue('--card2').trim() || '#ffffff');
+    root.style.setProperty('--a1', a);
+    root.style.setProperty('--a2', look.custom[1]);
+    root.style.setProperty('--on', textOn(a));
+  }
   root.style.setProperty('--fsize', look.size + 'px');
   root.dataset.motion = look.motion ? 'on' : 'off';
   if (look.mine) {
@@ -28,6 +53,7 @@ function applyLook() {
   }
   savePrefs();
 }
+device.addEventListener('change', () => look && applyLook());
 
 function change(fields) { Object.assign(look, fields); applyLook(); drawThemes(); }
 function drawThemes() {
@@ -49,26 +75,29 @@ function drawThemes() {
     node.onchange = () => { look.custom[i] = node.value; change({accent: 'custom'}); };
     return node;
   });
-  const swatches = el('div', 'swatches', ...Object.entries(ACCENTS).map(([id, [a, b]]) => {
-    const s = btn('', () => change({accent: id}), look.accent === id ? 'on' : '');
+  const swatches = el('div', 'swatches', ...Object.entries(THEMES).map(([id, [label, a, b]]) => {
+    const on = look.palette === id && look.accent !== 'custom';
+    const s = btn('', () => change({palette: id, accent: ''}), on ? 'on' : '');
+    s.setAttribute('aria-pressed', on);
     const dot = el('i');
     dot.style.background = `linear-gradient(135deg,${a},${b})`;
-    s.append(dot, el('span', '', id));
+    s.append(dot, el('span', '', label));
     return s;
   }));
   const mine = input('color', look.mine || '#4f46e5');
   mine.onchange = () => change({mine: mine.value});
-  const modes = el('div', 'modes', ...['dark', 'light'].map(mode => {
-    const node = btn('', () => { root.dataset.theme = localStorage.theme = mode; change({}); },
-      root.dataset.theme === mode ? 'on' : '');
-    node.append(el('i', 'preview ' + mode), el('span', '', mode === 'dark' ? 'Dark' : 'Light'));
+  const saved = localStorage.theme || 'system';
+  const modes = el('div', 'modes', ...['light', 'dark', 'system'].map(mode => {
+    const node = btn('', () => { localStorage.theme = mode; change({}); }, saved === mode ? 'on' : '');
+    node.setAttribute('aria-pressed', saved === mode);
+    node.append(el('i', 'preview ' + mode), el('span', '', mode[0].toUpperCase() + mode.slice(1)));
     return node;
   }));
   const section = (title, ...rows) => el('section', 'menucard', el('h3', '', title), ...rows);
   $('themes').replaceChildren(
     el('div', 'drawerhead', el('b', 'grow sheettitle', 'Appearance'), btn('✕', () => $('themes').hidden = true, 'ghost icon')),
     section('Mode', modes),
-    section('Color', swatches,
+    section('Theme', swatches,
       el('div', 'row', el('span', 'grow', 'My own colors'), ...colors),
       el('div', 'row', el('span', 'grow', 'My message color'), mine, btn('Reset', () => change({mine: ''})))),
     section('Reading', el('label', 'field', 'Text size', size), el('label', 'toggle', 'Animations', motion)));
