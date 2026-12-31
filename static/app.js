@@ -98,6 +98,7 @@ function openChat(id) {
   localStorage.chat = id || '';
   showDraft();
   $('side').classList.remove('open');
+  if (id) { drawn = ''; $('log').replaceChildren(...skeletons(3)); }
   refresh();
 }
 /* A chat in a list: its name cut to the box, and a three-dot button for its actions. */

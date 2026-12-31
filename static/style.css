@@ -608,3 +608,4 @@ span.badge.primary{border-color:var(--a1)}
 :root{interpolate-size:allow-keywords}
 .advanced::details-content{height:0;overflow:clip;transition:height var(--d-mid) var(--ease),content-visibility var(--d-mid) allow-discrete}
 .advanced[open]::details-content{height:auto}
+#log>.skeleton{max-width:768px;margin:0 auto var(--s-3);min-height:88px}
