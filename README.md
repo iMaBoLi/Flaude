@@ -9,7 +9,7 @@ Flaude: chat with the Railway Agent in the browser, with your own Railway accoun
 - Change password, browser notifications, export of chats.
 
 ### Chat
-- Chats grouped by date, run in parallel; rename, delete, search and export.
+- Chats grouped by date, run in parallel, each on its own account (an account runs one chat at a time); rename, delete, search and export.
 - Attach images (up to 4) and text files. Quote a message to reply to it.
 - Live activity while the agent works: steps, running tools, task list, timeline.
 - Approvals, stop and check result.

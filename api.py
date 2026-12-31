@@ -207,6 +207,11 @@ def _idle(db, value):
     return chat
 
 
+def _holder(db, name, cid):
+    other = agent.holder(db, name, cid)
+    return (other["title"] or "New chat") if other else ""
+
+
 @routes.get("/api/state")
 async def state(request):
     db = db_of(request)
@@ -225,7 +230,8 @@ async def state(request):
                    "created": c["created"], "has_task": bool(c["task_id"]),
                    "archived": bool(c.get("archived"))}
                   for c in agent.chats(db)],
-        "accounts": [{"name": name, "limited": a.get("blocked_until", 0) > time.time()}
+        "accounts": [{"name": name, "limited": a.get("blocked_until", 0) > time.time(),
+                      "busy": _holder(db, name, chat and chat["id"])}
                      for name, a in agent.accounts(db).items()],
         "current": current,
         "settings": agent.settings(db, chat and chat["id"]),
@@ -270,6 +276,8 @@ async def ask(request):
     pin = data.get("account") or None
     if pin and pin not in rows:
         return fail("No such account")
+    if pin:  # refused before a chat is created, so the message stays in the box
+        agent.require_free(db, pin, _cid(data.get("chat")))
     sent = data.get("settings") if isinstance(data.get("settings"), dict) else {}
     sent = {k: v for k, v in sent.items() if k not in agent.SHARED}  # saved when they are changed
     if data.get("chat"):

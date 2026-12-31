@@ -360,12 +360,16 @@ function draw() {
   showDraft();
   if (!$('find').value.trim()) drawChats();
 
-  const names = state.accounts.map(a => a.name + (a.limited ? ':limited' : '')).join();
+  const names = state.accounts.map(a => a.name + (a.limited ? ':limited' : '') + (a.busy ? ':busy' : '')).join();
   const pinned = current && current.pin || '';
   if (names + '|' + chat !== accountKey) {
     accountKey = names + '|' + chat;
     $('account').replaceChildren(new Option('Auto account', ''),
-      ...state.accounts.map(a => new Option(a.name + (a.limited ? ' (at limit)' : ''), a.name)));
+      ...state.accounts.map(a => {
+        const option = new Option(a.name + (a.busy ? ' (busy: ' + a.busy + ')' : a.limited ? ' (at limit)' : ''), a.name);
+        option.disabled = !!a.busy;
+        return option;
+      }));
     $('account').value = current ? pinned : localStorage.pin || '';
   }
 

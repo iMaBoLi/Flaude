@@ -358,6 +358,24 @@ async def refresh_usage(db):
     await asyncio.gather(*unknown, return_exceptions=True)
 
 
+def holder(db, name, cid=None):
+    """The other chat that is using this account now: a running request, or one waiting for approval."""
+    for chat in chats(db):
+        if chat["id"] == cid:
+            continue
+        live = LIVE.get(chat["id"])
+        if (live and live["account"] == name) or (chat.get("pending") and chat["account"] == name):
+            return chat
+    return None
+
+
+def require_free(db, name, cid=None):
+    other = holder(db, name, cid)
+    if other:
+        raise RailwayError(f"Account {name} is busy in the chat “{other['title'] or 'New chat'}”. "
+                           "An account runs one chat at a time.")
+
+
 def pick(db, chat, tried=()):
     """The account for the next turn, or None when no account is available.
 
@@ -369,7 +387,8 @@ def pick(db, chat, tried=()):
 
     def usable(name):
         a = rows[name]
-        return name not in tried and a.get("blocked_until", 0) <= now and not exhausted(a)
+        return (name not in tried and a.get("blocked_until", 0) <= now and not exhausted(a)
+                and not holder(db, name, chat.get("id")))
 
     pin = chat.get("pin")
     if pin in rows and usable(pin):
@@ -554,9 +573,12 @@ def _handoff(db, cid, resume=False):
 
 # ---------------------------------------------------------------- agent turns
 
-def spawn(db, cid, work):
-    """Run a request in the background. The caller checks that the conversation is idle."""
-    LIVE[cid] = _new_live()
+def spawn(db, cid, work, account=""):
+    """Run a request in the background. The caller checks that the conversation is idle.
+
+    The account is reserved here, before anything is awaited, so no other chat can take it.
+    """
+    LIVE[cid] = {**_new_live(), "account": account}
 
     async def run():
         try:
@@ -836,6 +858,8 @@ async def _send(db, cid, prompt, quoted=None, context=None, tried=(), resume=Fal
             add_log(db, cid, "system", f"Switching to account {name}"
                     + (" to continue the work." if resume else "."))
         tried.append(name)
+        if cid in LIVE:  # reserved while the request is prepared
+            LIVE[cid]["account"] = name
         try:
             return await _turn(db, cid, name, RESUME + (quoted or "") + prompt if resume else prompt,
                                quoted, context, images)
@@ -862,6 +886,7 @@ async def _resume_on_limit(db, cid, work):
 def ask(db, cid, prompt, context=None, texts=(), images=()):
     """texts are (name, content) files sent inside the prompt, images go as attachments."""
     chat = chat_of(db, cid)
+    reserved = pick(db, chat) or ""
     if not chat["title"]:
         set_chat(db, cid, title=" ".join(prompt.split())[:60])
     quoted = "".join(f"> {line}\n" for line in context.split("\n")) + "\n" if context else ""
@@ -874,7 +899,7 @@ def ask(db, cid, prompt, context=None, texts=(), images=()):
     async def work():
         await _send(db, cid, prompt, quoted, context, images=images)
 
-    spawn(db, cid, work)
+    spawn(db, cid, work, reserved)
 
 
 def decide(db, cid, allow):
@@ -883,6 +908,7 @@ def decide(db, cid, allow):
     pending, task_id = chat["pending"], chat["task_id"]
     if not account or not pending:
         raise RailwayError("Nothing is waiting for approval")
+    require_free(db, chat["account"], cid)
     set_chat(db, cid, pending=[])
 
     async def work():
@@ -898,7 +924,7 @@ def decide(db, cid, allow):
                     + str(item.get("message") or item.get("tool") or item["requestId"]))
         await follow(db, account["token"], cid, task_id, tuple(i["requestId"] for i in pending))
 
-    spawn(db, cid, lambda: _resume_on_limit(db, cid, work))
+    spawn(db, cid, lambda: _resume_on_limit(db, cid, work), chat["account"])
 
 
 async def stop(db, cid):
@@ -914,8 +940,9 @@ def check(db, cid):
     account = accounts(db).get((chat or {}).get("account"))
     if not account or not chat.get("task_id"):
         raise RailwayError("No request in this conversation yet")
+    require_free(db, chat["account"], cid)
 
     async def work():
         await follow(db, account["token"], cid, chat["task_id"])
 
-    spawn(db, cid, lambda: _resume_on_limit(db, cid, work))
+    spawn(db, cid, lambda: _resume_on_limit(db, cid, work), chat["account"])
