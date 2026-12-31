@@ -1,8 +1,8 @@
 /* Appearance, saved for the user: light or dark, accent colors, message color, text size, motion. */
 /* name: [label, swatch colors]. The colors of each theme live in style.css. */
 const THEMES = {
-  lajvard: ['Lajvard', '#3446c8', '#3fd6c4'], firuze: ['Firuze', '#0a6565', '#4fdccd'], anar: ['Anar', '#9e1b3d', '#ff93ab'],
-  pesteh: ['Pesteh', '#43621a', '#b4dc5c'], zaferan: ['Zaferan', '#824600', '#ffb224'], graphite: ['Graphite', '#222831', '#e6e9ee']};
+  lajvard: ['Lajvard', '#4a2bd4', '#c4127d'], firuze: ['Firuze', '#0a6666', '#52ddcf'], anar: ['Anar', '#a1163a', '#ff94ac'],
+  pesteh: ['Pesteh', '#456316', '#b6de5e'], zaferan: ['Zaferan', '#854700', '#ffb42a'], graphite: ['Graphite', '#23272f', '#e7e9ee']};
 let look;
 const root = document.documentElement;
 /* pure:start */

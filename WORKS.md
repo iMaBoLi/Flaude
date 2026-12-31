@@ -76,7 +76,7 @@ These are examples, not mandatory templates.
 
 Choose the best structure based on the actual purpose of each page.
 
-# 3. CREATE A COMPLETELY NEW VISUAL LANGUAGE
+# 3. CREATE A COMPLETELY NEW VISUAL LANGUAGE ✅
 
 The final website must be immediately recognizable as a different design.
 
