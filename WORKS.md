@@ -41,7 +41,7 @@ You are explicitly authorized to replace these structures completely.
 
 Do not let the existing design limit your creativity.
 
-# 2. REINVENT THE ENTIRE PAGE ARCHITECTURE (گفتگو ✅، حساب‌ها ✅، هزینه‌ها ✅، ظاهر ✅)
+# 2. REINVENT THE ENTIRE PAGE ARCHITECTURE (گفتگو ✅، حساب‌ها ✅، هزینه‌ها ✅، ظاهر ✅، ورود ✅)
 
 This is one of the most important requirements.
 
@@ -201,7 +201,7 @@ Introduce useful improvements when appropriate.
 
 Do not add random features or unnecessary complexity.
 
-# 8. COMPLETELY REWORK THE VISUAL EXPERIENCE OF EVERY PAGE
+# 8. COMPLETELY REWORK THE VISUAL EXPERIENCE OF EVERY PAGE ✅
 
 Every route must receive a meaningful redesign.
 

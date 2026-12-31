@@ -9,16 +9,8 @@
 </head>
 <body>
 <form id="signin" hidden>
-  <div class="signart" aria-hidden="true">
-    <div class="signbrand"><img src="/static/logo.svg" alt="" width="48" height="48"><b class="wordmark">Flaude</b></div>
-    <p class="headline">Your Railway control room.</p>
-    <ol class="departures">
-      <li><time>09:12</time><span>Why did the deploy fail?</span><b class="go">answered</b></li>
-      <li><time>09:14</time><span>لاگ‌های خطا را نشان بده</span><b class="warn">working</b></li>
-      <li><time>09:15</time><span>List my services</span><b>next</b></li>
-    </ol>
-  </div>
   <div class="signbox">
+    <div class="signbrand"><img src="/static/logo.svg" alt="" width="44" height="44"><b class="wordmark">Flaude</b></div>
     <header><h1 id="authtitle">Welcome back</h1><p id="authsub" class="muted">Sign in to your chats and Railway accounts.</p></header>
     <div class="authtabs" role="tablist"><button type="button" data-auth="signin" class="on">Sign in</button><button type="button" data-auth="signup">Sign up</button></div>
     <div class="authfield"><label for="username">Username</label>
@@ -30,6 +22,12 @@
       <input id="password2" type="password" autocomplete="new-password"></div>
     <small id="autherror" class="bad" role="alert" hidden></small>
     <button id="authgo" class="primary">Sign in</button>
+  </div>
+  <div class="signart" aria-hidden="true">
+    <p class="sample-q">Why did my last deployment fail?</p>
+    <p class="sample-a">The build ran out of memory while installing dependencies. Raise the limit, or drop the unused package.</p>
+    <ul class="sample-steps"><li>Read the deployment</li><li>Read the build logs</li><li>Found the cause</li></ul>
+    <p class="sample-q" dir="rtl">لاگ‌های خطا را نشان بده</p>
   </div>
 </form>
 
