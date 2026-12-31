@@ -51,7 +51,9 @@ async def guard(request, handler):
             request["user"], request["db"] = user, users.UserStore(base, user["id"])
     try:
         response = await handler(request)
-        if not request.path.startswith("/api/"):
+        if request.path.startswith("/api/"):
+            response.enable_compression()
+        else:
             # Without this a browser mixes cached files of an older version with new ones.
             response.headers["Cache-Control"] = "no-cache"
         return response
@@ -525,11 +527,11 @@ async def change_account(request):
     for key, size in (("label", 40), ("note", 300)):
         if key in data:
             rows[name][key] = str(data[key]).strip()[:size]
-    if data.get("move") in (-1, 1):  # the order is the priority of use
+    if data.get("move") in (-1, 0, 1):  # the order is the priority of use; 0 puts it first
         names = list(rows)
         at = names.index(name)
-        to = min(max(at + data["move"], 0), len(names) - 1)
-        names[at], names[to] = names[to], names[at]
+        to = min(max(at + data["move"], 0), len(names) - 1) if data["move"] else 0
+        names.insert(to, names.pop(at))
         rows = {n: rows[n] for n in names}
     if "auto" in data:
         rows[name]["auto"] = data["auto"] is True

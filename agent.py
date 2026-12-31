@@ -98,6 +98,7 @@ LIVE = {}  # conversation id -> progress of the request being followed
 LIVE_EVENTS = 500
 _LOCKS = {}
 _TASKS = {}
+_REFRESHING = set()  # usage reads running behind a request
 
 
 class LimitHit(Exception):
@@ -346,7 +347,15 @@ def exhausted(account):
 
 async def refresh_usage(db):
     """Load the usage of every account (cached for a few minutes) before choosing one."""
-    await asyncio.gather(*(usage(a["token"]) for a in accounts(db).values()), return_exceptions=True)
+    unknown = []
+    for account in accounts(db).values():
+        if cached_usage(account["token"]) is None:
+            unknown.append(usage(account["token"]))
+        else:  # already known: refresh it behind the request, so sending does not wait
+            task = asyncio.create_task(usage(account["token"]))
+            _REFRESHING.add(task)
+            task.add_done_callback(lambda t: (_REFRESHING.discard(t), t.cancelled() or t.exception()))
+    await asyncio.gather(*unknown, return_exceptions=True)
 
 
 def pick(db, chat, tried=()):
@@ -643,8 +652,10 @@ async def _dispatch(account, db, cid, prompt, quoted, images=()):
                 context = context + [{"type": "message", "text": quoted}]
             if context:
                 data["context"] = context
-            start, shared = await agent_cents(token), _others_running(db, cid, name)
-            handle = (await gql(token, DISPATCH, {"input": data}))["cloudAgentTaskDispatch"]
+            shared = _others_running(db, cid, name)
+            # Read the counter while the request is sent; it lags behind the task, so this is still the start.
+            start, sent = await asyncio.gather(agent_cents(token), gql(token, DISPATCH, {"input": data}))
+            handle = sent["cloudAgentTaskDispatch"]
         except RailwayError as exc:
             # A refused session or agent is replaced once; an HTTP error may have started the task.
             text = str(exc)
