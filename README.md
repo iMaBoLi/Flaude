@@ -33,7 +33,8 @@ Five wrong passwords lock a username for 15 minutes.
 - Add an account by pasting its account token in the form on the accounts page.
 - Remaining credits and agent usage per account.
 - A limit error is checked first: the usage is read again and the same account is tried twice more.
-- Accounts are used in priority order. At a limit, the next one continues the unfinished work.
+- If it still fails, you choose which account continues the unfinished work, including the same one.
+  The app never moves to another account by itself.
 
 ### Chat settings
 One page, saved separately for each chat.

@@ -222,7 +222,7 @@ async def state(request):
         current = {
             "id": cid, "title": chat["title"], "account": chat["account"], "pin": chat.get("pin"),
             "project": chat["project"], "env": chat["env"], "pending": bool(chat["pending"]),
-            "has_task": bool(chat["task_id"]), "live": agent.LIVE.get(cid),
+            "has_task": bool(chat["task_id"]), "choose": chat.get("choose"), "live": agent.LIVE.get(cid),
             "messages": [{"role": r["role"], "ts": r["ts"], "text": r["text"],
                           "html": render.markup(r["text"]), "meta": r.get("meta")} for r in agent.history(db, cid)]}
     return web.json_response({
@@ -230,7 +230,7 @@ async def state(request):
                    "created": c["created"], "has_task": bool(c["task_id"]),
                    "archived": bool(c.get("archived"))}
                   for c in agent.chats(db)],
-        "accounts": [{"name": name, "limited": a.get("blocked_until", 0) > time.time(),
+        "accounts": [{"name": name, "limited": bool(a.get("limited")),
                       "busy": _holder(db, name, chat and chat["id"])}
                      for name, a in agent.accounts(db).items()],
         "current": current,
@@ -301,6 +301,13 @@ async def continue_chat(request):
     parent = previous["id"] if agent.history(db, previous["id"]) else previous.get("parent")
     chat = agent.new_chat(db, parent)
     return done("New conversation that remembers the previous one.", chat=chat["id"])
+
+
+@routes.post("/api/choose")
+async def choose(request):
+    db, data = db_of(request), await body(request)
+    agent.proceed(db, _idle(db, data.get("chat"))["id"], data.get("account"))
+    return done()
 
 
 @routes.post("/api/decide")
@@ -472,7 +479,7 @@ async def accounts_list(request):
         row = {"name": name, "email": account.get("email"), "project": account.get("project"),
                "env": account.get("env"), "auto": account.get("auto", True),
                "label": account.get("label", ""), "note": account.get("note", ""),
-               "blocked_until": account.get("blocked_until", 0), "last_error": account.get("last_error", ""),
+               "limited": bool(account.get("limited")), "last_error": account.get("last_error", ""),
                "full_name": account.get("full_name"), "added": account.get("added"),
                "last_used": account.get("last_used"), "requests": account.get("requests", 0),
                "chats": sum(c["account"] == name for c in agent.chats(db)), "exhausted": False,
@@ -501,7 +508,7 @@ def _save_account(db, token, me):
             name, number = f"{base}{number}", number + 1
     rows[name] = {**rows.get(name, {}), "token": token, "email": me["email"],
                   "full_name": me.get("name"), "added": rows.get(name, {}).get("added") or int(time.time()),
-                  "blocked_until": 0, "last_error": ""}
+                  "limited": False, "last_error": ""}
     db.set("RAILWAY_ACCOUNTS", rows)
     return name
 
@@ -544,6 +551,6 @@ async def change_account(request):
     if "auto" in data:
         rows[name]["auto"] = data["auto"] is True
     if data.get("unblock") is True:
-        rows[name].update(blocked_until=0, last_error="")
+        rows[name].update(limited=False, last_error="")
     db.set("RAILWAY_ACCOUNTS", rows)
     return done("Saved.")

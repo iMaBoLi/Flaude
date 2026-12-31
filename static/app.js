@@ -373,6 +373,7 @@ function draw() {
     $('account').value = current ? pinned : localStorage.pin || '';
   }
 
+  drawPicker();
   $('title').textContent = current ? current.title || 'New chat' : 'New chat';
   $('where').textContent = current && current.account ? current.account + ' · ' + current.project + ' / ' + current.env : '';
   const messages = current ? current.messages : [];
@@ -709,8 +710,7 @@ async function loadAccounts(fresh) {
   accData = data;
   drawAccounts();
 }
-const limitedNow = a => a.blocked_until * 1000 > Date.now();
-const accState = a => limitedNow(a) || a.exhausted ? 'limited' : a.running ? 'running' : 'ready';
+const accState = a => a.limited || a.exhausted ? 'limited' : a.running ? 'running' : 'ready';
 async function changeAccount(name, fields) {
   if (await call('account', {name, ...fields})) { loadAccounts(); refresh(); }
 }
@@ -721,6 +721,34 @@ const credit = w => {
   const left = Math.max(0, used.hardLimitCents - used.totalUsedCents) / 100;
   return typeof balance === 'number' ? Math.min(balance, left) : left;
 };
+
+/* After a limit the user chooses who goes on; the money left is read when the list appears. */
+let pickerKey = '';
+function drawPicker() {
+  const current = state.current, waiting = current && current.choose && !current.live;
+  $('picker').hidden = !waiting;
+  const key = waiting ? JSON.stringify([current.id, current.choose, state.accounts]) : '';
+  if (key === pickerKey) return;
+  pickerKey = key;
+  if (!waiting) return;
+  const rows = state.accounts.map(a => {
+    const left = el('small', 'muted', '');
+    const row = btn('', async () => {
+      row.disabled = true;
+      if (await call('choose', {chat: current.id, account: a.name})) refresh();
+      else row.disabled = false;
+    }, 'choice');
+    row.append(auto('b', 'grow', a.name), left, el('small', a.busy || a.limited ? 'warn' : 'muted',
+      a.busy ? 'Busy in “' + a.busy + '”' : a.limited ? 'Reported a limit' : current.choose.failed === a.name ? 'Used last' : 'Free'));
+    row.disabled = !!a.busy;
+    return {name: a.name, left, row};
+  });
+  $('picker').replaceChildren(el('b', '', 'Which account should continue?'), ...rows.map(r => r.row));
+  call('accounts').then(data => data?.accounts.forEach(a => {
+    const credits = a.workspaces.map(credit).filter(v => typeof v === 'number'), found = rows.find(r => r.name === a.name);
+    if (found && credits.length) found.left.textContent = money(credits.reduce((n, v) => n + v, 0)) + ' left';
+  }));
+}
 
 const ICONS = {
   box: 'M4 7h16v13H4zM3 4h18v3H3zM9 11h6',
@@ -759,7 +787,7 @@ function accountCard(a, index, count) {
   };
   const credits = a.workspaces.map(credit).filter(v => typeof v === 'number');
   const fact = (label, value) => el('span', '', el('small', '', label), el('b', '', value));
-  const problem = limitedNow(a) ? 'Paused until ' + moment(a.blocked_until) + ': ' + a.last_error : a.last_error;
+  const problem = a.last_error;
   const name = a.label || a.full_name || a.name;
   const more = el('details', 'accmore', el('summary', '', 'Details'),
     el('div', 'facts', fact('Chats', a.chats), fact('Requests', a.requests),
@@ -769,7 +797,7 @@ function accountCard(a, index, count) {
       action('rename', 'Rename', () => edit('label', 'Display name')),
       action('note', 'Note', () => edit('note', 'Note')),
       action('copy', 'Copy email', () => navigator.clipboard.writeText(a.email || '').then(() => note('Copied.', 'success'))),
-      limitedNow(a) ? action('retry', 'Try again', () => changeAccount(a.name, {unblock: true})) : null,
+      a.limited ? action('retry', 'Clear limit mark', () => changeAccount(a.name, {unblock: true})) : null,
       action('remove', 'Remove', async () => await sure('Remove account ' + a.name + '?') && changeAccount(a.name, {delete: true}), 'remove')));
   // The list is redrawn after every change: what was open stays open.
   more.open = openAccounts.has(a.name);

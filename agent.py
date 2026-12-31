@@ -1,8 +1,8 @@
 """Conversations with the Railway Agent across several accounts.
 
-Every conversation runs on its own, so several accounts work at the same time. In
-a conversation moves to another account when the current one hits a limit, and the
-new agent gets the saved history and progress so it continues the unfinished work.
+Every conversation runs on its own, so several accounts work at the same time. When
+the account of a conversation hits a limit, the user chooses the account to go on with, and
+the new agent gets the saved history and progress so it continues the unfinished work.
 """
 import asyncio
 import logging
@@ -56,8 +56,6 @@ NOTE_CHARS = 2 * HANDOFF_ENTRY_CHARS  # the text the user saved for every new ag
 NOTE_INTRO = "The user's standing instruction, to be followed in all of this work:\n"
 PROJECT_NAME = "Flaude Agent"
 OLD_PROJECT_NAME = "WebRailway Agent"  # projects made before the rename
-COOLDOWN = 6 * 3600
-SHORT_COOLDOWN = 10 * 60
 RETRY_DELAYS = (15, 45)  # seconds before the same account is tried again after a limit error
 LIMIT_ERROR = re.compile(
     r"usage limit|hard limit|rate.?limit|limit (has been )?(reached|exceeded)|reached .{0,30}limit"
@@ -384,12 +382,9 @@ def pick(db, chat, tried=()):
     order they were added: the first one until its limit, then the next.
     """
     rows = accounts(db)
-    now = time.time()
 
     def usable(name):
-        a = rows[name]
-        return (name not in tried and a.get("blocked_until", 0) <= now and not exhausted(a)
-                and not holder(db, name, chat.get("id")))
+        return name not in tried and not exhausted(rows[name]) and not holder(db, name, chat.get("id"))
 
     pin = chat.get("pin")
     if pin in rows and usable(pin):
@@ -400,12 +395,6 @@ def pick(db, chat, tried=()):
     if chat.get("account") in free:  # stay: the agent keeps its session
         return chat["account"]
     return free[0]
-
-
-def block(db, name, error):
-    short = bool(re.search(r"rate.?limit|429|too many", error, re.I))
-    update_account(db, name, blocked_until=time.time() + (SHORT_COOLDOWN if short else COOLDOWN),
-                   last_error=error[:300])
 
 
 # ---------------------------------------------------------------- projects of an account
@@ -822,7 +811,7 @@ async def _turn(db, cid, name, prompt, quoted, context, images=()):
             raise
         _bind(db, cid, name, fresh)
         handle = await _dispatch(fresh, db, cid, prompt, context, images)
-    update_account(db, name, blocked_until=0, last_error="", last_used=int(time.time()),
+    update_account(db, name, limited=False, last_error="", last_used=int(time.time()),
                    requests=accounts(db)[name].get("requests", 0) + 1)
     if handle.get("dashboardRunUrl"):
         add_log(db, cid, "agent", "This needs a code change, so Railway runs it on the agent dashboard:\n"
@@ -832,110 +821,97 @@ async def _turn(db, cid, name, prompt, quoted, context, images=()):
     await follow(db, current["token"], cid, handle["taskId"], answered)
 
 
-def _limit_reached(db, cid, name, exc):
-    """Record a failed attempt. Re-raises errors that another account would not solve."""
+def _need_account(db, cid, name, exc, resume):
+    """Stop and let the user choose the account. Re-raises errors another account would not solve."""
     error = why(exc)
-    if isinstance(exc, LimitHit) or LIMIT_ERROR.search(error):
-        block(db, name, error)  # the full text is kept for the Accounts page
-        add_log(db, cid, "system", f"Account {name} reached its usage limit.")
-        _event(cid, f"Account {name} reached its usage limit", "warn")
+    if _is_limit(exc):
+        update_account(db, name, limited=True, last_error=error[:300])
+        note = f"Account {name} still reports a usage limit after trying again. Choose the account to continue with."
     elif AUTH_ERROR.search(error):
-        update_account(db, name, last_error=error)
-        add_log(db, cid, "system", f"Account {name}: {error}")
+        update_account(db, name, last_error=error[:300])
+        note = f"Account {name}: {error}. Choose the account to continue with."
     else:
         raise exc
+    set_chat(db, cid, choose={"failed": name, "resume": resume})
+    add_log(db, cid, "system", note)
+    _event(cid, note, "warn")
 
 
-def _is_limit(exc):
-    return isinstance(exc, LimitHit) or bool(LIMIT_ERROR.search(why(exc)))
+def _saved_request(db, cid):
+    """The request to continue. Attachments are kept whole: the history only has the file names."""
+    return db.get(f"RAILWAY_REQUEST_{cid}") or {"prompt": next(
+        (r["text"] for r in reversed(history(db, cid)) if r["role"] == "user"), None)}
 
 
-async def _attempt(db, cid, name, prompt, quoted, context, images, resume, delays):
-    """Send with one account. A limit error is only believed after trying the same account again."""
-    for index, delay in enumerate(delays):
-        if delay:
-            add_log(db, cid, "system", f"Account {name} reported a limit. Trying it again in {delay} seconds.")
-            if cid in LIVE:
-                LIVE[cid].update(phase=f"Trying again in {delay} seconds", retrying=True)
-            await asyncio.sleep(delay)
-            if cid in LIVE:
-                LIVE[cid]["retrying"] = False
-        try:
-            return await _turn(db, cid, name, RESUME + (quoted or "") + prompt if resume else prompt,
-                               quoted, context, images)
-        except (LimitHit, RailwayError) as exc:
-            resume = resume or getattr(exc, "progressed", False)
-            if not _is_limit(exc) or index == len(delays) - 1:
-                exc.progressed = resume
-                raise
-            account = accounts(db).get(name)
-            if account:  # read what is really left, not the cached numbers
-                try:
-                    await usage(account["token"], fresh=True)
-                except (RailwayError, aiohttp.ClientError, asyncio.TimeoutError) as error:
-                    _event(cid, "Could not read the usage: " + why(error), "warn")
-
-
-async def _send(db, cid, prompt, quoted=None, context=None, tried=(), resume=False, images=()):
-    """Send a request, moving to the next account at a limit until one gets through."""
-    tried = list(tried)
-    while True:
-        await refresh_usage(db)
-        name = pick(db, chat_of(db, cid), tried)
-        if not name:
-            add_log(db, cid, "system", "No account is available: all are at their limit or turned off.")
-            return
-        if tried:
-            add_log(db, cid, "system", f"Switching to account {name}"
-                    + (" to continue the work." if resume else "."))
-        tried.append(name)
-        if cid in LIVE:  # reserved while the request is prepared
-            LIVE[cid]["account"] = name
-        try:
-            return await _attempt(db, cid, name, prompt, quoted, context, images, resume, (0, *RETRY_DELAYS))
-        except (LimitHit, RailwayError) as exc:
-            _limit_reached(db, cid, name, exc)
-            resume = resume or getattr(exc, "progressed", False)
+async def _send(db, cid, name, prompt, quoted=None, context=None, resume=False, images=(),
+                delays=(0, *RETRY_DELAYS)):
+    """Send a request with one account. It never moves to another account by itself."""
+    try:
+        await _attempt(db, cid, name, prompt, quoted, context, images, resume, delays)
+    except (LimitHit, RailwayError) as exc:
+        _need_account(db, cid, name, exc, resume or getattr(exc, "progressed", False))
 
 
 async def _resume_on_limit(db, cid, work):
-    """Run work on the account of the chat; at a limit another account continues the request."""
+    """Run work on the account of the chat; at a limit the same account is tried again first."""
     name = chat_of(db, cid)["account"]
     try:
         await work()
     except (LimitHit, RailwayError) as exc:
-        # A request with attachments is kept whole: the history only has the file names.
-        request = db.get(f"RAILWAY_REQUEST_{cid}") or {"prompt": next(
-            (r["text"] for r in reversed(history(db, cid)) if r["role"] == "user"), None)}
+        request = _saved_request(db, cid)
         if _is_limit(exc) and request["prompt"]:
-            try:
-                return await _attempt(db, cid, name, request["prompt"], None, None,
-                                      request.get("images") or (), True, (0, *RETRY_DELAYS)[1:])
-            except (LimitHit, RailwayError) as again:
-                exc = again
-        _limit_reached(db, cid, name, exc)
-        if request["prompt"]:
-            await _send(db, cid, request["prompt"], tried=[name], resume=True,
-                        images=request.get("images") or ())
+            await _send(db, cid, name, request["prompt"], resume=True,
+                        images=request.get("images") or (), delays=(0, *RETRY_DELAYS)[1:])
+        else:
+            _need_account(db, cid, name, exc, True)
+
+
+def proceed(db, cid, name):
+    """Continue the stopped request with the account the user chose."""
+    chat = chat_of(db, cid)
+    choose = chat.get("choose")
+    if not choose:
+        raise RailwayError("This chat is not waiting for an account")
+    if name not in accounts(db):
+        raise RailwayError("No such account")
+    require_free(db, name, cid)
+    request = _saved_request(db, cid)
+    if not request["prompt"]:
+        raise RailwayError("Write a message")
+    set_chat(db, cid, choose=None, pin=name)
+    if name != choose["failed"]:
+        add_log(db, cid, "system", f"Continuing with account {name}.")
+
+    async def work():
+        await _send(db, cid, name, request["prompt"], resume=choose["resume"],
+                    images=request.get("images") or ())
+
+    spawn(db, cid, work, name)
 
 
 def ask(db, cid, prompt, context=None, texts=(), images=()):
     """texts are (name, content) files sent inside the prompt, images go as attachments."""
     chat = chat_of(db, cid)
-    reserved = pick(db, chat) or ""
+    name = chat.get("pin") or chat.get("account")
+    if name not in accounts(db):
+        name = pick(db, chat)
+    if not name:
+        raise RailwayError("No account is available: all are at their limit or busy")
+    require_free(db, name, cid)
     if not chat["title"]:
         set_chat(db, cid, title=" ".join(prompt.split())[:60])
     quoted = "".join(f"> {line}\n" for line in context.split("\n")) + "\n" if context else ""
-    names = [name for name, _ in texts] + [image["filename"] for image in images]
-    add_log(db, cid, "user", quoted + prompt + "".join(f"\n📎 {name}" for name in names))
-    for name, content in texts:
-        prompt += f"\n\nAttached file {name}:\n```\n{content}\n```"
-    db.set(f"RAILWAY_REQUEST_{cid}", {"prompt": quoted + prompt, "images": list(images)} if names else None)
+    names = [n for n, _ in texts] + [image["filename"] for image in images]
+    add_log(db, cid, "user", quoted + prompt + "".join(f"\n📎 {n}" for n in names))
+    for filename, content in texts:
+        prompt += f"\n\nAttached file {filename}:\n```\n{content}\n```"
+    db.set(f"RAILWAY_REQUEST_{cid}", {"prompt": quoted + prompt, "images": list(images)})
+    set_chat(db, cid, choose=None)
 
     async def work():
-        await _send(db, cid, prompt, quoted, context, images=images)
+        await _send(db, cid, name, prompt, quoted, context, images=images)
 
-    spawn(db, cid, work, reserved)
+    spawn(db, cid, work, name)
 
 
 def decide(db, cid, allow):
@@ -945,7 +921,7 @@ def decide(db, cid, allow):
     if not account or not pending:
         raise RailwayError("Nothing is waiting for approval")
     require_free(db, chat["account"], cid)
-    set_chat(db, cid, pending=[])
+    set_chat(db, cid, pending=[], choose=None)
 
     async def work():
         for item in pending:
@@ -981,6 +957,7 @@ def check(db, cid):
     if not account or not chat.get("task_id"):
         raise RailwayError("No request in this conversation yet")
     require_free(db, chat["account"], cid)
+    set_chat(db, cid, choose=None)
 
     async def work():
         await follow(db, account["token"], cid, chat["task_id"])
