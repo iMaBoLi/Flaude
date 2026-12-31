@@ -566,3 +566,17 @@ button[aria-busy=true]::after{content:"";display:inline-block;width:12px;height:
 .account .facts{grid-template-columns:1fr 1fr}
 .account .actions{grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}
 .tile{border-top:4px solid var(--a2)}
+
+/* ===== costs: period switch, chart, table ===== */
+.period{flex:none}
+#costtotals .tile:first-child{background:var(--a1);border-color:var(--a1);color:var(--on)}#costtotals .tile:first-child span{color:var(--on)}
+#costs h2{margin-top:var(--s-2)}
+.chart{height:200px;background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/100% 25%,var(--card)}
+.costtable{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--card);text-align:center}
+.costtable table{width:100%;border-collapse:collapse;font-size:var(--t-s);text-align:start}
+.costtable th,.costtable td{padding:var(--s-1) var(--s-1h);border-bottom:1px solid var(--line);text-align:start;white-space:nowrap}
+.costtable td:nth-child(2){max-width:240px;overflow:hidden;text-overflow:ellipsis}
+.costtable th button{padding:0;font-size:var(--t-xs);color:var(--muted)}
+.costtable th[aria-sort] button{color:var(--accent)}
+.costtable th[aria-sort=descending] button::after{content:" ↓"}.costtable th[aria-sort=ascending] button::after{content:" ↑"}
+.costtable tbody tr:hover{background:var(--soft)}

@@ -425,10 +425,11 @@ async def change_settings(request):
 
 @routes.get("/api/costs")
 async def costs(request):
-    """What the finished requests of the last 30 days cost, by day (UTC) and by account."""
+    """What the finished requests of the last 7 or 30 days cost, by day (UTC) and by account."""
     today = int(time.time()) // 86400
-    days = {day: 0 for day in range(today - 29, today + 1)}
-    accounts, requests, unknown = {}, 0, 0
+    span = 7 if request.query.get("days") == "7" else 30
+    days = {day: 0 for day in range(today - span + 1, today + 1)}
+    accounts, requests, unknown, recent = {}, 0, 0, []
     for row in db_of(request).get("RAILWAY_COSTS", []):
         day = row.get("ts", 0) // 86400
         if day not in days:
@@ -440,7 +441,10 @@ async def costs(request):
         found = accounts.setdefault(row["account"], {"account": row["account"], "cents": 0, "requests": 0})
         found["cents"] += cents
         found["requests"] += 1
+        recent.append({"ts": row["ts"], "title": row.get("title") or "New chat", "account": row["account"],
+                       "cents": row.get("cents")})
     return web.json_response({
+        "recent": recent[::-1][:100],
         "cents": sum(days.values()), "requests": requests, "unknown": unknown,
         "days": [{"day": time.strftime("%Y-%m-%d", time.gmtime(d * 86400)), "cents": c} for d, c in days.items()],
         "accounts": sorted(accounts.values(), key=lambda a: -a["cents"])})

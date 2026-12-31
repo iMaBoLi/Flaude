@@ -792,6 +792,12 @@ document.querySelectorAll('[data-filter]').forEach(b => b.onclick = () => {
   document.querySelectorAll('[data-filter]').forEach(o => o.classList.toggle('on', o === b));
   drawAccounts();
 });
+document.querySelectorAll('[data-days]').forEach(b => b.onclick = () => {
+  costDays = Number(b.dataset.days);
+  costRows = 10;
+  document.querySelectorAll('[data-days]').forEach(o => o.classList.toggle('on', o === b));
+  loadCosts();
+});
 $('showtoken').onclick = () => $('token').classList.toggle('secret');
 $('pastetoken').onclick = async () => {
   try { $('token').value = (await navigator.clipboard.readText()).trim(); }
@@ -800,13 +806,36 @@ $('pastetoken').onclick = async () => {
 
 /* ---------------- costs ---------------- */
 
+let costDays = 30, costData = null, costSort = {key: 'ts', down: true}, costRows = 10;
 async function loadCosts() {
-  const data = await call('costs');
-  if (!data) return;
+  const asked = costDays;
+  if (!costData) $('costs').replaceChildren(...skeletons(2));
+  const data = await call('costs?days=' + asked);
+  if (asked !== costDays) return;
+  if (!data) return failed($('costs'), 'your costs', loadCosts);
+  costData = data;
+  drawCosts();
+}
+/* The single requests, sortable by any column and shown ten at a time. */
+function costTable() {
+  const {key, down} = costSort;
+  const rows = [...costData.recent].sort((a, b) => ((a[key] ?? -1) > (b[key] ?? -1) ? 1 : -1) * (down ? -1 : 1));
+  const head = [['ts', 'When'], ['title', 'Chat'], ['account', 'Account'], ['cents', 'Cost']].map(([id, label]) => {
+    const cell = el('th', '', btn(label, () => { costSort = {key: id, down: key === id ? !down : true}; drawCosts(); }, 'ghost'));
+    if (key === id) cell.setAttribute('aria-sort', down ? 'descending' : 'ascending');
+    return cell;
+  });
+  const body = rows.slice(0, costRows).map(r => el('tr', '', el('td', '', new Date(r.ts * 1000).toLocaleDateString()),
+    auto('td', '', r.title), el('td', '', r.account), el('td', '', r.cents == null ? '—' : cost(r.cents))));
+  return el('div', 'costtable', el('table', '', el('thead', '', el('tr', '', ...head)), el('tbody', '', ...body)),
+    rows.length > costRows ? btn('Show more', () => { costRows += 10; drawCosts(); }, 'ghost') : null);
+}
+function drawCosts() {
+  const data = costData;
   const tile = (label, value) => el('div', 'tile', el('span', '', label), el('b', '', value));
   $('costtotals').replaceChildren(tile('Spent', cost(data.cents)), tile('Requests', data.requests),
     tile('Average', data.requests > data.unknown ? cost(data.cents / (data.requests - data.unknown)) : '—'));
-  if (!data.requests) return $('costs').replaceChildren(el('div', 'noaccounts', el('b', '', 'No costs yet'),
+  if (!data.requests) return $('costs').replaceChildren(el('div', 'empty-state', el('b', '', 'No costs yet'),
     el('p', 'muted', 'Each finished request is added here.')));
   const top = Math.max(1, ...data.days.map(d => d.cents));
   const bars = data.days.map(d => {
@@ -825,7 +854,8 @@ async function loadCosts() {
       fill.style.width = a.cents / most * 100 + '%';
       return el('div', 'agentuse', el('div', 'row', auto('b', 'grow', a.account),
         el('span', 'muted', a.requests + ' requests · ' + cost(a.cents))), el('div', 'meter', fill));
-    }), data.unknown ? el('small', 'muted', data.unknown + ' requests had no reported cost.') : '');
+    }), data.unknown ? el('small', 'muted', data.unknown + ' requests had no reported cost.') : '',
+    el('h2', '', 'Requests'), costTable());
 }
 
 /* ---------------- navigation and events ---------------- */
