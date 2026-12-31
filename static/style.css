@@ -343,7 +343,6 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--a1)}
 .options button[aria-selected=true]::after{content:"";position:absolute;right:13px;top:50%;width:6px;height:11px;margin-top:calc(-1 * var(--s-1));border:solid var(--accent);border-width:0 2px 2px 0;rotate:45deg}
 .findbar{display:flex;gap:var(--s-1);align-items:center;padding:var(--s-1) var(--s-3);border-bottom:1px solid var(--line)}.findbar input{flex:1;min-width:0}
 .msg.hit>*{outline:1px dashed var(--warning);outline-offset:2px}.msg.current>*{outline:2px solid var(--warning)}
-#note{position:fixed;left:50%;transform:translateX(-50%);top:18px;z-index:var(--z-toast);width:max-content;max-width:92vw;background:var(--text);color:var(--bg);border-radius:var(--r2);border-left:5px solid var(--a1);padding:var(--s-1) var(--s-3);box-shadow:var(--pop);font-weight:600}
 dialog.ask{font-family:var(--sans);width:min(420px,92vw);padding:var(--s-3);color:var(--text);background:var(--card);border:1px solid var(--line2);border-radius:var(--r);box-shadow:var(--pop);animation:pop .25s ease}
 dialog.ask::backdrop{background:var(--scrim);backdrop-filter:blur(6px)}
 dialog.ask form{display:flex;flex-direction:column;gap:var(--s-2)}dialog.ask .row{justify-content:flex-end}
@@ -406,8 +405,6 @@ main{grid-area:1/1}
 .send.fly svg{animation:launch .6s ease}
 @keyframes lift{50%{transform:translateY(-4px)}}
 @keyframes launch{45%{transform:translateY(-26px);opacity:0}46%{transform:translateY(22px);opacity:0}}
-#note:not([hidden]){animation:drop .45s cubic-bezier(.2,1.5,.4,1)}
-@keyframes drop{from{opacity:0;translate:0 -40px}}
 .msg.user.enter{animation:fromright .45s cubic-bezier(.2,1.3,.4,1) both}
 @keyframes fromright{from{opacity:0;transform:translateY(8px)}}
 .signart::after{animation:float 9s ease-in-out infinite}
@@ -594,3 +591,12 @@ span.badge.primary{border-color:var(--a1)}
 .passwrap{position:relative;display:flex}.passwrap input{padding-inline-end:var(--s-8)}
 .passwrap button{position:absolute;inset-inline-end:var(--s-half);top:var(--s-half);bottom:var(--s-half);font-size:var(--t-xs)}
 @media(max-width:760px){.signbox{padding:var(--s-3) var(--s-2);align-self:start}}
+
+/* ===== notifications ===== */
+#toasts{position:fixed;top:var(--s-2);inset-inline-end:var(--s-2);z-index:var(--z-toast);display:flex;flex-direction:column;gap:var(--s-1);width:min(380px,calc(100vw - var(--s-4)));pointer-events:none}
+.toast{--tone:var(--accent);display:flex;gap:var(--s-1h);align-items:center;padding:var(--s-1) var(--s-1) var(--s-1) var(--s-2);background:var(--card);color:var(--text);border:1px solid var(--line2);border-inline-start:4px solid var(--tone);border-radius:var(--r2);box-shadow:var(--pop);font-weight:600;font-size:var(--t-s);overflow-wrap:anywhere;pointer-events:auto;animation:toastin var(--d-mid) ease both}
+.toast.success{--tone:var(--success)}.toast.error{--tone:var(--danger)}
+.toast button{flex:none;min-width:40px}
+.toast.leaving{animation:toastout .2s ease forwards}
+@keyframes toastin{from{opacity:0;transform:translateX(24px)}}
+@keyframes toastout{to{opacity:0;transform:translateX(24px)}}

@@ -1,15 +1,27 @@
 const $ = id => document.getElementById(id);
 let chat = Number(localStorage.chat) || null;
-let quote = '', drawn = '', timer, noteTimer, state = null, wasBusy = new Set();
+let quote = '', drawn = '', timer, state = null, wasBusy = new Set();
 let accountKey = '';
 let me = null; // the signed-in user
 let shown = {chat: null, count: 0}, launched = false; // for the message animations
 
-function note(text) {
-  $('note').textContent = text;
-  $('note').hidden = false;
-  clearTimeout(noteTimer);
-  noteTimer = setTimeout(() => $('note').hidden = true, 6000);
+/* Notifications stack in a corner, newest last; problems stay longer. */
+function note(text, tone = 'info') {
+  const toast = el('div', 'toast ' + tone, el('span', 'grow', text));
+  toast.setAttribute('role', tone === 'error' ? 'alert' : 'status');
+  toast.dir = 'auto';
+  const gone = () => {
+    if (toast.classList.contains('leaving')) return;
+    toast.classList.add('leaving');
+    setTimeout(() => toast.remove(), 200);
+  };
+  const close = btn('✕', gone, 'ghost');
+  close.setAttribute('aria-label', 'Dismiss');
+  toast.append(close);
+  [...$('toasts').children].filter(t => t.firstChild.textContent === text).forEach(t => t.remove());
+  $('toasts').append(toast);
+  while ($('toasts').children.length > 3) $('toasts').firstChild.remove();
+  setTimeout(gone, tone === 'error' ? 10000 : 5000);
 }
 /* A button that is working: it cannot be pressed twice and shows a spinner. */
 function busy(button, on) {
@@ -35,7 +47,7 @@ async function call(path, body) {
     const data = await api(path, body);
     if (data.note) note(data.note);
     return data;
-  } catch (error) { note(error.message); }
+  } catch (error) { note(error.message, 'error'); }
 }
 
 function el(tag, cls, ...children) {
@@ -204,14 +216,14 @@ function message(m) {
     el('span', '', m.meta.account)].filter(Boolean));
   if (meta && m.meta.shared) meta.title = 'Other chats ran on this account at the same time, so their cost may be included.';
   head.append(btn('Reply', () => { setQuote(m.text); $('text').focus(); }, 'ghost'),
-    btn('Copy', () => navigator.clipboard.writeText(m.text).then(() => note('Copied.')), 'ghost'));
+    btn('Copy', () => navigator.clipboard.writeText(m.text).then(() => note('Copied.', 'success')), 'ghost'));
   if (role === 'user') head.append(btn('Send again', () => reuse(m.text, true), 'ghost'), btn('Edit', () => reuse(m.text), 'ghost'));
   const bubble = auto('div', 'bubble');
   bubble.innerHTML = m.html; // escaped by the server
   bubble.querySelectorAll('a').forEach(a => { a.target = '_blank'; a.rel = 'noopener'; });
   bubble.querySelectorAll('pre').forEach(pre => {
     pre.append(btn('Copy', () => navigator.clipboard.writeText(pre.querySelector('code').textContent)
-      .then(() => note('Copied.')), 'copy'));
+      .then(() => note('Copied.', 'success')), 'copy'));
   });
   const work = m.meta?.activity && activity(m.meta.activity);
   return el('div', 'msg ' + role, ...(role === 'agent' ? [el('div', 'agentbox', ...[head, bubble, work, meta].filter(Boolean))] : [head, bubble, work, meta].filter(Boolean)));
@@ -758,7 +770,7 @@ function accountCard(a, index, count) {
       el('div', 'actions',
         action('rename', 'Rename', () => edit('label', 'Display name')),
         action('note', 'Note', () => edit('note', 'Note')),
-        action('copy', 'Copy email', () => navigator.clipboard.writeText(a.email || '').then(() => note('Copied.'))),
+        action('copy', 'Copy email', () => navigator.clipboard.writeText(a.email || '').then(() => note('Copied.', 'success'))),
         limitedNow(a) ? action('retry', 'Try again', () => changeAccount(a.name, {unblock: true})) : null,
         action('remove', 'Remove', async () => await sure('Remove account ' + a.name + '?') && changeAccount(a.name, {delete: true}), 'remove'))));
   return card;
@@ -801,7 +813,7 @@ document.querySelectorAll('[data-days]').forEach(b => b.onclick = () => {
 $('showtoken').onclick = () => $('token').classList.toggle('secret');
 $('pastetoken').onclick = async () => {
   try { $('token').value = (await navigator.clipboard.readText()).trim(); }
-  catch { note('The browser did not allow pasting.'); }
+  catch { note('The browser did not allow pasting.', 'error'); }
 };
 
 /* ---------------- costs ---------------- */
@@ -957,7 +969,7 @@ $('passwordform').onsubmit = async e => {
 async function start() {
   try { me = await api('me'); }
   catch (error) {
-    if ($('signin').hidden && $('app').hidden) { note(error.message); setTimeout(start, 5000); }
+    if ($('signin').hidden && $('app').hidden) { note(error.message, 'error'); setTimeout(start, 5000); }
     return;
   }
   applyPrefs(me);
