@@ -43,14 +43,14 @@ def why(exc):
     return (str(exc) or type(exc).__name__)[:600]
 
 
-async def gql(token, query, variables=None):
+async def gql(token, query, variables=None, url=API):
     if token.startswith("oauth:"):
         raise RailwayError("Automatic sign-in was removed. Add this account again with its token.")
     if token.startswith("enc:"):
         raise RailwayError("This token is encrypted and TOKEN_KEY is missing or wrong on the server.")
     headers = {"Authorization": f"Bearer {token}", "User-Agent": "Flaude"}
     async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=60), headers=headers) as session:
-        async with session.post(API, json={"query": query, "variables": variables or {}}) as response:
+        async with session.post(url, json={"query": query, "variables": variables or {}}) as response:
             try:
                 data = await response.json(content_type=None)
             except ValueError:
