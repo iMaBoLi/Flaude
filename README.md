@@ -66,7 +66,7 @@ matches, and to end its answer with the skills it used. While Superpowers is on,
 "no progress text" are not sent; Agent Browser also turns off the first.
 
 ### Appearance
-- Six themes with light, dark and system modes, your own accent and message colors, text size and animations.
+- Six themes, each with its own faint background drawing, light, dark and system modes, your own accent and message colors, text size and animations.
 - A spine to move between pages, a chat library and the work itself on desktop; a bottom bar on phones. Vazirmatn is
   served by the site.
 - The chat reads as a document, with the running work in a side panel and an outline of your questions.
