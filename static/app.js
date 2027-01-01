@@ -212,7 +212,7 @@ function message(m) {
   const head = el('div', 'who', role === 'agent' ? Object.assign(el('img', 'botlogo'), {src: '/static/logo.svg', alt: ''}) : null,
     role === 'agent' ? el('b', '', name) : name, ' · ' + new Date(m.ts * 1000).toLocaleString());
   const meta = m.meta && el('div', 'meta', ...[
-    el('span', 'cost', m.meta.cents ? (m.meta.shared ? '≈ ' : '') + cost(m.meta.cents) : m.meta.free ? 'free model' : 'cost not reported'),
+    el('span', 'cost', m.meta.cents ? (m.meta.shared ? '≈ ' : '') + cost(m.meta.cents) : 'cost not reported'),
     el('span', '', m.meta.model + (m.meta.effort ? ' · ' + m.meta.effort : '')),
     el('span', '', duration(m.meta.seconds)),
     m.meta.steps ? el('span', '', m.meta.steps + ' steps') : null,
@@ -563,11 +563,9 @@ async function onChat(path, extra) {
 let savedNote = '', prefsChat = null, prefs = null, offer = null, offerKey = null;
 const EFFORTS = ['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max'];
 const rank = e => { const i = EFFORTS.indexOf(e); return i < 0 ? EFFORTS.length : i; };
-const engine = () => prefs?.engine === 'opencode' ? 'opencode' : 'railway';
-/* Each agent has its own list, so each keeps its own model and effort. */
-const modelKey = () => engine() === 'opencode' ? 'box_model' : 'model';
-const effortKey = () => engine() === 'opencode' ? 'box_effort' : 'effort';
-let offerAt = 0;
+const engine = () => prefs?.engine === 'template' ? 'template' : 'railway';
+/* Each agent has its own list, so each keeps its own model. */
+const modelKey = () => engine() === 'template' ? 'template_model' : 'model';
 const currentModel = () => offer?.models.find(m => m.id === (prefs[modelKey()] || offer.defaultModel));
 const efforts = () => [...(currentModel()?.reasoningEfforts || [])].sort((a, b) => rank(a) - rank(b));
 
@@ -582,16 +580,13 @@ function syncSettings() {
     if (offer) drawSettings();
   }
   const key = engine() + '|' + $('account').value + '|' + state.accounts.map(a => a.name + a.limited).join();
-  // A server that is not ready yet is asked again, so its models appear on their own.
-  const waiting = offer?.state && offer.state !== 'ready' && Date.now() - offerAt > 10000;
   if (offerKey && offerKey.split('|')[0] !== engine()) offer = offerKey = null; // another chat, another agent
-  if (key !== offerKey || waiting) loadModels(key);
+  if (key !== offerKey) loadModels(key);
   else drawSettings();
   drawEngine();
 }
 async function loadModels(key) {
   offerKey = key;
-  offerAt = Date.now();
   const data = await call('models?' + query({account: $('account').value, engine: engine()}));
   if (key !== offerKey) return;
   offer = data || null;
@@ -610,13 +605,14 @@ function drawSettings() {
   const models = offer?.models || [];
   const fallback = models.find(m => m.id === offer.defaultModel);
   const rows = [['', 'Default' + (fallback ? ' (' + fallback.displayName + ')' : ' model')],
-    ...models.map(m => [m.id, m.displayName + ' · ' + m.provider])];
+    ...models.map(m => [m.id, engine() === 'template' ? m.displayName : m.displayName + ' · ' + m.provider])];
   const picked = prefs[modelKey()] || '';
   if (picked && !models.some(m => m.id === picked)) rows.push([picked, picked]);
   options($('model'), rows, picked);
   const levels = efforts();
-  options($('effort'), [['', 'Default effort'], ...levels.map(e => [e, e[0].toUpperCase() + e.slice(1)])], levels.includes(prefs[effortKey()]) ? prefs[effortKey()] : '');
+  options($('effort'), [['', 'Default effort'], ...levels.map(e => [e, e[0].toUpperCase() + e.slice(1)])], levels.includes(prefs.effort) ? prefs.effort : '');
   $('effort').disabled = !levels.length;
+  $('effort').closest('label').hidden = engine() === 'template'; // its chat has no effort setting
   $('handoff').value = prefs.handoff;
   const box = $('usernote');
   noteState();
@@ -625,8 +621,8 @@ function drawSettings() {
   $('fresh').value = prefs.fresh || 0;
   $('cap').value = prefs.cap || 0;
   $('words').value = prefs.words || 0;
-  $('saverhint').textContent = offer?.error || (engine() === 'opencode'
-    ? 'Free models need no key. Do not send them secrets.'
+  $('saverhint').textContent = offer?.error || (engine() === 'template'
+    ? 'Answered by Railway\'s agent of an empty template named "Flaude Chat" in this account. It counts as Railway agent usage; the cost cap cannot stop it.'
     : 'Changing the model in a running chat starts a new agent session.');
   drawEngine();
   const preset = prefs.handoff === 'minimal' && prefs.concise ? 'saver'
@@ -703,16 +699,7 @@ async function saveNote() {
   noteState();
 }
 function drawEngine() {
-  const box = engine() === 'opencode', at = offer?.state;
   document.querySelectorAll('[data-engine]').forEach(b => b.setAttribute('aria-pressed', b.dataset.engine === engine()));
-  $('boxpane').hidden = !box;
-  if (!box) return;
-  $('boxstate').textContent = !$('account').value ? 'Choose an account first.'
-    : at === 'ready' ? 'OpenCode is running in this account. It uses Railway compute while it runs.'
-    : at === 'starting' ? 'OpenCode is starting. This takes a few minutes the first time.'
-    : at === 'missing' ? 'OpenCode is not set up in this account yet. Your first message sets it up.' : '';
-  $('boxsetup').hidden = at !== 'missing' || !$('account').value;
-  $('boxkeys').hidden = at !== 'ready';
 }
 async function chooseEngine(name) {
   if (!prefs) return note('Still loading, try again.');
@@ -720,13 +707,6 @@ async function chooseEngine(name) {
   offer = offerKey = null; // the other agent has its own models
   setPrefs({engine: name});
   syncSettings();
-}
-async function boxRequest(button, extra) {
-  busy(button, true);
-  const data = await call('box', {account: $('account').value, ...extra});
-  busy(button, false);
-  if (data) { offerKey = null; syncSettings(); }
-  return data;
 }
 function setPrefs(change) {
   Object.assign(prefs, change);
@@ -1217,14 +1197,8 @@ $('account').onchange = () => {
   if (state) syncSettings();
 };
 $('model').onchange = () => setPrefs({[modelKey()]: $('model').value});
-$('effort').onchange = () => setPrefs({[effortKey()]: $('effort').value});
+$('effort').onchange = () => setPrefs({effort: $('effort').value});
 document.querySelectorAll('[data-engine]').forEach(b => b.onclick = () => chooseEngine(b.dataset.engine));
-$('boxsetup').onclick = () => boxRequest($('boxsetup'));
-$('boxaddkey').onclick = async () => {
-  const key = $('boxkey').value.trim();
-  if (!key) return note('Paste the key first.', 'error');
-  if (await boxRequest($('boxaddkey'), {provider: $('boxprovider').value, key})) $('boxkey').value = '';
-};
 $('handoff').onchange = () => setPrefs({handoff: $('handoff').value});
 $('usernote').oninput = noteState;
 $('savenote').onclick = saveNote;

@@ -46,9 +46,9 @@ SAVERS = {
 WORD_CHOICES = (0, 50, 150, 400)  # longest answer in words; 0 has no limit
 FRESH_CHOICES = (0, 3, 6, 10)  # messages per agent session; 0 keeps one session
 CAP_CHOICES = (0, 10, 25, 50, 100, 300)  # cents per request; 0 has no cap
-ENGINES = ("railway", "opencode")  # who answers: the Railway Agent, or OpenCode from a template
+ENGINES = ("railway", "template")  # who answers: the Railway Agent, or the agent of an empty template
 DEFAULTS = {"model": "", "effort": "", "handoff": "balanced", "note": "", "small_images": False,
-            "engine": "railway", "box_model": "", "box_effort": "",
+            "engine": "railway", "template_model": "",
             "fresh": 0, "cap": 0, "words": 0, "trim_files": False, "low_effort": False, "idle_fresh": False,
             **{key: key not in skills.OFF_BY_DEFAULT for key in skills.SKILLS}, **dict.fromkeys(SAVERS, False)}
 IDLE_SECONDS = 3600
@@ -227,9 +227,12 @@ def settings(db, cid=None):
     """The settings used in one chat, or in the next new one without a chat."""
     chat = chat_of(db, cid)
     own = (chat.get("prefs") if chat else db.get("RAILWAY_DRAFT")) or {}
-    return {**DEFAULTS, "engine": db.get("RAILWAY_ENGINE") or "railway",  # the last choice of the user
-            **{k: v for k, v in own.items() if k not in SHARED},
-            **(db.get("RAILWAY_SAVERS") or {})}
+    found = {**DEFAULTS, "engine": db.get("RAILWAY_ENGINE") or "railway",  # the last choice of the user
+             **{k: v for k, v in own.items() if k not in SHARED},
+             **(db.get("RAILWAY_SAVERS") or {})}
+    if found["engine"] not in ENGINES:  # saved by an older version
+        found["engine"] = "railway"
+    return found
 
 
 def save_settings(db, data, cid=None):
@@ -239,7 +242,7 @@ def save_settings(db, data, cid=None):
         if data.get("engine") in ENGINES:
             found["engine"] = data["engine"]
             db.set("RAILWAY_ENGINE", data["engine"])
-        for key in ("model", "effort", "box_model", "box_effort"):
+        for key in ("model", "effort", "template_model"):
             if isinstance(data.get(key), str):
                 found[key] = data[key][:100]
         if data.get("handoff") in HANDOFF_LEVELS:
@@ -907,14 +910,14 @@ def ask(db, cid, prompt, context=None, texts=(), images=()):
     set_chat(db, cid, choose=None)
 
     engine = settings(db, cid)["engine"]
-    if engine == "opencode":
-        import box  # imported here: box imports this module
+    if engine == "template":
+        import templatechat  # imported here: templatechat imports this module
         set_chat(db, cid, engine=engine, pending=[], asked=[])
 
         async def work():
-            await box.turn(db, cid, name, quoted + prompt, images)
+            await templatechat.turn(db, cid, name, quoted + prompt, images)
     else:
-        set_chat(db, cid, engine=engine, box=None)
+        set_chat(db, cid, engine=engine, tpl=None)
 
         async def work():
             await _send(db, cid, name, prompt, quoted, context, images=images)
@@ -922,9 +925,9 @@ def ask(db, cid, prompt, context=None, texts=(), images=()):
     spawn(db, cid, work, name)
 
 
-def _on_box(chat):
-    """True when the last request of the chat went to OpenCode."""
-    return bool(chat and chat.get("engine") == "opencode" and chat.get("box"))
+def _on_template(chat):
+    """True when the last request of the chat went to the template agent."""
+    return bool(chat and chat.get("engine") == "template" and chat.get("tpl"))
 
 
 def decide(db, cid, allow):
@@ -936,9 +939,9 @@ def decide(db, cid, allow):
     require_free(db, chat["account"], cid)
     set_chat(db, cid, pending=[], choose=None)
 
-    if _on_box(chat):
-        import box
-        spawn(db, cid, lambda: box.decide(db, cid, pending, allow), chat["account"])
+    if _on_template(chat):
+        import templatechat
+        spawn(db, cid, lambda: templatechat.decide(db, cid, pending, allow), chat["account"])
         return
 
     async def work():
@@ -963,9 +966,12 @@ async def stop(db, cid):
         add_log(db, cid, "system", "Stopped.")
         return
     chat = chat_of(db, cid)
-    if _on_box(chat):
-        import box
-        await box.stop(db, cid)
+    if chat and chat.get("engine") == "template" and cid in _TASKS:
+        task = _TASKS[cid]
+        task.cancel()
+        await asyncio.wait([task])
+        add_log(db, cid, "system", "Stopped waiting. Railway has no stop for the template agent, "
+                                   "so it may still finish; Check result shows its answer.")
         return
     account = accounts(db).get((chat or {}).get("account"))
     if not account or not chat.get("task_id"):
@@ -975,10 +981,10 @@ async def stop(db, cid):
 
 def check(db, cid):
     chat = chat_of(db, cid)
-    if _on_box(chat):
-        import box
+    if _on_template(chat):
+        import templatechat
         require_free(db, chat["account"], cid)
-        spawn(db, cid, lambda: box.check(db, cid), chat["account"])
+        spawn(db, cid, lambda: templatechat.check(db, cid), chat["account"])
         return
     account = accounts(db).get((chat or {}).get("account"))
     if not account or not chat.get("task_id"):

@@ -66,7 +66,7 @@
             <button id="attach" type="button" class="round" title="Attach images and text files" aria-label="Attach"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
             <div class="engine" role="group" aria-label="Who answers">
               <button type="button" data-engine="railway" aria-pressed="true" title="Answers with the Railway Agent">Railway</button>
-              <button type="button" data-engine="opencode" aria-pressed="false" title="Answers with OpenCode in your account, with more models">OpenCode</button>
+              <button type="button" data-engine="template" aria-pressed="false" title="Answers with the agent of an empty Railway template, with a choice of models">Template</button>
             </div>
             <button id="savertoggle" type="button" class="chipbtn" title="Settings of this chat"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4"/></svg><span>Model</span></button>
             <small id="hint" class="muted grow">Enter to send, Shift+Enter for a new line</small>
@@ -186,23 +186,6 @@
       <label class="field">Reasoning effort<select id="effort"></select></label>
       <label class="field">Account<select id="account"></select></label>
       <small id="saverhint" class="muted"></small>
-      <div id="boxpane" class="pane" hidden>
-        <small id="boxstate" class="muted" role="status"></small>
-        <button id="boxsetup" type="button" class="primary">Set up OpenCode on this account</button>
-        <details id="boxkeys" class="advanced"><summary>Add a provider key for more models</summary>
-          <div class="pane">
-            <label class="field">Provider<select id="boxprovider">
-              <option value="openrouter">OpenRouter</option>
-              <option value="anthropic">Anthropic</option>
-              <option value="openai">OpenAI</option>
-              <option value="google">Google</option>
-            </select></label>
-            <label class="field">Key<input id="boxkey" type="text" class="secret" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
-            <button id="boxaddkey" type="button" class="primary">Add key</button>
-            <small class="muted">The key is kept in your OpenCode service, not on this site.</small>
-          </div>
-        </details>
-      </div>
       <label class="field" for="usernote">Always send this to a new agent</label>
       <textarea id="usernote" rows="4" maxlength="4000" dir="auto" placeholder="A short standing instruction."></textarea>
       <div class="row"><small id="notestate" class="muted grow"></small><button id="savenote" type="button" class="primary">Save</button></div>
