@@ -172,7 +172,7 @@ button.stop{background:var(--danger);color:var(--on-danger)}
 .prompts{display:flex;gap:18px;overflow-x:auto;padding:0 14px 2px;scrollbar-width:none;flex:none;mask-image:linear-gradient(90deg,#000 92%,transparent)}
 .prompts>*{flex:none;white-space:nowrap}.prompts .chip{min-height:30px;border:0;padding:0;background:none;color:var(--muted);font-size:.88em;font-weight:500}.prompts .chip:hover{color:var(--a1);text-decoration:underline}
 .prompts .mine{display:inline-flex;align-items:center;font-size:.88em;border-bottom:2px solid var(--a1)}.mine button{border:0;background:none;min-height:30px;padding:0 4px}
-.jump{position:absolute;right:28px;top:-46px;width:38px;background:var(--card);box-shadow:var(--shadow)}
+.jump{position:absolute;right:28px;top:-46px;width:38px;box-shadow:var(--shadow)}button.jump,button.jump:hover{background:var(--a1);color:var(--on);border-color:var(--a1)}
 
 /* first screen */
 .empty{margin:auto;width:100%;max-width:780px;display:flex;flex-direction:column;gap:22px;text-align:start;flex:none}
@@ -340,3 +340,8 @@ main::before,.mini-doc::before{content:"";position:absolute;inset:0;z-index:-1;p
 .skillgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:16px}
 .skillcard{display:flex;align-items:center;gap:16px;padding:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;cursor:pointer}
 .skillcard:has(:checked){border-color:var(--a1);background:color-mix(in srgb,var(--a1) 10%,var(--card))}
+
+/* the buttons of a message and of its code have their own surface, on the page and inside a filled box */
+.msg .who button,.bubble button.copy{background:color-mix(in srgb,var(--a1) 16%,var(--card));color:var(--text);border-color:color-mix(in srgb,var(--a1) 48%,transparent)}
+.msg .who button:hover,.bubble button.copy:hover{background:color-mix(in srgb,var(--a1) 32%,var(--card));color:var(--text);border-color:var(--a1)}
+.msg.user .who button{background:var(--card)}.msg.user .who button:hover{background:color-mix(in srgb,var(--a1) 24%,var(--card))}
