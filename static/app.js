@@ -649,7 +649,11 @@ for (const [title, rows] of Object.entries(SAVER_GROUPS)) {
 const SKILLS = [['skill_superpowers', 'Superpowers', 'Plan, debug and test before finishing'],
   ['skill_frontend', 'Frontend Design', 'Interface design by Anthropic'],
   ['skill_uiux', 'UI/UX Pro Max', 'Colors, fonts and design systems'],
-  ['skill_browser', 'Agent Browser', 'Try websites in a browser'], ['skill_find', 'Find Skills', 'Look for more skills']];
+  ['skill_browser', 'Agent Browser', 'Try websites in a browser'], ['skill_find', 'Find Skills', 'Look for more skills'],
+  ['skill_railway', 'Use Railway', 'Services, deployments and databases, by Railway'],
+  ['skill_webtest', 'Web App Testing', 'Test web apps with Playwright'],
+  ['skill_mcp', 'MCP Builder', 'Build MCP servers'],
+  ['skill_postgres', 'Postgres Best Practices', 'Queries and schemas, by Supabase']];
 $('savers').append(el('div', 'group-title', 'Skills (more skills, more usage)'), ...SKILLS.map(([key, label, hint]) => {
   const input = el('input', 'switch');
   input.type = 'checkbox';

@@ -60,10 +60,10 @@ They are sent once per agent session and again only when they change. In a runni
 longer than 600 characters are shortened.
 
 ### Skills
-Switches under Usage savings, on by default: Superpowers, Frontend Design, UI/UX Pro Max, Agent Browser and
-Find Skills. The agent is asked to read them from GitHub at the commits pinned in `skills.py` when a task
+Switches under Usage savings. On by default: Superpowers, Frontend Design, UI/UX Pro Max, Agent Browser and
+Find Skills. Off by default: Use Railway, Web App Testing, MCP Builder and Postgres Best Practices. The agent is asked to read them from GitHub at the commits pinned in `skills.py` when a task
 matches, and to end its answer with the skills it used. While Superpowers is on, "skip builds and tests" and
-"no progress text" are not sent; Agent Browser also turns off the first.
+"no progress text" are not sent; Agent Browser and Web App Testing also turn off the first.
 
 ### Appearance
 - Six themes, each with its own faint background drawing, light, dark and system modes, your own accent and message colors, text size and animations.

@@ -48,7 +48,7 @@ FRESH_CHOICES = (0, 3, 6, 10)  # messages per agent session; 0 keeps one session
 CAP_CHOICES = (0, 10, 25, 50, 100, 300)  # cents per request; 0 has no cap
 DEFAULTS = {"model": "", "effort": "", "handoff": "balanced", "note": "", "small_images": False,
             "fresh": 0, "cap": 0, "words": 0, "trim_files": False, "low_effort": False, "idle_fresh": False,
-            **dict.fromkeys(skills.SKILLS, True), **dict.fromkeys(SAVERS, False)}
+            **{key: key not in skills.OFF_BY_DEFAULT for key in skills.SKILLS}, **dict.fromkeys(SAVERS, False)}
 IDLE_SECONDS = 3600
 COST_ROWS = 300  # measured requests kept for the Accounts page
 HANDOFF_ENTRY_CHARS = 2000

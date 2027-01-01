@@ -15,11 +15,24 @@ SKILLS = {
     "skill_find": ("vercel-labs/skills", "cf40f6eb937e8ec9212250622e95d59b276f6802",
                    "skills/find-skills/SKILL.md",
                    "when another skill is needed; ask the user before installing one"),
+    "skill_railway": ("railwayapp/railway-skills", "a4064f24f16d856f74d4183abacb876533776c82",
+                      "plugins/railway/skills/use-railway/SKILL.md",
+                      "when working with Railway services, deployments, variables, domains or databases"),
+    "skill_webtest": ("anthropics/skills", "719bc4d770751e89b8937629f83a2f87bcdef070",
+                      "skills/webapp-testing/SKILL.md", "when testing a web app with Playwright"),
+    "skill_mcp": ("anthropics/skills", "719bc4d770751e89b8937629f83a2f87bcdef070",
+                  "skills/mcp-builder/SKILL.md", "when building an MCP server"),
+    "skill_postgres": ("supabase/agent-skills", "c9be0e931b7930f7d02126d04774d904c381e7d7",
+                       "skills/supabase-postgres-best-practices/SKILL.md",
+                       "when writing SQL or changing a Postgres database"),
 }
+# Every extra skill adds usage, so the later ones start switched off.
+OFF_BY_DEFAULT = ("skill_railway", "skill_webtest", "skill_mcp", "skill_postgres")
 
 
 # Cost options that would stop a skill from doing its job; they are not sent while it is on.
-OVERRIDES = {"skill_superpowers": ("no_checks", "no_narration"), "skill_browser": ("no_checks",)}
+OVERRIDES = {"skill_superpowers": ("no_checks", "no_narration"), "skill_browser": ("no_checks",),
+             "skill_webtest": ("no_checks",)}
 REMINDER = ("(Follow the required skills given earlier for this task, and end with the line "
             "\"Skills used: ...\".)")
 
