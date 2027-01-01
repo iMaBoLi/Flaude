@@ -25,9 +25,28 @@ SKILLS = {
     "skill_postgres": ("supabase/agent-skills", "c9be0e931b7930f7d02126d04774d904c381e7d7",
                        "skills/supabase-postgres-best-practices/SKILL.md",
                        "when writing SQL or changing a Postgres database"),
+    "skill_react": ("vercel-labs/agent-skills", "18e8440f8e9eebe072fe1617bf19af957e942a97",
+        "skills/react-best-practices/SKILL.md",
+        "when writing or reviewing React or Next.js code"),
+    "skill_creator": ("anthropics/skills", "719bc4d770751e89b8937629f83a2f87bcdef070",
+        "skills/skill-creator/SKILL.md",
+        "when creating or improving a skill"),
+    "skill_review": ("trailofbits/skills", "c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5",
+        "plugins/differential-review/skills/differential-review/SKILL.md",
+        "when reviewing a change, commit or pull request for security"),
+    "skill_deps": ("trailofbits/skills", "c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5",
+        "plugins/supply-chain-risk-auditor/skills/supply-chain-risk-auditor/SKILL.md",
+        "when auditing the dependencies of a project"),
+    "skill_edges": ("trailofbits/skills", "c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5",
+        "plugins/sharp-edges/skills/sharp-edges/SKILL.md",
+        "when designing or reviewing an API, a configuration or anything security relevant"),
+    "skill_python": ("trailofbits/skills", "c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5",
+        "plugins/modern-python/skills/modern-python/SKILL.md",
+        "when creating a Python project or script, or changing its tooling"),
 }
 # Every extra skill adds usage, so the later ones start switched off.
-OFF_BY_DEFAULT = ("skill_railway", "skill_webtest", "skill_mcp", "skill_postgres")
+OFF_BY_DEFAULT = ("skill_railway", "skill_webtest", "skill_mcp", "skill_postgres",
+                  "skill_react", "skill_creator", "skill_review", "skill_deps", "skill_edges", "skill_python")
 
 
 # Cost options that would stop a skill from doing its job; they are not sent while it is on.

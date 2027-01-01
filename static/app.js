@@ -655,7 +655,13 @@ const SKILLS = [['skill_superpowers', 'Superpowers', 'Plan, debug and test befor
   ['skill_railway', 'Use Railway', 'Services, deployments and databases, by Railway'],
   ['skill_webtest', 'Web App Testing', 'Test web apps with Playwright'],
   ['skill_mcp', 'MCP Builder', 'Build MCP servers'],
-  ['skill_postgres', 'Postgres Best Practices', 'Queries and schemas, by Supabase']];
+  ['skill_postgres', 'Postgres Best Practices', 'Queries and schemas, by Supabase'],
+  ['skill_react', 'React Best Practices', 'Fast React and Next.js code, by Vercel'],
+  ['skill_creator', 'Skill Creator', 'Write and improve skills, by Anthropic'],
+  ['skill_review', 'Security Review', 'Check changes for security holes, by Trail of Bits'],
+  ['skill_deps', 'Dependency Audit', 'Find risky packages, by Trail of Bits'],
+  ['skill_edges', 'Sharp Edges', 'Spot APIs and settings that are easy to misuse, by Trail of Bits'],
+  ['skill_python', 'Modern Python', 'uv, ruff and ty setup, by Trail of Bits']];
 $('skills').append(...SKILLS.map(([key, label, hint]) => {
   const input = el('input', 'switch');
   input.type = 'checkbox';
