@@ -27,14 +27,14 @@ Flaude: chat with the Railway Agent in the browser, with your own Railway accoun
 A switch under the message box chooses who answers, per chat:
 
 - **Railway**: the Railway Agent, as before.
-- **OpenCode**: the [OpenCode](https://opencode.ai) agent, deployed from the Railway template `opencode-cloud`
-  into the "Flaude Agent" project of the chosen account (the first message sets it up; it takes a few minutes).
-  The model and effort are chosen in Chat settings. Free models work with no key; keys for OpenRouter,
-  Anthropic, OpenAI or Google can be added there and stay in your service.
+- **Template**: the agent of Railway's template editor. The first message makes an empty template named
+  "Flaude Chat" in the account (once per account, nothing is deployed) and every chat is a thread of it.
+  The model is chosen in Chat settings. Approvals are answered with Allow or Deny in the chat, and the
+  agent's changes stay staged on the template until you apply them on railway.com.
 
-OpenCode runs as a service in your account, so it uses Railway compute while it runs, and it needs at least
-1 GB of memory. To stop paying for it, delete the service on railway.com. The image is pinned by digest and
-the server password is read from Railway when needed, never saved by this site.
+The template mode uses Railway's dashboard API (`/graphql/internal`), which is not a public API and may
+change without notice. Usage counts as Railway agent usage of the workspace. Railway has no call to stop
+this agent, so Stop and the cost cap only stop waiting, not the agent.
 
 ### Costs
 Spending of the last 30 days, by UTC day and by account (from the latest saved requests).
