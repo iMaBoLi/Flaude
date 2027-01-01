@@ -113,7 +113,7 @@ main{grid-area:main;min-width:0;min-height:0;position:relative}
 .msg.enter{animation:arrive .4s var(--ease)}
 .msg.user,.msg.agent{min-width:0;max-width:min(88%,720px)}
 .msg.user,.agentbox{padding:12px 16px;border:1px solid var(--line);border-radius:16px}
-.msg.user{align-self:flex-end;border-end-end-radius:4px;background:color-mix(in srgb,var(--mine,var(--a1)) 14%,var(--card));border-color:color-mix(in srgb,var(--mine,var(--a1)) 48%,transparent)}
+.msg.user{align-self:flex-end;border-end-end-radius:4px;background:var(--mine,color-mix(in srgb,var(--a1) 14%,var(--card)));color:var(--mine-text,var(--text));border-color:var(--mine,color-mix(in srgb,var(--a1) 48%,transparent))}
 .msg.agent{align-self:flex-start}.agentbox{min-width:0;background:var(--card);border-end-start-radius:4px}
 .msg.system{align-items:center;color:var(--muted);text-align:center}
 .who{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.8em;color:var(--muted)}.who b{color:var(--text);font-weight:800;font-size:1.15em}
@@ -145,7 +145,7 @@ summary{cursor:pointer}
 .timeline li:last-child::after{background:var(--a2)}.timeline time{font:.75em var(--mono);flex:none}
 .partial{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);color:var(--muted);white-space:pre-wrap;max-height:160px;overflow:auto}
 .typing{display:flex;gap:4px;padding:8px 0}.typing i{width:10px;height:18px;background:var(--a1);animation:blink .8s infinite alternate}.typing i:nth-child(2){animation-delay:.25s}.typing i:nth-child(3){animation-delay:.5s}
-.msg.user .who{color:var(--text)}
+.msg.user .who,.msg.user .who b{color:var(--mine-text,var(--text))}.msg.user .bubble a{color:var(--mine-text,var(--a1))}
 .msg.hit .bubble{background:color-mix(in srgb,var(--a2) 12%,transparent)}.msg.current .bubble{outline:2px solid var(--a2);outline-offset:4px}
 
 /* the inspector: what the agent is doing now, beside the document */
@@ -283,7 +283,7 @@ dialog.palette{width:min(620px,calc(100% - 28px));margin-top:12vh;padding:0}.pal
 .mini-spine{background:var(--spine);display:flex;flex-direction:column;align-items:center;gap:14px;padding:14px 0}.mini-spine i{width:22px;height:22px;border-radius:2px;background:#ffffff30}.mini-spine i.on{background:var(--on-spine)}
 .mini-list{background:var(--card);border-inline-end:1px solid var(--line);display:flex;flex-direction:column;padding-top:14px;font-size:.82em}.mini-list b{font-size:1.3em;font-weight:900;padding:0 12px 10px}.mini-list span{padding:7px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mini-list .on{background:var(--card2);box-shadow:inset 3px 0 var(--a1);font-weight:800}
 .mini-doc{display:flex;flex-direction:column;gap:14px;padding:26px 24px 16px;min-width:0}
-.mini-doc .bubble{line-height:1.8;align-self:flex-end;padding:8px 12px;border-radius:16px 16px 4px 16px;background:color-mix(in srgb,var(--mine,var(--a1)) 14%,var(--card));border:1px solid color-mix(in srgb,var(--mine,var(--a1)) 48%,transparent)}
+.mini-doc .bubble{line-height:1.8;align-self:flex-end;padding:8px 12px;border-radius:16px 16px 4px 16px;background:var(--mine,color-mix(in srgb,var(--a1) 14%,var(--card)));color:var(--mine-text,var(--text));border:1px solid var(--mine,color-mix(in srgb,var(--a1) 48%,transparent))}
 .mini-doc p{padding:8px 12px;border-radius:16px 16px 16px 4px;background:var(--card);border:1px solid var(--line)}
 .mini-doc pre{margin:0;background:var(--code);border-inline-start:3px solid var(--a1);padding:12px;font:.85em var(--mono);overflow:auto}
 .badge.primary{background:var(--a1);color:var(--on);border-color:var(--a1)}
