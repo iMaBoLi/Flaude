@@ -23,6 +23,19 @@ Flaude: chat with the Railway Agent in the browser, with your own Railway accoun
 - Press ? for keyboard shortcuts; right-click a chat in the list for its actions.
 - Notifications stack in the corner and can be dismissed.
 
+### Two agents
+A switch under the message box chooses who answers, per chat:
+
+- **Railway**: the Railway Agent, as before.
+- **OpenCode**: the [OpenCode](https://opencode.ai) agent, deployed from the Railway template `opencode-cloud`
+  into the "Flaude Agent" project of the chosen account (the first message sets it up; it takes a few minutes).
+  The model and effort are chosen in Chat settings. Free models work with no key; keys for OpenRouter,
+  Anthropic, OpenAI or Google can be added there and stay in your service.
+
+OpenCode runs as a service in your account, so it uses Railway compute while it runs, and it needs at least
+1 GB of memory. To stop paying for it, delete the service on railway.com. The image is pinned by digest and
+the server password is read from Railway when needed, never saved by this site.
+
 ### Costs
 Spending of the last 30 days, by UTC day and by account (from the latest saved requests).
 
