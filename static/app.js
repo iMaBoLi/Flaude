@@ -573,6 +573,7 @@ function syncSettings() {
     prefs = rest;
     prefsChat = owner;
     $('usernote').value = $('usernote').dataset.saved = savedNote = note;
+    drawSkills(); // the switches must not wait for the model list
     if (offer) drawSettings();
   }
   const key = $('account').value + '|' + state.accounts.map(a => a.name + a.limited).join();
@@ -608,7 +609,8 @@ function drawSettings() {
   $('handoff').value = prefs.handoff;
   const box = $('usernote');
   noteState();
-  for (const [key] of [...SAVERS, ...SKILLS]) $(key).checked = !!prefs[key];
+  for (const [key] of SAVERS) $(key).checked = !!prefs[key];
+  drawSkills();
   $('fresh').value = prefs.fresh || 0;
   $('cap').value = prefs.cap || 0;
   $('words').value = prefs.words || 0;
@@ -645,7 +647,7 @@ for (const [title, rows] of Object.entries(SAVER_GROUPS)) {
     return el('label', 'toggle', el('span', '', label, hint ? el('small', '', hint) : null), input);
   }));
 }
-/* Skills the agent reads from GitHub. They are not saving options, so they are not counted as one. */
+/* Skills the agent reads from GitHub, on their own page. */
 const SKILLS = [['skill_superpowers', 'Superpowers', 'Plan, debug and test before finishing'],
   ['skill_frontend', 'Frontend Design', 'Interface design by Anthropic'],
   ['skill_uiux', 'UI/UX Pro Max', 'Colors, fonts and design systems'],
@@ -654,12 +656,16 @@ const SKILLS = [['skill_superpowers', 'Superpowers', 'Plan, debug and test befor
   ['skill_webtest', 'Web App Testing', 'Test web apps with Playwright'],
   ['skill_mcp', 'MCP Builder', 'Build MCP servers'],
   ['skill_postgres', 'Postgres Best Practices', 'Queries and schemas, by Supabase']];
-$('savers').append(el('div', 'group-title', 'Skills (more skills, more usage)'), ...SKILLS.map(([key, label, hint]) => {
+$('skills').append(...SKILLS.map(([key, label, hint]) => {
   const input = el('input', 'switch');
   input.type = 'checkbox';
   input.id = key;
-  return el('label', 'toggle', el('span', '', label, el('small', '', hint)), input);
+  return el('label', 'skillcard', el('span', 'grow', el('b', '', label), el('small', 'muted block', hint)), input);
 }));
+function drawSkills() {
+  for (const [key] of SKILLS) $(key).checked = !!prefs?.[key];
+  $('skillcount').textContent = SKILLS.filter(([key]) => prefs?.[key]).length + ' of ' + SKILLS.length + ' on';
+}
 /* The text that goes to every new agent. */
 function noteState() {
   const box = $('usernote'), dirty = box.value.trim() !== (box.dataset.saved || '');
@@ -945,7 +951,7 @@ function drawCosts() {
 /* ---------------- navigation and events ---------------- */
 
 function route() {
-  const page = ['#accounts', '#costs', '#style'].includes(location.hash) ? location.hash.slice(1) : 'chat';
+  const page = ['#accounts', '#costs', '#skills', '#style'].includes(location.hash) ? location.hash.slice(1) : 'chat';
   $('app').dataset.view = page; // the chat library only stands beside the chat
   document.querySelectorAll('.page').forEach(p => p.hidden = p.id !== 'page-' + page);
   document.querySelectorAll('[data-page]').forEach(a => a.classList.toggle('on', a.dataset.page === page));
@@ -1099,7 +1105,7 @@ $('new').onclick = () => { location.hash = '#chat'; openChat(null); $('text').fo
 /* The sidebar opens and closes: an overlay on phones, a column that can be folded on wide screens. */
 const phone = matchMedia('(max-width:760px)');
 function toggleList() {
-  if (['#accounts', '#costs', '#style'].includes(location.hash)) { // go to the chats, with the list open
+  if (['#accounts', '#costs', '#skills', '#style'].includes(location.hash)) { // go to the chats, with the list open
     history.pushState(null, '', '#chat');
     route();
     if (phone.matches) return $('side').classList.add('open');
@@ -1169,7 +1175,12 @@ $('effort').onchange = () => setPrefs({effort: $('effort').value});
 $('handoff').onchange = () => setPrefs({handoff: $('handoff').value});
 $('usernote').oninput = noteState;
 $('savenote').onclick = saveNote;
-for (const [key] of [...SAVERS, ...SKILLS]) $(key).onchange = () => setPrefs({[key]: $(key).checked});
+for (const [key] of SAVERS) $(key).onchange = () => setPrefs({[key]: $(key).checked});
+for (const [key] of SKILLS) $(key).onchange = () => {
+  if (prefs) return setPrefs({[key]: $(key).checked});
+  drawSkills();
+  note('Still loading, try again.');
+};
 for (const key of ['fresh', 'cap', 'words']) $(key).onchange = () => setPrefs({[key]: Number($(key).value)});
 document.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => usePreset(b.dataset.preset));
 $('savertoggle').onclick = () => $('runopts').hidden = !$('runopts').hidden;

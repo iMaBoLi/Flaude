@@ -335,3 +335,8 @@ body.focus #app{grid-template:"main" minmax(0,1fr) / minmax(0,1fr)}body.focus .t
 main,.mini-doc{position:relative;isolation:isolate}
 main::before,.mini-doc::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--a1);opacity:.08;-webkit-mask:var(--pattern);mask:var(--pattern)}
 :root[data-theme=dark] main::before,:root[data-theme=dark] .mini-doc::before{opacity:.06}
+
+/* skills: one card and one switch each */
+.skillgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:16px}
+.skillcard{display:flex;align-items:center;gap:16px;padding:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;cursor:pointer}
+.skillcard:has(:checked){border-color:var(--a1);background:color-mix(in srgb,var(--a1) 10%,var(--card))}

@@ -30,7 +30,7 @@
   };
 
   /* G, then a letter: go to a page without the mouse. */
-  const PAGES = {KeyC: 'chat', KeyA: 'accounts', KeyO: 'costs', KeyP: 'style'};
+  const PAGES = {KeyC: 'chat', KeyA: 'accounts', KeyO: 'costs', KeyS: 'skills', KeyP: 'style'};
   let waiting = 0;
   document.addEventListener('keydown', e => {
     if ($('app').hidden || e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input, textarea, select, dialog')) return;

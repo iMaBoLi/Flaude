@@ -8,6 +8,7 @@ const matches = (query, label) => query.toLowerCase().split(/\s+/).every(word =>
     ['Show or hide the chat list', toggleList],
     ['Usage savings', () => $('savingsbutton').click()],
     ['Settings of this chat', () => { location.hash = '#chat'; $('savertoggle').click(); }],
+    ['Skills', () => location.hash = '#skills'],
     ['Appearance', () => location.hash = '#style'],
     ['Keyboard shortcuts', showShortcuts],
     ['Export all chats', () => $('exportall').click()],
@@ -47,7 +48,7 @@ const matches = (query, label) => query.toLowerCase().split(/\s+/).every(word =>
   }
   const SHORTCUTS = [['Ctrl K', 'Search pages, actions and chats'], ['?', 'Show these shortcuts'], ['Enter', 'Send a message'],
     ['Shift Enter', 'New line'], ['Esc', 'Close a menu or window'], ['Right click', 'Chat actions in the chat list'],
-    ['G C', 'Go to the chat'], ['G A', 'Go to accounts'], ['G O', 'Go to costs'], ['G P', 'Go to appearance']];
+    ['G C', 'Go to the chat'], ['G A', 'Go to accounts'], ['G O', 'Go to costs'], ['G S', 'Go to skills'], ['G P', 'Go to appearance']];
   function showShortcuts() {
     if ($('app').hidden || document.querySelector('dialog')) return;
     const box = el('dialog', 'ask shortcuts'), close = btn('Close', () => box.close());
