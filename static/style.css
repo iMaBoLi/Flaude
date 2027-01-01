@@ -104,14 +104,17 @@ main{grid-area:main;min-width:0;min-height:0;position:relative}
 .topbar,.scroll{padding-inline:14px}
 }
 
-/* conversation: a document, not bubbles. A question is a heading, the answer is the text under it. */
+/* conversation: each side has its own box. The user's is on the right in the theme color, Flaude's on the left. */
 #page-chat{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto minmax(0,1fr) auto}
 #page-chat>.topbar,#page-chat>.findbar{grid-column:1/-1}
 #page-chat>.findbar{grid-row:2;display:flex;gap:6px;align-items:center;padding:8px 28px}
 #log{grid-row:3;grid-column:1;min-height:0;overflow:auto;padding:12px max(28px,calc(50% - 390px)) 32px;display:flex;flex-direction:column;gap:18px}
 .msg{max-width:100%;display:flex;flex-direction:column;gap:6px;flex:none}
 .msg.enter{animation:arrive .4s var(--ease)}
-.msg.user{padding-top:22px;border-top:1px solid var(--line)}.msg.user:first-child{border-top:0;padding-top:8px}
+.msg.user,.msg.agent{min-width:0;max-width:min(88%,720px)}
+.msg.user,.agentbox{padding:12px 16px;border:1px solid var(--line);border-radius:16px}
+.msg.user{align-self:flex-end;border-end-end-radius:4px;background:color-mix(in srgb,var(--mine,var(--a1)) 14%,var(--card));border-color:color-mix(in srgb,var(--mine,var(--a1)) 48%,transparent)}
+.msg.agent{align-self:flex-start}.agentbox{min-width:0;background:var(--card);border-end-start-radius:4px}
 .msg.system{align-items:center;color:var(--muted);text-align:center}
 .who{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.8em;color:var(--muted)}.who b{color:var(--text);font-weight:800;font-size:1.15em}
 .who button{min-height:28px;padding:1px 8px;opacity:0;transition:opacity .15s}.msg:hover .who button,.who button:focus-visible{opacity:1}
@@ -119,7 +122,7 @@ main{grid-area:main;min-width:0;min-height:0;position:relative}
 .botlogo{width:20px;height:20px}
 .bubble{overflow-wrap:anywhere;line-height:1.8;max-width:74ch}
 .bubble.line{white-space:pre-wrap}
-.user .bubble{font-size:1.35em;font-weight:800;letter-spacing:-.015em;line-height:1.55;border-inline-start:5px solid var(--mine,var(--a1));padding-inline-start:14px}
+.user .bubble{font-size:1.35em;font-weight:800;letter-spacing:-.015em;line-height:1.55}
 .user .bubble:has(>.line:first-child:dir(rtl)){direction:rtl}
 .agentbox{display:flex;flex-direction:column;gap:10px}
 .bubble>:first-child{margin-top:0}.bubble>:last-child{margin-bottom:0}.bubble .gap{height:10px}.bubble h3{margin:16px 0 4px;font-weight:900;font-size:1.12em}
@@ -143,6 +146,7 @@ summary{cursor:pointer}
 .timeline li:last-child::after{background:var(--a2)}.timeline time{font:.75em var(--mono);flex:none}
 .partial{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);color:var(--muted);white-space:pre-wrap;max-height:160px;overflow:auto}
 .typing{display:flex;gap:4px;padding:8px 0}.typing i{width:10px;height:18px;background:var(--a1);animation:blink .8s infinite alternate}.typing i:nth-child(2){animation-delay:.25s}.typing i:nth-child(3){animation-delay:.5s}
+.msg.user .who{color:var(--text)}
 .msg.hit .bubble{background:color-mix(in srgb,var(--a2) 12%,transparent)}.msg.current .bubble{outline:2px solid var(--a2);outline-offset:4px}
 
 /* the inspector: what the agent is doing now, beside the document */
@@ -280,7 +284,8 @@ dialog.palette{width:min(620px,calc(100% - 28px));margin-top:12vh;padding:0}.pal
 .mini-spine{background:var(--spine);display:flex;flex-direction:column;align-items:center;gap:14px;padding:14px 0}.mini-spine i{width:22px;height:22px;border-radius:2px;background:#ffffff30}.mini-spine i.on{background:var(--on-spine)}
 .mini-list{background:var(--card);border-inline-end:1px solid var(--line);display:flex;flex-direction:column;padding-top:14px;font-size:.82em}.mini-list b{font-size:1.3em;font-weight:900;padding:0 12px 10px}.mini-list span{padding:7px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mini-list .on{background:var(--card2);box-shadow:inset 3px 0 var(--a1);font-weight:800}
 .mini-doc{display:flex;flex-direction:column;gap:14px;padding:26px 24px 16px;min-width:0}
-.mini-doc .bubble{font-size:1.25em;font-weight:800;line-height:1.5;border-inline-start:5px solid var(--mine,var(--a1));padding-inline-start:12px}
+.mini-doc .bubble{font-size:1.25em;font-weight:800;line-height:1.5;align-self:flex-end;padding:8px 12px;border-radius:16px 16px 4px 16px;background:color-mix(in srgb,var(--mine,var(--a1)) 14%,var(--card));border:1px solid color-mix(in srgb,var(--mine,var(--a1)) 48%,transparent)}
+.mini-doc p{padding:8px 12px;border-radius:16px 16px 16px 4px;background:var(--card);border:1px solid var(--line)}
 .mini-doc pre{margin:0;background:var(--code);border-inline-start:3px solid var(--a1);padding:12px;font:.85em var(--mono);overflow:auto}
 .badge.primary{background:var(--a1);color:var(--on);border-color:var(--a1)}
 .mini-box{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 8px 8px 18px;border:1px solid var(--line2);border-radius:28px;background:var(--card)}.mini-box i{width:30px;height:30px;border-radius:50%;background:var(--a1)}

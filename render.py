@@ -65,7 +65,10 @@ h2{margin:44px 0 12px;font-size:22px;font-weight:900;border-bottom:2px solid var
 .msg{margin:16px 0}.msg[hidden]{display:none}
 .who{font-size:12px;color:var(--muted);margin-bottom:4px}
 .bubble{overflow-wrap:anywhere;min-width:0}
-.user{padding-top:20px}.user .bubble{font-size:19px;font-weight:800;line-height:1.6;border-inline-start:5px solid var(--accent);padding-inline-start:14px}
+.user,.agent{width:fit-content;max-width:88%;padding:12px 16px;border:1px solid var(--line);border-radius:16px}
+.user{margin-left:auto;border-bottom-right-radius:4px;background:color-mix(in srgb,var(--accent) 14%,var(--card));border-color:color-mix(in srgb,var(--accent) 48%,transparent)}
+.agent{background:var(--card);border-bottom-left-radius:4px}
+.user .bubble{font-size:19px;font-weight:800;line-height:1.6}
 .system{text-align:center;color:var(--muted);font-size:13px}
 .line{white-space:pre-wrap;unicode-bidi:plaintext;text-align:start}.gap{height:10px}
 h3{margin:14px 0 4px;font-size:17px;font-weight:900}
