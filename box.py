@@ -339,7 +339,7 @@ async def follow(db, cid, box):
     failures, capped = 0, False
     while True:
         try:
-            rows = _collect((await box.call("GET", path + "/message", params={"limit": "200"}))["data"],
+            rows = _collect((await box.call("GET", path + "/message", params={"limit": "100"}))["data"],
                             saved["mark"])
             asks = (await box.call("GET", path + "/permission"))["data"]
             forms = (await box.call("GET", path + "/form"))["data"]

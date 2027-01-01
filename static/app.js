@@ -584,8 +584,10 @@ function syncSettings() {
   const key = engine() + '|' + $('account').value + '|' + state.accounts.map(a => a.name + a.limited).join();
   // A server that is not ready yet is asked again, so its models appear on their own.
   const waiting = offer?.state && offer.state !== 'ready' && Date.now() - offerAt > 10000;
+  if (offerKey && offerKey.split('|')[0] !== engine()) offer = offerKey = null; // another chat, another agent
   if (key !== offerKey || waiting) loadModels(key);
   else drawSettings();
+  drawEngine();
 }
 async function loadModels(key) {
   offerKey = key;
