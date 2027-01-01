@@ -254,7 +254,11 @@ async def turn(db, cid, name, prompt, images=()):
             live["phase"] = text
         agent._event(cid, text)
 
+    if live:
+        live["retrying"] = True  # Stop may cancel the wait: nothing has been sent yet
     box = await wait_ready(account["token"], progress)
+    if live:
+        live["retrying"] = False
     chat = agent.chat_of(db, cid)
     saved = chat.get("box") or {}
     session = saved.get("session") if (saved.get("account"), saved.get("url")) == (name, box.url) else None
@@ -284,7 +288,7 @@ async def turn(db, cid, name, prompt, images=()):
              "mark": newest[0]["id"] if newest else None, "done": False,
              "model": model["displayName"] if model else "default model", "effort": effort}
     # "stale": a later Railway Agent turn starts a new session that reads this answer in its history.
-    agent.set_chat(db, cid, account=name, project="OpenCode", env=name, box=saved, engine="opencode",
+    agent.set_chat(db, cid, account=name, project="OpenCode", env="agent", box=saved, engine="opencode",
                    stale=True, task_id=None, pending=[], asked=[], run=None, choose=None)
     await box.call("POST", f"/api/session/{session}/prompt", json=data)
     agent.update_account(db, name, last_used=int(time.time()),

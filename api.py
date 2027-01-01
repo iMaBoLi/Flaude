@@ -9,6 +9,7 @@ from pathlib import Path
 from aiohttp import web
 
 import agent
+import box
 import railway
 import render
 import users
@@ -222,12 +223,12 @@ async def state(request):
         current = {
             "id": cid, "title": chat["title"], "account": chat["account"], "pin": chat.get("pin"),
             "project": chat["project"], "env": chat["env"], "pending": bool(chat["pending"]),
-            "has_task": bool(chat["task_id"]), "choose": chat.get("choose"), "live": agent.LIVE.get(cid),
+            "has_task": bool(chat["task_id"] or chat.get("box")), "choose": chat.get("choose"), "live": agent.LIVE.get(cid),
             "messages": [{"role": r["role"], "ts": r["ts"], "text": r["text"],
                           "html": render.markup(r["text"]), "meta": r.get("meta")} for r in agent.history(db, cid)]}
     return web.json_response({
         "chats": [{"id": c["id"], "title": c["title"], "account": c["account"], "busy": c["id"] in agent.LIVE,
-                   "created": c["created"], "has_task": bool(c["task_id"]),
+                   "created": c["created"], "has_task": bool(c["task_id"] or c.get("box")),
                    "archived": bool(c.get("archived"))}
                   for c in agent.chats(db)],
         "accounts": [{"name": name, "limited": bool(a.get("limited")),
@@ -421,6 +422,8 @@ async def models(request):
         return web.json_response({**empty, "error": "Choose an account to see its models." if rows else ""})
     account = rows[name]
     try:
+        if request.query.get("engine") == "opencode":
+            return web.json_response(await box.models(account["token"]))
         target = (account.get("project_id"), account.get("env_id"))
         if not all(target):
             found = await railway.projects(account["token"])
@@ -430,6 +433,24 @@ async def models(request):
         return web.json_response({**empty, **await railway.models(account["token"], *target)})
     except Exception as exc:
         return web.json_response({**empty, "error": why(exc)})
+
+
+@routes.post("/api/box")
+async def change_box(request):
+    """Set up OpenCode in an account, or give it a provider key."""
+    db, data = db_of(request), await body(request)
+    account = agent.accounts(db).get(data.get("account"))
+    if not account:
+        return fail("Choose an account first")
+    if data.get("provider"):
+        key = str(data.get("key", "")).strip()[:500]
+        if not key:
+            return fail("Paste the key")
+        await box.add_key(account["token"], data["provider"], key)
+        return done("Key added. Its models are now in the list.")
+    state, _ = await box.find(account["token"], create=True)
+    return done("OpenCode is ready." if state == "ready" else "Setting up OpenCode. It takes a few minutes.",
+                state=state)
 
 
 @routes.post("/api/settings")
